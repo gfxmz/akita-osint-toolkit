@@ -1,0 +1,734 @@
+{
+  "source": "C.A.T. 8.73.0 module-catalog.js",
+  "groups": [
+    {
+      "key": "akita",
+      "label": "Nowe w AKITA",
+      "hint": "silnik, Runner, scrapery, konsola"
+    },
+    {
+      "key": "ludzie",
+      "label": "Wyszukiwanie i osoby",
+      "hint": "frazy, nicki, loginy, adresy e-mail, telefony, ogłoszenia, transliteracja"
+    },
+    {
+      "key": "www",
+      "label": "Strony, domeny i infrastruktura",
+      "hint": "treść i linki stron, domeny, adresy IP, bezpieczeństwo, ciasteczka, wzorce"
+    },
+    {
+      "key": "firmy",
+      "label": "Firmy i rejestry",
+      "hint": "rejestry polskie i zagraniczne, sankcje, zamówienia publiczne"
+    },
+    {
+      "key": "geo",
+      "label": "Geolokalizacja i mapy",
+      "hint": "współrzędne, obiekty OSM, słońce i cienie, linie obserwacji, ruch na żywo"
+    },
+    {
+      "key": "media",
+      "label": "Pliki, zdjęcia, wideo i weryfikacja",
+      "hint": "metadane, analiza obrazów i nagrań, weryfikacja informacji i dezinformacja"
+    },
+    {
+      "key": "raport",
+      "label": "Dokumentowanie i raport",
+      "hint": "zrzuty stron, notatki, karty"
+    },
+    {
+      "key": "srodowisko",
+      "label": "Prywatność i środowisko pracy",
+      "hint": "profile, persony, ślad przeglądarki, blokowanie reklam, skrypty użytkownika"
+    },
+    {
+      "key": "inne",
+      "label": "Pozostałe",
+      "hint": "katalog serwisów, narzędzia profilu"
+    }
+  ],
+  "modules": [
+    {
+      "key": "runner",
+      "label": "Runner",
+      "name": "AKITA Runner",
+      "group": "akita",
+      "description": "Narzędzia zewnętrzne na liście dozwolonych: przypięte repozytoria, venv, Job Object, trasy direct/proxy/Tor, wynik jako dowód.",
+      "status": "gotowe",
+      "akita": "Zakładka Narzędzia",
+      "open": {
+        "tab": "narzedzia"
+      },
+      "km": "KM1"
+    },
+    {
+      "key": "scrapers",
+      "label": "Scrapery gfxmz",
+      "name": "Nitter, Telegram, SLR",
+      "group": "akita",
+      "description": "nitter-scraper, telegram-scraper (pełna historia, kula śnieżna, analiza sieci), slr-scripts (Open Access, metadane, cytowania).",
+      "status": "gotowe",
+      "akita": "7 narzędzi w Runnerze",
+      "open": {
+        "tab": "narzedzia"
+      },
+      "km": "KM1"
+    },
+    {
+      "key": "serwisy",
+      "label": "Serwisy",
+      "name": "Katalog serwisów zewnętrznych",
+      "group": "akita",
+      "description": "219 serwisów OSINT z katalogu C.A.T. (mapy, rejestry, media, archiwa) z wyszukiwarką.",
+      "status": "gotowe",
+      "akita": "Zakładka Serwisy",
+      "open": {
+        "tab": "serwisy"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "obserwacje",
+      "label": "Obserwacje",
+      "name": "Obserwacja narzędzi w tle",
+      "group": "akita",
+      "description": "Dowolne narzędzie uruchamiane cyklicznie; nowe wiersze wyniku trafiają do dziennika sprawy i powiadomienia.",
+      "status": "gotowe",
+      "akita": "Zakładka Narzędzia → Obserwuj",
+      "open": {
+        "tab": "narzedzia"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "mapa",
+      "label": "Mapa wyników",
+      "name": "Mapa w HUB",
+      "group": "akita",
+      "description": "Wyniki ze współrzędnymi (Radar, Traceroute, GeoQuery, Guardian, Eter, GeoConvert) na mapie w odcieniach szarości.",
+      "status": "gotowe",
+      "akita": "Przycisk „Mapa” przy wyniku",
+      "open": {
+        "tab": "narzedzia"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "konsola",
+      "label": "Konsola",
+      "name": "AKITA Konsola",
+      "group": "akita",
+      "description": "Polecenia silnika w HUB i w terminalu (akita shell).",
+      "status": "gotowe",
+      "akita": "Zakładka Konsola",
+      "open": {
+        "tab": "konsola"
+      },
+      "km": "KM1"
+    },
+    {
+      "key": "search",
+      "label": "MultiSearch",
+      "name": "C.A.T. MultiSearch",
+      "group": "ludzie",
+      "description": "Fraza lub zaznaczony tekst w wielu wyszukiwarkach.",
+      "folder": "02_CAT_MULTISEARCH",
+      "status": "gotowe",
+      "akita": "69 wyszukiwarek z katalogu C.A.T. + podpowiedzi Wikipedii",
+      "open": {
+        "tool": "multisearch"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "net",
+      "label": "Netnym Explorer",
+      "name": "C.A.T. Netnym Explorer",
+      "group": "ludzie",
+      "description": "Nicki, profile i obecność w sieci; serwisy rosyjskie i wyszukiwanie po ФИО.",
+      "folder": "03_CAT_NETNYM",
+      "status": "częściowo",
+      "akita": "Maigret i Sherlock w Runnerze (po instalacji); serwisy rosyjskie w planie",
+      "open": {
+        "tool": "maigret"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "perm",
+      "label": "PerMutator",
+      "name": "C.A.T. PerMutator",
+      "group": "ludzie",
+      "description": "Warianty loginów i adresów e-mail.",
+      "folder": "09_CAT_PERMUTATOR",
+      "status": "gotowe",
+      "akita": "Loginy i e-maile z imienia i nazwiska (polskie znaki, rok)",
+      "open": {
+        "tool": "permutator"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "mailscope",
+      "label": "MailScope",
+      "name": "C.A.T. MailScope",
+      "group": "ludzie",
+      "description": "Adresy e-mail: reputacja, spam, wycieki, ślady w sieci; adresy w domenie; adres osoby po imieniu i nazwisku.",
+      "folder": "23_CAT_MAILSCOPE",
+      "status": "gotowe",
+      "akita": "MX/SPF/DMARC przez DoH, dostawca, jednorazówki, Gravatar, wycieki (odnośniki)",
+      "open": {
+        "tool": "mailscope"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "stamp",
+      "label": "Stamp",
+      "name": "C.A.T. Stamp",
+      "group": "ludzie",
+      "description": "Nagłówki e-mail: trasa serwerów, nadawca i jego program, ukryte znaczniki czasu, podpisy DKIM i ARC, SPF, DMARC, ślady manipulacji, wątki korespondencji.",
+      "folder": "37_CAT_STAMP",
+      "status": "gotowe",
+      "akita": "Nagłówki e-mail: trasa Received, SPF/DKIM/DMARC/ARC, niezgodności domen",
+      "open": {
+        "tool": "stamp"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "phonescope",
+      "label": "PhoneScope",
+      "name": "C.A.T. PhoneScope",
+      "group": "ludzie",
+      "description": "Numery telefonów: kraj, typ, operator pierwotny, warianty zapisu, komunikatory, opinie z serwisów „kto dzwonił”.",
+      "folder": "30_CAT_PHONESCOPE",
+      "status": "gotowe",
+      "akita": "Formaty, kraj, typ numeru PL, komunikatory i wyszukiwarki",
+      "open": {
+        "tool": "phonescope"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "translit",
+      "label": "Transliterator",
+      "name": "C.A.T. Transliterator",
+      "group": "ludzie",
+      "description": "Transliteracja, warianty pisowni i naprawa krzaczków (cyrylica w złym kodowaniu).",
+      "folder": "11_CAT_TRANSLITERATOR",
+      "status": "gotowe",
+      "akita": "ISO 9, BGN/PCGN, transkrypcja polska i niemiecka, warianty",
+      "open": {
+        "tool": "translit"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "bazar",
+      "label": "Bazar",
+      "name": "C.A.T. Bazar",
+      "group": "ludzie",
+      "description": "Ogłoszenia: wyszukiwanie jednorazowe i obserwacja fraz oraz numerów telefonów w serwisach Polski (OLX, Allegro, Bazoš.pl, Vinted), Wschodu (OLX.ua/kz/uz, Kufar) i świata (Marktplaats, 2dehands, Bazoš, Kleinanzeigen); nowe ogłoszenia od ostatniego sprawdzenia, zdjęcia do LensLab, numery do PhoneScope.",
+      "folder": "42_CAT_BAZAR",
+      "status": "częściowo",
+      "akita": "Wyszukiwanie w 21 serwisach; obserwacja ogłoszeń wymaga przeglądarki (OLX blokuje zapytania silnika)",
+      "open": {
+        "tool": "bazar"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "page",
+      "label": "PageLab",
+      "name": "C.A.T. PageLab",
+      "group": "www",
+      "description": "Okienko z paska, pełna wersja w osobnej karcie i panel na stronie WWW: tabele i eksport, kontrast, zbieranie list, Facebook, certyfikat TLS (DV/OV/EV), wyszukiwanie po favicon (Censys, ZoomEye, FOFA, urlscan.io, Shodan).",
+      "folder": "07_CAT_PAGELAB",
+      "status": "gotowe",
+      "akita": "PageLab z menu strony: ID śledzące (GA, GTM, Pixel, Metrika, AdSense) z pivotami, kontakty, profile, domeny, formularze; zakładka Strona",
+      "open": {
+        "tab": "strona"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "timelab",
+      "label": "TimeLab",
+      "name": "C.A.T. TimeLab",
+      "group": "www",
+      "description": "Historia stron i domen: Wayback, archive.today, Arquivo.pt, Common Crawl, porównanie wersji, RDAP, certyfikaty, DNS, oś czasu; obserwacja zmian stron z powiadomieniem.",
+      "folder": "31_CAT_TIMELAB",
+      "status": "gotowe",
+      "akita": "Wayback CDX (zmiany treści wg lat), Arquivo.pt, archive.today; RDAP i crt.sh osobno",
+      "open": {
+        "tool": "timelab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "link",
+      "label": "LinkScope",
+      "name": "C.A.T. LinkScope",
+      "group": "www",
+      "description": "Linki wewnętrzne i zewnętrzne, skróty i przekierowania; czas zapisany w adresach (znaczniki Unix, identyfikatory X, TikTok, Instagram, Discord, data w ścieżce); sekcja „Czas z identyfikatora” (link lub numer wpisu → data).",
+      "folder": "06_CAT_LINKSCOPE",
+      "status": "gotowe",
+      "akita": "Łańcuch przekierowań, parametry śledzące, czas z identyfikatorów X/Discord/TikTok/Instagram",
+      "open": {
+        "tool": "linkscope"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "yourip",
+      "label": "IPScope",
+      "name": "C.A.T. IPScope",
+      "group": "www",
+      "description": "Śledztwo od tropu na jednym ekranie (IP v4/v6, domena, e-mail, AS, wklejony tekst): kto, kiedy, gdzie, powiązania, ryzyko; witryna, subdomeny, Cloudflare, identyfikatory z wyszukiwaniem innych domen o tym samym ID, rozbiór adresu, trasa; 56 źródeł z wyborem i kluczami; graf powiązań z rodzajami relacji.",
+      "folder": "12_CAT_IPSCOPE",
+      "status": "gotowe",
+      "akita": "Raport z tropu: 9 źródeł bez kluczy + 3 z kluczem, tabela i relacje do grafu",
+      "open": {
+        "tool": "ipscope"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "traceroute",
+      "label": "Traceroute",
+      "name": "C.A.T. IPScope",
+      "group": "www",
+      "description": "Trasa pakietów do domeny lub IP (sekcja Trasa w raporcie IPScope): kroki z operatorem (AS), nazwą routera i położeniem na mapie i w tabeli; wiarygodność położenia sprawdzana czasem odpowiedzi.",
+      "folder": "12_CAT_IPSCOPE",
+      "status": "gotowe",
+      "akita": "tracert z operatorem, AS, krajem i mapą trasy w HUB",
+      "open": {
+        "tool": "traceroute"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "bezpiecznik",
+      "label": "SafeCheck",
+      "name": "C.A.T. SafeCheck",
+      "group": "www",
+      "description": "Bezpieczeństwo stron, domen i adresów e-mail: phishing, malware, rejestracja domeny, poczta, wycieki; podróbki domeny (literówki, podobne znaki, cyrylica, inne końcówki).",
+      "folder": "22_CAT_SAFECHECK",
+      "status": "gotowe",
+      "akita": "Podróbki domeny (literówki, homoglify, TLD) z DoH i listą CERT Polska",
+      "open": {
+        "tool": "safecheck"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "session",
+      "label": "Crumbs",
+      "name": "C.A.T. Crumbs",
+      "group": "www",
+      "description": "Cookies i pamięć witryny, analiza i eksport.",
+      "folder": "10_CAT_CRUMBS",
+      "status": "gotowe",
+      "akita": "Ciasteczka strony w zakładce Przeglądarka (za zgodą)",
+      "open": {
+        "tab": "przegladarka"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "pattern",
+      "label": "PatternLab",
+      "name": "C.A.T. PatternLab",
+      "group": "www",
+      "description": "Wzorce na stronach i w plikach: telefony, PESEL, dowody, MRZ, NIP, KRS, karty, IBAN, IMEI, VIN, GPS, nazwiska, seedy, linki, kryptowaluty – 18 kategorii.",
+      "folder": "08_CAT_PATTERNLAB",
+      "status": "gotowe",
+      "akita": "PESEL, NIP, REGON, dowody, IBAN, karty, IMEI, VIN, GPS, krypto, MRZ — z sumami kontrolnymi",
+      "open": {
+        "tool": "patternlab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "rejestrpl",
+      "label": "RegistryPL",
+      "name": "C.A.T. RegistryPL",
+      "group": "firmy",
+      "description": "Polskie rejestry: CEIDG, KRS, REGON i Biała lista VAT – wyszukiwanie, odpisy, karta podmiotu; przetargi publiczne – Atlas Przetargów, PrzetargHub, PrzetargPro, historia zamawiających i wykonawców.",
+      "folder": "18_CAT_REGISTRYPL",
+      "status": "gotowe",
+      "akita": "Biała lista VAT (nowe API MF) i odpis KRS: zarząd, wspólnicy, rachunki, relacje",
+      "open": {
+        "tool": "registrypl"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "chainlab",
+      "label": "ChainLab",
+      "name": "C.A.T. ChainLab",
+      "group": "firmy",
+      "description": "Adresy kryptowalut: rozpoznanie sieci z kontrolą sumy kontrolnej, listy sankcyjne (OFAC, OpenSanctions), saldo i aktywność, ostrzeżenia przed kluczami i frazami odzyskiwania.",
+      "folder": "35_CAT_CHAINLAB",
+      "status": "gotowe",
+      "akita": "Walidacja BTC/ETH, saldo, transakcje i przepływy (Blockstream, Blockscout)",
+      "open": {
+        "tool": "chainlab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "corpscope",
+      "label": "CorpScope",
+      "name": "C.A.T. CorpScope",
+      "group": "firmy",
+      "description": "Firmy, sankcje i PEP, powiązania, zamówienia publiczne UE: rejestry krajów UE, GLEIF, OpenSanctions, OpenCorporates, Companies House, LittleSis, OCCRP Aleph, TED.",
+      "folder": "26_CAT_CORPSCOPE",
+      "status": "gotowe",
+      "akita": "GLEIF (LEI, spółki matki), OpenSanctions z kluczem, odnośniki do rejestrów",
+      "open": {
+        "tool": "corpscope"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "geo",
+      "label": "GeoConvert",
+      "name": "C.A.T. GeoConvert",
+      "group": "geo",
+      "description": "Współrzędne GPS, EXIF i odnośniki do map.",
+      "folder": "13_CAT_GEOCONVERT",
+      "status": "gotowe",
+      "akita": "DD/DMS/DM/UTM/geohash, adres Nominatim, 9 map; EXIF GPS w FileLab",
+      "open": {
+        "tool": "geoconvert"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "geoquery",
+      "label": "GeoQuery",
+      "name": "C.A.T. GeoQuery",
+      "group": "geo",
+      "description": "Obiekty OpenStreetMap na mapie: kategorie (także zestaw Bellingcat), odległości od 1 m między kształtami, kwerendy Overpass; podkład OpenStreetMap lub Esri (zdjęcia satelitarne), Street View przy wynikach; słupki kilometrowe, przejazdy kolejowe, ceny nieruchomości (RCN); zmiany w terenie – zdjęcia Sentinel-2 z dwóch dat.",
+      "folder": "19_CAT_GEOQUERY",
+      "status": "gotowe",
+      "akita": "Overpass: obiekty OSM wg tagów w promieniu, z odległościami",
+      "open": {
+        "tool": "geoquery"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "guardian",
+      "label": "Guardian",
+      "name": "C.A.T. Guardian",
+      "group": "geo",
+      "description": "Bezpieczeństwo w miejscu pobytu: zagrożenia z powietrza, alerty RCB i IMGW, najbliższe schrony, policja, szpitale, AED, przestępczość w powiecie, poradnik przetrwania.",
+      "folder": "41_CAT_GUARDIAN",
+      "status": "częściowo",
+      "akita": "Najbliższe służby, szpitale, AED, schrony (OSM); alerty RCB w planie",
+      "open": {
+        "tool": "guardian"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "raylab",
+      "label": "RayLab",
+      "name": "C.A.T. RayLab",
+      "group": "geo",
+      "description": "Geolokalizacja zdjęcia: pary w jednej osi i punkty kątowe, EXIF, dystorsja, elipsa błędu i pole widzenia, Street View i Panoramax, widoczność na modelu terenu, piętro fotografa.",
+      "folder": "28_CAT_RAYLAB",
+      "status": "gotowe",
+      "akita": "Odległości, azymuty i przecięcia namiarów z rozrzutem",
+      "open": {
+        "tool": "raylab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "meridian",
+      "label": "Meridian",
+      "name": "C.A.T. Meridian",
+      "group": "geo",
+      "description": "Ocena położenia zdjęcia lokalnie, bez wysyłania go w Internet: GeoCLIP, opcjonalnie StreetCLIP i model wizyjny (Ollama); hipotezy z promieniem niepewności, mapa offline, EXIF, odczyt napisów (OCR), eksport.",
+      "folder": "46_CAT_MERIDIAN",
+      "status": "plan",
+      "akita": "Lokalny model GeoCLIP uruchamiany przez Runner",
+      "open": null,
+      "km": "KM5"
+    },
+    {
+      "key": "radiolab",
+      "label": "Eter",
+      "name": "C.A.T. Eter",
+      "group": "geo",
+      "description": "Położenie po BSSID Wi-Fi i stacjach bazowych: BeaconDB, WiGLE, OpenCelliD (także offline), CSV ze skanera, mapa.",
+      "folder": "32_CAT_ETER",
+      "status": "gotowe",
+      "akita": "BeaconDB (Wi-Fi i komórki), producent OUI, odnośniki WiGLE/BTSearch",
+      "open": {
+        "tool": "eter"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "spectrum",
+      "label": "Spectrum",
+      "name": "C.A.T. Spectrum",
+      "group": "geo",
+      "description": "Częstotliwość radiowa: służba, użytkownik i operator, kanał, modulacja, moc, status nasłuchu; przybliżona odległość nadajnika z poziomu sygnału.",
+      "folder": "38_CAT_SPECTRUM",
+      "status": "gotowe",
+      "akita": "Tabela przeznaczeń pasm (offline) z długością fali",
+      "open": {
+        "tool": "spectrum"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "sunlab",
+      "label": "Gnomon",
+      "name": "C.A.T. Gnomon",
+      "group": "geo",
+      "description": "Słońce, Księżyc i cienie: położenie na mapie, faza Księżyca, pomiar cienia na zdjęciu, godzina i data wykonania zdjęcia.",
+      "folder": "27_CAT_GNOMON",
+      "status": "gotowe",
+      "akita": "Pozycja Słońca, cień, przebieg dobowy, wschód/zachód, faza Księżyca",
+      "open": {
+        "tool": "gnomon"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "tracklab",
+      "label": "Radar",
+      "name": "C.A.T. Radar",
+      "group": "geo",
+      "description": "Mapa na żywo w rozwijanych warstwach: statki (AIS), samoloty (ADS-B), satelity, transport miejski sześciu miast, pociągi, APRS, radiosondy, trzęsienia ziemi i zdarzenia naturalne.",
+      "folder": "21_CAT_RADAR",
+      "status": "gotowe",
+      "akita": "Radar: samoloty (OpenSky) i trzęsienia ziemi; AIS: statki z banderą (tanie bandery), typem i celem podróży; wszystko na mapie",
+      "open": {
+        "tool": "ais"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "lab",
+      "label": "FileLab – DEMON II",
+      "name": "FileLab – DEMON II",
+      "group": "media",
+      "description": "Metadane plików, EXIF, obrazy i C2PA.",
+      "folder": "04_CAT_DEMON_II",
+      "status": "gotowe",
+      "akita": "Sygnatura, sumy, EXIF z GPS i numerami seryjnymi, XMP (znaczniki AI), C2PA, PDF/Office",
+      "open": {
+        "tool": "filelab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "videolab",
+      "label": "VideoLab",
+      "name": "C.A.T. VideoLab",
+      "group": "media",
+      "description": "Analiza wideo: publikacja, komentarze, plik, klatki, raport z nieścisłościami.",
+      "folder": "20_CAT_VIDEOLAB",
+      "status": "częściowo",
+      "akita": "Metadane filmu przez yt-dlp; klatki i komentarze w planie",
+      "open": {
+        "tool": "videolab"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "lenslab",
+      "label": "LensLab",
+      "name": "C.A.T. LensLab",
+      "group": "media",
+      "description": "Wyszukiwanie obrazem: fragmenty, odbicie, zamazanie napisów, EXIF, rejestr sprawdzeń, 19 wyszukiwarek w zestawach, dziennik ustaleń; przepływy z VideoLab, DEMON II i RayLab.",
+      "folder": "29_CAT_LENSLAB",
+      "status": "częściowo",
+      "akita": "Odnośniki do 11 wyszukiwarek obrazem; obróbka fragmentów w planie",
+      "open": {
+        "tool": "lenslab"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "audiolab",
+      "label": "Fonoskop",
+      "name": "C.A.T. Fonoskop",
+      "group": "media",
+      "description": "Nagrania: metadane, spektrogram, ślady cięć i sklejeń, ENF z wzorcem, transkrypcja Whisper lokalnie.",
+      "folder": "33_CAT_FONOSKOP",
+      "status": "plan",
+      "akita": "Spektrogram i ENF przez Runner (ffmpeg, numpy)",
+      "open": null,
+      "km": "KM5"
+    },
+    {
+      "key": "factlab",
+      "label": "FactLab",
+      "name": "C.A.T. FactLab",
+      "group": "media",
+      "description": "Weryfikacja i dezinformacja: bazy fact-checkingowe, podróbki stron mediów, media objęte zakazem nadawania w UE (oznaczenie przy wejściu na stronę), pogoda w miejscu i dniu zdarzenia.",
+      "folder": "40_CAT_FACTLAB",
+      "status": "gotowe",
+      "akita": "12 baz fact-checkingowych, ostrzeżenie o mediach objętych sankcjami",
+      "open": {
+        "tool": "factlab"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "capture",
+      "label": "PageCapture",
+      "name": "C.A.T. PageCapture",
+      "group": "raport",
+      "description": "Zrzuty stron, adnotacje i eksport.",
+      "folder": "16_CAT_PAGECAPTURE",
+      "status": "częściowo",
+      "akita": "Menu kontekstowe: zrzut widoku i HTML strony jako dowód; adnotacje w planie",
+      "open": {
+        "tab": "dowody"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "report",
+      "label": "ReportLab",
+      "name": "C.A.T. ReportLab",
+      "group": "raport",
+      "description": "Notatki z wyników, stron WWW i plików TXT, CSV, DOCX; łączenie w jeden plik DOCX, TXT, CSV.",
+      "folder": "17_CAT_REPORTLAB",
+      "status": "gotowe",
+      "akita": "Raport sprawy MD + HTML: przebiegi, ustalenia, powiązania, dowody, znaczniki, dziennik",
+      "open": {
+        "tool": "report"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "tablab",
+      "label": "TabLab",
+      "name": "C.A.T. TabLab",
+      "group": "raport",
+      "description": "Wszystkie karty w jednej liście: grupy z datą i opisami, eksport linków, HTML, CSV; usypianie nieużywanych kart.",
+      "folder": "24_CAT_TABLAB",
+      "status": "gotowe",
+      "akita": "Lista kart z kontenerami, zapis jako notatka lub dowód",
+      "open": {
+        "tab": "przegladarka"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "caselab",
+      "label": "CaseLab",
+      "name": "C.A.T. CaseLab",
+      "group": "raport",
+      "description": "Sprawa jako tablica ikon: osoby, numery, portfele, pliki i miejsca połączone opisanymi liniami; menu analiz z modułów, oś czasu, eksport i raport.",
+      "folder": "36_CAT_CASELAB",
+      "status": "gotowe",
+      "akita": "Karta sprawy i graf powiązań z relacji zwracanych przez narzędzia",
+      "open": {
+        "tab": "sprawa"
+      },
+      "km": "KM3"
+    },
+    {
+      "key": "dziennik",
+      "label": "LogVault",
+      "name": "C.A.T. LogVault",
+      "group": "raport",
+      "description": "Rejestr czynności wszystkich modułów z łańcuchem skrótów, pliki dowodowe, znaczniki czasu RFC 3161 i OpenTimestamps.",
+      "folder": "34_CAT_LOGVAULT",
+      "status": "gotowe",
+      "akita": "LogVault: łańcuch skrótów, eksport, weryfikacja; dowody SHA-256; RFC 3161",
+      "open": {
+        "tab": "log"
+      },
+      "km": "KM1"
+    },
+    {
+      "key": "profile",
+      "label": "Browser Profile",
+      "name": "C.A.T. Browser Profile",
+      "group": "srodowisko",
+      "description": "Parametry przeglądarki i publiczny adres IP.",
+      "folder": "05_CAT_BROWSERPROFILE",
+      "status": "częściowo",
+      "akita": "Adres IP widoczny na każdej trasie (MyIP); parametry przeglądarki w planie",
+      "open": {
+        "tool": "myip"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "persona",
+      "label": "Personas",
+      "name": "C.A.T. Personas",
+      "group": "srodowisko",
+      "description": "Osobne profile Brave i ustawienia person.",
+      "folder": "14_CAT_PERSONAS",
+      "status": "częściowo",
+      "akita": "Kontenery LibreWolf dla spraw (zakładka Przeglądarka)",
+      "open": {
+        "tab": "przegladarka"
+      },
+      "km": "KM4"
+    },
+    {
+      "key": "bastion",
+      "label": "Bastion",
+      "name": "C.A.T. Bastion",
+      "group": "srodowisko",
+      "description": "Blokowanie reklam i śledzenia (listy: świat, Polska, Rosja, Ukraina), strony bez blokowania; okna zgód na ciasteczka ukrywane od razu albo zamykane zgodą lub odmową, dziennik kliknięć.",
+      "folder": "44_CAT_BASTION",
+      "status": "poza",
+      "akita": "Blokowanie reklam zapewnia LibreWolf (uBlock Origin)",
+      "open": null,
+      "km": "—"
+    },
+    {
+      "key": "grimoire",
+      "label": "Grimoire",
+      "name": "C.A.T. Grimoire",
+      "group": "srodowisko",
+      "description": "Celownik pod ikoną: usuwanie elementów strony jednorazowo albo na stałe; skrypty użytkownika (.user.js) z edytorem i aktualizacjami; skróty OSINT na stronie.",
+      "folder": "45_CAT_GRIMOIRE",
+      "status": "poza",
+      "akita": "Usuwanie elementów strony zapewnia uBlock Origin (tryb wybierania elementu)",
+      "open": null,
+      "km": "—"
+    },
+    {
+      "key": "deinstaller",
+      "label": "Deinstaller",
+      "name": "C.A.T. Deinstaller",
+      "group": "inne",
+      "description": "Zaznacz i odinstaluj rozszerzenia z tego profilu.",
+      "folder": "25_CAT_DEINSTALLER",
+      "status": "poza",
+      "akita": "Zbędny: LibreWolf ma własne about:addons",
+      "open": null,
+      "km": "—"
+    },
+    {
+      "key": "external",
+      "label": "External",
+      "name": "C.A.T. External",
+      "group": "inne",
+      "description": "Katalog serwisów zewnętrznych: GeoINT i media społecznościowe w zakładkach Brave.",
+      "folder": "15_CAT_EXTERNAL",
+      "status": "plan",
+      "akita": "Do przeniesienia",
+      "open": null,
+      "km": "KM4"
+    }
+  ]
+}

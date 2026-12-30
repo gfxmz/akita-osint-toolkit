@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "AKITA HUB",
+  "short_name": "AKITA",
+  "version": "0.1.0",
+  "version_name": "0.1-alpha.1",
+  "description": "AKITA — Advanced Kit for Intelligence & Threat Analysis. Rdzeń: sprawy, dowody, LogVault, notatnik, narzędzia, konsola.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "hub@akita-cat",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "16": "icons/akita-16.png", "32": "icons/akita-32.png", "48": "icons/akita-48.png", "64": "icons/akita-64.png", "128": "icons/akita-128.png" },
+  "action": { "default_title": "AKITA HUB", "default_icon": { "16": "icons/akita-16.png", "32": "icons/akita-32.png", "64": "icons/akita-64.png" } },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["nativeMessaging", "contextMenus", "activeTab", "scripting", "storage", "tabs", "cookies", "contextualIdentities", "alarms", "notifications"],
+  "optional_host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+}

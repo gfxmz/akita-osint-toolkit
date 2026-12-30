@@ -1,0 +1,10 @@
+﻿__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+node_modules/
+dist/
+*.xpi
+*.log
+extension/*/build/
+e2e_wynik.json

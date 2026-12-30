@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "akita-engine"
+version = "0.1a1"
+description = "AKITA - Advanced Kit for Intelligence & Threat Analysis: lokalny silnik (sprawy, dowody, LogVault, notatki)"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+dependencies = []
+
+[project.optional-dependencies]
+tui = ["textual==8.2.8"]
+
+[project.scripts]
+akita = "akita.cli:main"
+
+[tool.setuptools]
+packages = ["akita", "akita.t"]
+
+[tool.setuptools.package-data]
+akita = ["tools.json", "data/*.json"]
