@@ -1,5 +1,6 @@
 // Investigation process in the hub: Board, Berkeley Protocol stages and the Ctrl+K palette.
 // Data and logic live in the engine (akita.board) - the same as in the CLI: akita status / board / task / plan / triage / verify / suggest.
+import { helpButton, searchDocs } from "./docs";
 import { $, btn, el, errText, inp, msg, rpc, sel } from "./dom";
 import type { Board, BoardStatus, Column, Evidence, Hypothesis, PinKind, StageId, Suggest, Task, Verdict } from "./types";
 
@@ -40,6 +41,7 @@ export async function renderStageTools(stage: string, section: HTMLElement): Pro
     el("div", { class: "stgrid" }, ...list.map((t) => el("button", { class: "stool" + (t.available ? "" : " na"), title: t.description ?? t.title,
       onclick: () => host.openTool(t.id) }, el("b", {}, t.title.split(" — ")[0]), el("small", {}, (t.title.split(" — ")[1] ?? "") + (t.available ? "" : " · requires installation"))))));
   const h2 = section.querySelector(":scope > h2");
+  if (h2 && !h2.querySelector(".help")) h2.append(" ", helpButton("process/" + stage, "Documentation of this stage"));
   if (h2) h2.after(box); else section.prepend(box);
 }
 
@@ -228,8 +230,16 @@ async function paletteRun(): Promise<void> {
       el("button", { onclick: async () => { await rpc("note.journal", { text: v }); out.prepend(el("div", { class: "msg ok" }, "Saved in today's journal.")); } }, "To journal"));
     const list = el("div", {});
     suggestList(r, list, () => { out.prepend(el("div", { class: "msg ok" }, "Task on the board.")); if (host.isCurrent("board")) void renderBoard(); });
-    out.replaceChildren(extra, list);
-  } catch (e) { out.replaceChildren(el("div", { class: "msg er" }, errText(e))); }
+    out.replaceChildren(extra, list, await docsGroup(v));
+  } catch (e) { out.replaceChildren(el("div", { class: "msg er" }, errText(e)), await docsGroup(v)); }
+}
+
+async function docsGroup(q: string): Promise<HTMLElement> {
+  const r = await searchDocs(q, 5).catch(() => []);
+  if (!r.length) return el("div", {});
+  const close = (): void => ($("palette") as HTMLDialogElement).close();
+  return el("div", { class: "paldocs" }, el("h4", {}, "Docs"),
+    ...r.map((x) => el("a", { href: "#docs/" + x.path, onclick: close }, el("b", {}, x.title), " ", el("small", {}, x.path))));
 }
 
 function guessPin(types: string[]): PinKind {

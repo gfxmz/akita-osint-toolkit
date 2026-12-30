@@ -27,6 +27,7 @@
   <div class="layout">
   <nav id="sidenav" class="side">
     <button data-tab="board">Board</button>
+    <button data-tab="docs">Documentation</button>
     <button data-tab="notebook">Notebook</button>
     <button data-tab="log">LogVault</button>
     <button data-tab="tools">Tools</button>
@@ -38,6 +39,18 @@
     <button data-tab="console" class="last">Console</button>
   </nav>
   <main>
+    <section id="docs" class="tab">
+      <div class="doccrumb"></div>
+      <div class="docgrid">
+        <aside class="docside">
+          <input class="docsearch" type="search" placeholder="Search the documentation…" aria-label="Search the documentation">
+          <div class="docresults" hidden></div>
+          <div class="doctree" role="navigation" aria-label="Documentation contents"></div>
+        </aside>
+        <article class="doccontent"></article>
+        <aside class="doctoc"></aside>
+      </div>
+    </section>
     <section id="board" class="tab">
       <div class="row"><h2 id="boardTitle" class="bt">Board</h2><span id="boardMsg" class="msg"></span></div>
       <div id="boardWarn"></div>

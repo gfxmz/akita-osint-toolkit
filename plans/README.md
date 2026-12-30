@@ -1,6 +1,6 @@
 # AKITA — master plan
 
-AKITA — Advanced Kit for Intelligence & Threat Analysis. Successor of C.A.T. (Cyberuniverse Analysis Tool) v8.73.0 (Brave), which remains a separate, frozen reference project (outside this repository). Architecture decisions: `docs/adr/`.
+AKITA — Advanced Kit for Intelligence & Threat Analysis. Successor of C.A.T. (Cyberuniverse Analysis Tool) v8.73.0 (Brave), which remains a separate, frozen reference project (outside this repository). Architecture decisions: `docs/explanation/design-decisions.md`.
 
 ## System shape
 

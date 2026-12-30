@@ -33,11 +33,52 @@ def run_tui() -> int:
 def build_app():
     from textual.app import App, ComposeResult
     from textual.binding import Binding
-    from textual.containers import Horizontal, Vertical
+    from textual.containers import Horizontal, Vertical, VerticalScroll
+    from textual.screen import ModalScreen
     from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane
 
     from .board import COLUMNS, STAGES, Board, suggest
     from .core import AkitaError, Engine
+
+    from . import docs as _docs
+
+    HELP_FOR_TAB = {"board": "getting-started/cli-quickstart", "suggestions": "process/recon", "triage": "process/triage",
+                    "verification": "process/verification", "log": "process/preservation"}
+
+    class HelpScreen(ModalScreen):
+        """F1: documentation page for the current tab; the field opens a topic or searches (DOCUMENTATION_PLAN.md §5)."""
+        BINDINGS = [Binding("escape", "app.pop_screen", "Close"), Binding("f1", "app.pop_screen", "Close")]
+        CSS = """
+        HelpScreen { align: center middle; }
+        #helpbox { width: 90%; height: 90%; border: solid #8f8f8f; background: #171717; }
+        #helpin { margin: 0 1; }
+        """
+
+        def __init__(self, topic: str) -> None:
+            super().__init__()
+            self.topic = topic
+
+        def compose(self) -> ComposeResult:
+            with Vertical(id="helpbox"):
+                yield Input(placeholder="topic or search phrase, Enter (Esc closes)", id="helpin")
+                with VerticalScroll():
+                    yield Static(id="helptext")
+
+        def on_mount(self) -> None:
+            self.show(self.topic)
+
+        def show(self, topic: str) -> None:
+            box = self.query_one("#helptext", Static)
+            try:
+                d = _docs.read(topic)
+                box.update(_docs.render_text(d["markdown"], 100) + f"\n[{d['path']}]")
+            except AkitaError:
+                r = _docs.search(topic, 15)
+                box.update("\n".join(f"{x['path']}  —  {x['title']}\n    {x['fragment']}\n" for x in r) or "No results.")
+
+        def on_input_submitted(self, ev: Input.Submitted) -> None:
+            if ev.value.strip():
+                self.show(ev.value.strip())
 
     class AkitaTUI(App):
         TITLE = "AKITA"
@@ -67,6 +108,7 @@ def build_app():
         """
         BINDINGS = [
             Binding("ctrl+k", "palette", "Command / lead"),
+            Binding("f1", "help", "Help"),
             Binding("r", "refresh", "Refresh"),
             Binding("1", "tab('board')", "Board"),
             Binding("2", "tab('triage')", "Triage"),
@@ -186,6 +228,10 @@ def build_app():
         # -------------------------------------------------------- actions
         def action_palette(self) -> None:
             self.query_one("#cmd", Input).focus()
+
+        def action_help(self) -> None:
+            tab = self.query_one(TabbedContent).active or "board"
+            self.push_screen(HelpScreen(HELP_FOR_TAB.get(tab, "index")))
 
         def action_tab(self, tab: str) -> None:
             self.query_one(TabbedContent).active = tab

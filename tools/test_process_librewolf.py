@@ -105,6 +105,23 @@ def main() -> int:
         pal = m.js("return {open: document.getElementById('palette').open, n: document.querySelectorAll('#palOut .sug').length}")
         print("palette:", pal); ok &= pal["open"] and pal["n"] >= 2
         m.shot(str(OUT / "07_palette.png"))
+        m.js("document.getElementById('palette').close()")
+        # Documentation tab (DOCUMENTATION_PLAN.md §6.1)
+        m.go(base + "#docs/process/triage"); time.sleep(2.5)
+        d = m.js("return {tab: document.querySelector('.tab.on')?.id, h1: document.querySelector('#docs .doccontent h1')?.textContent,"
+                 " tree: document.querySelectorAll('#docs .doctree a').length, tables: document.querySelectorAll('#docs .doccontent table').length,"
+                 " side: [...document.querySelectorAll('#sidenav button')].map(b => b.textContent)}")
+        print("docs:", {k: v for k, v in d.items() if k != "side"})
+        ok &= d["tab"] == "docs" and "Triage" in (d["h1"] or "") and d["tree"] > 50 and d["tables"] >= 1 and d["side"][1] == "Documentation"
+        m.keys("#docs .docsearch", "LogVault"); time.sleep(1)
+        n = m.js("return document.querySelectorAll('#docs .dres').length"); print("docs search:", n); ok &= n >= 3
+        m.shot(str(OUT / "08_docs.png"))
+        m.js("document.querySelector('#docs .dres').click()"); time.sleep(1.5)
+        h = m.js("return location.hash"); print("docs result:", h); ok &= h.startswith("#docs/")
+        m.go(base + "#triage"); time.sleep(2.5)
+        m.js("document.querySelector('#triage h2 .help').click()"); time.sleep(1.5)
+        h = m.js("return [location.hash, document.querySelector('.tab.on')?.id]"); print("? on stage:", h)
+        ok &= h[0] == "#docs/process/triage" and h[1] == "docs"
     finally:
         p.kill(); time.sleep(1); shutil.rmtree(prof, ignore_errors=True)
         if prev and prev != "board-demo":

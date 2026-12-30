@@ -107,6 +107,12 @@ def build_parser() -> argparse.ArgumentParser:
     for x in ("install", "uninstall", "status"):
         h.add_parser(x)
 
+    d = s.add_parser("docs", help="documentation: table of contents, a page, or search")
+    d.add_argument("topic", nargs="*", help="page path, tool id, stage (name or 0-7), title fragment; "
+                                             "'search <phrase>'; 'path'")
+    d.add_argument("-n", type=int, default=10, help="number of search results")
+    d.add_argument("--raw", action="store_true", help="print the Markdown source")
+
     s.add_parser("shell", help="interactive AKITA console (advanced)")
     from .cli_process import add_parsers
     add_parsers(s)
@@ -197,6 +203,7 @@ def run(args, eng: Engine) -> int:
                     extra = p.get("choices") or p.get("kind", "")
                     print(f"  -p {p['name']}=…  {p.get('label', '')}  {'[required]' if p.get('required') else ''} "
                           f"{'default ' + str(p['default']) if 'default' in p else ''} {extra}")
+                print(f"docs: akita docs {d['id']}")
             out(t, j, show_info)
         elif cmd == "install":
             out(runner.install_tool(args.tool, log=(lambda m: None) if j else (lambda m: print(m.splitlines()[0]))), j,
@@ -304,6 +311,28 @@ def run(args, eng: Engine) -> int:
         from . import host
         r = {"install": host.install, "uninstall": host.uninstall, "status": host.status}[cmd]()
         out(r, j, lambda d: print(json.dumps(d, ensure_ascii=False, indent=2)))
+    elif g == "docs":
+        from . import docs
+        words = args.topic
+        if not words:
+            out(docs.toc(), j, docs.print_toc)
+        elif words[0] == "path":
+            out({"path": str(docs.docs_dir())}, j, lambda d: print(d["path"]))
+        elif words[0] == "search" and len(words) > 1:
+            r = docs.search(" ".join(words[1:]), args.n)
+            out(r, j, lambda d: [print(f"{x['path']}  —  {x['title']}\n    {x['fragment']}\n") for x in d] if d
+                else print("No results"))
+        else:
+            r = docs.read(" ".join(words))
+            def show_page(d):
+                text = d["markdown"] if args.raw else docs.render_text(d["markdown"])
+                text += f"\n[{d['path']}]\n"
+                if sys.stdout.isatty():
+                    import pydoc
+                    pydoc.pager(text)
+                else:
+                    print(text, end="")
+            out(r, j, show_page)
     elif g == "shell":
         from .shell import Shell
         Shell(eng).cmdloop()

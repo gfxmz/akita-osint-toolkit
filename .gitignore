@@ -8,3 +8,5 @@ dist/
 *.log
 extension/*/build/
 e2e_wynik.json
+extension/hub/static/docs/
+engine/akita/docs/

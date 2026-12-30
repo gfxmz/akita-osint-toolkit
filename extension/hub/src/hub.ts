@@ -3,13 +3,14 @@ import { $, area, btn, download, el, errText, fileToB64, fillTable, fmtSize, inp
 import { createEditor } from "./editor";
 import { pointsFrom, renderMap } from "./map";
 import { renderInto } from "./md";
+import { helpButton, openDoc, setupDocs } from "./docs";
 import { renderStageTools, setupProcess } from "./process";
 import type { Watch, WatchMsg } from "./types";
 import type { PageReport } from "./pagelab";
 import type { Catalog, CatalogModule, ExternalGroup, FileB64, Graph, JobStatus, ResultTable, Route, Tool, ToolParam } from "./types";
 
-type Tab = "board" | "plan" | "recon" | "triage" | "verification" | "report" | "modules" | "case" | "evidence" | "log" | "notebook" | "tools" | "console" | "page" | "services" | "repos" | "browser";
-const TABS: readonly Tab[] = ["board", "plan", "recon", "triage", "verification", "report", "modules", "case", "evidence", "log", "notebook", "tools", "console", "page", "services", "repos", "browser"];
+type Tab = "docs" | "board" | "plan" | "recon" | "triage" | "verification" | "report" | "modules" | "case" | "evidence" | "log" | "notebook" | "tools" | "console" | "page" | "services" | "repos" | "browser";
+const TABS: readonly Tab[] = ["docs", "board", "plan", "recon", "triage", "verification", "report", "modules", "case", "evidence", "log", "notebook", "tools", "console", "page", "services", "repos", "browser"];
 const isTab = (s: string | undefined): s is Tab => !!s && (TABS as readonly string[]).includes(s);
 
 const loaders: Partial<Record<Tab, () => Promise<void>>> = {};
@@ -28,7 +29,7 @@ function switchTab(t: Tab): void {
   document.querySelectorAll<HTMLButtonElement>("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll<HTMLElement>(".tab").forEach((s) => s.classList.toggle("on", s.id === t));
   current = t;
-  history.replaceState(null, "", "#" + t);  // without scrolling to the section with this id
+  if (t !== "docs") history.replaceState(null, "", "#" + t);  // without scrolling to the section with this id
   window.scrollTo(0, 0);
   const stage = document.querySelector<HTMLButtonElement>(`nav.stagenav button[data-tab="${t}"]`)?.dataset.stage;
   if (stage) void renderStageTools(stage, $(t)).catch(() => undefined);
@@ -37,7 +38,8 @@ function switchTab(t: Tab): void {
 }
 for (const id of ["tabs", "sidenav"]) $(id).addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>("button")?.dataset.tab;
-  if (isTab(t)) switchTab(t);
+  if (t === "docs") routeDocs("docs");
+  else if (isTab(t)) switchTab(t);
 });
 
 // ------------------------------------------------------------ module catalog (home screen)
@@ -308,7 +310,7 @@ async function selectTool(id: string, keep = false): Promise<void> {
   if (!t) return;
   tool = t;
   document.querySelectorAll<HTMLLIElement>("#toolList li").forEach((li) => li.classList.toggle("on", li.dataset.tool === t.id));
-  $("toolTitle").textContent = t.title;
+  $("toolTitle").replaceChildren(t.title, " ", helpButton("reference/tools/" + t.id, "Documentation of this tool"));
   $("toolDesc").textContent = (t.description || "") + (t.source ? `  Source: ${t.source.repo} @ ${t.source.commit.slice(0, 12)}` : "");
   if (!keep) {
     $("toolForm").replaceChildren(...t.params.flatMap(fieldFor));
@@ -786,8 +788,24 @@ setupProcess({
 });
 $("homeBtn").addEventListener("click", () => switchTab("modules"));
 
+const STAGE_TO_TAB: Record<string, Tab> = { plan: "plan", recon: "recon", triage: "triage", collection: "page",
+  preservation: "evidence", verification: "verification", analysis: "case", report: "report" };
+const STAGE_NUM = Object.keys(STAGE_TO_TAB);
+setupDocs({
+  openTool: (id) => { switchTab("tools"); void loaders.tools?.().then(() => selectTool(id)); },
+  openStage: (s) => { const tab = STAGE_TO_TAB[s] ?? STAGE_TO_TAB[STAGE_NUM[Number(s)] ?? ""]; if (tab) switchTab(tab); },
+  setHash: (h) => { if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h); },
+});
+function routeDocs(hash: string): boolean {
+  if (hash !== "docs" && !hash.startsWith("docs/")) return false;
+  if (current !== "docs") switchTab("docs");
+  void openDoc(hash.slice(5)).catch(showErr);
+  return true;
+}
+
 window.addEventListener("hashchange", () => {
   const t = location.hash.slice(1);
+  if (routeDocs(t)) return;
   if (isTab(t) && t !== current) switchTab(t);
 });
 
@@ -804,5 +822,5 @@ void (async () => {
       `No connection to the engine: ${errText(e)}. In PowerShell run: akita host install, then reload the extension.`));
     return;
   }
-  switchTab(isTab(t) ? t : "modules");
+  if (!routeDocs(t)) switchTab(isTab(t) ? t : "modules");
 })();

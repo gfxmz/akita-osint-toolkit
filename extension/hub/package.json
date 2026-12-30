@@ -7,10 +7,11 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && node build.mjs",
+    "docs": "python ../../tools/build_docs.py",
+    "build": "python ../../tools/build_docs.py && tsc --noEmit && node build.mjs",
     "watch": "node build.mjs --watch",
     "lint": "web-ext lint -s build -o text",
-    "test": "node build.mjs && node test/pagelab.test.cjs"
+    "test": "node build.mjs && node test/pagelab.test.cjs && node test/docs.test.cjs"
   },
   "devDependencies": {
     "@types/firefox-webext-browser": "120.0.4",

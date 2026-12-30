@@ -10,6 +10,7 @@ AKITA is an open-source intelligence (OSINT) toolkit for structured, evidence-pr
 
 ## Contents
 
+- [Documentation](#documentation)
 - [From C.A.T. to AKITA](#from-cat-to-akita)
 - [What is new in 0.1-alpha.1](#what-is-new-in-01-alpha1)
 - [Investigation process](#investigation-process)
@@ -23,6 +24,17 @@ AKITA is an open-source intelligence (OSINT) toolkit for structured, evidence-pr
 - [Credits and licences](#credits-and-licences)
 
 ---
+
+## Documentation
+
+The full documentation is in [`docs/`](docs/index.md) and is the same in three places: on GitHub, in the HUB (**Documentation** in the left menu, **?** buttons, Ctrl+K) and in the terminal (`akita docs`, `akita docs <topic>`, `akita docs search <phrase>`, F1 in `akita tui`).
+
+- [Install on Windows](docs/getting-started/install.md) · [Your first case](docs/getting-started/first-case.md) · [CLI quickstart](docs/getting-started/cli-quickstart.md)
+- [Investigation stages](docs/process/plan.md) · [Methodology](docs/explanation/methodology.md) · [Chain of custody](docs/explanation/chain-of-custody.md)
+- [Tools](docs/reference/tools.md) · [CLI reference](docs/reference/cli.md) · [How-to guides](docs/index.md#how-to-guides)
+- [Security model](docs/explanation/security-model.md) · [Ethics and law](docs/explanation/ethics-and-law.md) · [Contributing](docs/project/contributing.md)
+
+Reference pages are generated from the code by `tools/build_docs.py`.
 
 ## From C.A.T. to AKITA
 
@@ -112,7 +124,7 @@ AKITA organises work in eight stages. The current stage of a case is computed au
 | 6 | Analysis | relations, patterns, hypotheses, gaps | case graph, map, ChainLab, PatternLab |
 | 7 | Report | conclusions linked to evidence | case report with the investigation timeline |
 
-Every action is logged with its stage, and the report contains a section “Investigation process (Berkeley Protocol)”. Details: [`docs/PROCESS.md`](docs/PROCESS.md).
+Every action is logged with its stage, and the report contains a section “Investigation process (Berkeley Protocol)”. Details: [stage pages](docs/process/plan.md) and [Methodology](docs/explanation/methodology.md).
 
 ---
 
@@ -130,7 +142,7 @@ Every action is logged with its stage, and the report contains a section “Inve
 | Dark web | OnionSearch (Tor only) |
 | Case | Report |
 
-Full tool documentation: [`docs/TOOLS.md`](docs/TOOLS.md). Selection of open-source tools: [`docs/AWESOME_OSINT.md`](docs/AWESOME_OSINT.md).
+Full tool documentation: [tool pages](docs/reference/tools.md). Selection of open-source tools: [Repositories](docs/reference/repositories.md).
 
 ---
 
@@ -252,7 +264,7 @@ python tools\test_hub_librewolf.py                           # Notes editor in L
 
 - AKITA builds on **C.A.T. — Cyberuniverse Analysis Tool v8.73.0**, its module catalogue and its list of OSINT services. AKITA is its successor and pays tribute to it.
 - The investigation model follows the **Berkeley Protocol on Digital Open Source Investigations** (UN OHCHR and UC Berkeley Human Rights Center, 2022).
-- Open-source tools were selected from **awesome-osint-repos** by osintshifu (MIT); each integrated tool keeps its own licence (MIT, GPL, Apache-2.0, MPL-2.0), listed in `docs/AWESOME_OSINT.md`.
+- Open-source tools were selected from **awesome-osint-repos** by osintshifu (MIT); each integrated tool keeps its own licence (MIT, GPL, Apache-2.0, MPL-2.0), listed in [`docs/project/licenses.md`](docs/project/licenses.md).
 - Bundled libraries: Leaflet (BSD-2-Clause), CodeMirror 6 (MIT), Textual (MIT, optional).
 - Map tiles: © OpenStreetMap contributors, © CARTO.
 
