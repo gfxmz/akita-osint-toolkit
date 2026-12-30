@@ -1,14 +1,14 @@
-"""Polecenia CLI procesu dochodzenia: status, tablica, zadania, plan, ocena wstępna, weryfikacja,
-podpowiedzi narzędzi, graf, raport, źródła. Odpowiedniki metod hosta HUB (patrz PARITY)."""
+"""CLI commands of the investigation process: status, board, tasks, plan, triage, verification,
+tool suggestions, graph, report, sources. Counterparts of the HUB host methods (see PARITY)."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from .board import COLUMNS, INFO_GRADES, PIN_KINDS, SOURCE_GRADES, STAGES, Board, suggest
+from .board import COLUMNS, HYPOTHESIS_STATUS, INFO_GRADES, PIN_KINDS, SOURCE_GRADES, STAGES, VERDICTS, Board, suggest
 from .core import AkitaError, Engine
 
-# Metoda hosta (HUB) -> polecenie CLI. Test zgodności pilnuje, by każda metoda miała odpowiednik.
+# Host method (HUB) -> CLI command. A parity test makes sure every method has a counterpart.
 PARITY = {
     "ping": "akita --version",
     "case.list": "akita case list", "case.new": "akita case new", "case.use": "akita case use",
@@ -39,23 +39,23 @@ def _params(items: list[str]) -> dict:
     out = {}
     for it in items:
         if "=" not in it:
-            raise AkitaError(f"Parametr w formacie NAZWA=WARTOŚĆ: {it!r}")
+            raise AkitaError(f"Parameter must be NAME=VALUE: {it!r}")
         k, v = it.split("=", 1)
         out[k.strip()] = v
     return out
 
 
 def add_parsers(s) -> None:
-    s.add_parser("status", help="stan sprawy w procesie dochodzenia (odpowiednik Tablicy)")
-    s.add_parser("board", help="tablica: zadania w kolumnach i przypięte elementy")
-    s.add_parser("tui", help="pełnoekranowy interfejs tekstowy")
+    s.add_parser("status", help="case status in the investigation process (counterpart of the Board)")
+    s.add_parser("board", help="board: tasks in columns and pinned items")
+    s.add_parser("tui", help="full-screen text interface")
 
-    t = s.add_parser("task", help="zadania na tablicy").add_subparsers(dest="cmd", required=True)
+    t = s.add_parser("task", help="tasks on the board").add_subparsers(dest="cmd", required=True)
     ta = t.add_parser("add")
     ta.add_argument("title")
-    ta.add_argument("--stage", default="rozpoznanie", help="etap 0–7 lub nazwa (plan, rozpoznanie, …)")
-    ta.add_argument("--tool", help="narzędzie do uruchomienia z zadania")
-    ta.add_argument("-p", "--param", action="append", default=[], metavar="NAZWA=WARTOŚĆ")
+    ta.add_argument("--stage", default="recon", help="stage 0–7 or name (plan, recon, triage, …)")
+    ta.add_argument("--tool", help="tool to run from the task")
+    ta.add_argument("-p", "--param", action="append", default=[], metavar="NAME=VALUE")
     ta.add_argument("--note", default="")
     t.add_parser("list")
     tm = t.add_parser("move")
@@ -72,61 +72,61 @@ def add_parsers(s) -> None:
     tr.add_argument("--route", choices=["direct", "proxy", "tor", "none"])
     t.add_parser("rm").add_argument("id")
 
-    p = s.add_parser("pin", help="przypięte elementy tablicy").add_subparsers(dest="cmd", required=True)
+    p = s.add_parser("pin", help="pinned board items").add_subparsers(dest="cmd", required=True)
     pa = p.add_parser("add")
     pa.add_argument("kind", choices=PIN_KINDS)
     pa.add_argument("label")
-    pa.add_argument("--ref", default="", help="adres, SHA-256 dowodu, plik notatki, współrzędne…")
+    pa.add_argument("--ref", default="", help="URL, evidence SHA-256, note file, coordinates…")
     p.add_parser("list")
     p.add_parser("rm").add_argument("id")
 
-    pl = s.add_parser("plan", help="etap 0: pytania badawcze, zakres, hipotezy").add_subparsers(dest="cmd", required=True)
+    pl = s.add_parser("plan", help="stage 0: research questions, scope, hypotheses").add_subparsers(dest="cmd", required=True)
     pl.add_parser("show")
     ps = pl.add_parser("set")
-    ps.add_argument("--pytanie", action="append", help="pytanie badawcze (można wiele; zastępuje listę)")
-    ps.add_argument("--zakres")
-    ps.add_argument("--ograniczenia", help="ograniczenia prawne i etyczne")
-    pl.add_parser("hipoteza").add_argument("text")
-    ph = pl.add_parser("status", help="status hipotezy")
+    ps.add_argument("--question", action="append", help="research question (repeatable; replaces the list)")
+    ps.add_argument("--scope")
+    ps.add_argument("--limits", help="legal and ethical limits")
+    pl.add_parser("hypothesis", help="add a hypothesis").add_argument("text")
+    ph = pl.add_parser("status", help="hypothesis status")
     ph.add_argument("id")
-    ph.add_argument("status", choices=["otwarta", "potwierdzona", "obalona"])
+    ph.add_argument("status", choices=list(HYPOTHESIS_STATUS))
 
-    tg = s.add_parser("triage", help="etap 2: ocena wstępna – zbierać czy nie").add_subparsers(dest="cmd", required=True)
+    tg = s.add_parser("triage", help="stage 2: triage – collect or not").add_subparsers(dest="cmd", required=True)
     tga = tg.add_parser("add")
-    tga.add_argument("ref", help="adres lub opis znaleziska")
+    tga.add_argument("ref", help="URL or description of the finding")
     tga.add_argument("--label", default="")
     tga.add_argument("--source", default="")
     tg.add_parser("list")
     for name in ("collect", "reject"):
         x = tg.add_parser(name)
         x.add_argument("id")
-        x.add_argument("reason", help="uzasadnienie (istotność, proporcjonalność, prywatność)")
+        x.add_argument("reason", help="justification (relevance, proportionality, privacy)")
 
-    v = s.add_parser("verify", help="etap 5: karta weryfikacji dowodu").add_subparsers(dest="cmd", required=True)
+    v = s.add_parser("verify", help="stage 5: evidence verification card").add_subparsers(dest="cmd", required=True)
     v.add_parser("list")
     vs = v.add_parser("set")
-    vs.add_argument("sha", help="SHA-256 dowodu (min. 6 znaków)")
-    vs.add_argument("--source", choices=list(SOURCE_GRADES) + [x.lower() for x in SOURCE_GRADES], help="wiarygodność źródła A–F")
-    vs.add_argument("--info", choices=list(INFO_GRADES), help="wiarygodność informacji 1–6")
-    vs.add_argument("--file", help="analiza pliku (metadane, ślady edycji)")
-    vs.add_argument("--content", help="analiza treści (miejsce, czas, spójność)")
-    vs.add_argument("--verdict", choices=["w toku", "zweryfikowany", "odrzucony"])
+    vs.add_argument("sha", help="evidence SHA-256 (min. 6 characters)")
+    vs.add_argument("--source", choices=list(SOURCE_GRADES) + [x.lower() for x in SOURCE_GRADES], help="source reliability A–F")
+    vs.add_argument("--info", choices=list(INFO_GRADES), help="information credibility 1–6")
+    vs.add_argument("--file", help="file analysis (metadata, editing traces)")
+    vs.add_argument("--content", help="content analysis (place, time, consistency)")
+    vs.add_argument("--verdict", choices=list(VERDICTS))
     vs.add_argument("--note")
 
-    sg = s.add_parser("suggest", help="rozpoznaje typ tropu i podpowiada narzędzia")
+    sg = s.add_parser("suggest", help="detects the lead type and suggests tools")
     sg.add_argument("value")
-    sg.add_argument("--run", type=int, metavar="N", help="uruchom N-tą podpowiedź w tle (od 1)")
-    sg.add_argument("--task", action="store_true", help="dodaj podpowiedzi jako zadania na tablicy")
+    sg.add_argument("--run", type=int, metavar="N", help="run the N-th suggestion in the background (from 1)")
+    sg.add_argument("--task", action="store_true", help="add suggestions as tasks on the board")
 
-    gr = s.add_parser("graph", help="etap 6: graf powiązań sprawy")
+    gr = s.add_parser("graph", help="stage 6: case relation graph")
     gr.add_argument("--format", choices=["tree", "graphml", "dot", "json"], default="tree")
-    gr.add_argument("-o", "--output", help="plik wynikowy (domyślnie ekran)")
+    gr.add_argument("-o", "--output", help="output file (default: screen)")
 
-    s.add_parser("report", help="etap 7: raport sprawy (MD + HTML)")
+    s.add_parser("report", help="stage 7: case report (MD + HTML)")
 
-    so = s.add_parser("sources", help="katalog serwisów OSINT i repozytoriów open source")
+    so = s.add_parser("sources", help="catalogue of OSINT services and open-source repositories")
     so.add_argument("query", nargs="?", default="")
-    so.add_argument("--repos", action="store_true", help="repozytoria zamiast serwisów")
+    so.add_argument("--repos", action="store_true", help="repositories instead of services")
     so.add_argument("-n", type=int, default=40)
 
 
@@ -139,18 +139,18 @@ def _stage_line(st: dict) -> str:
 
 
 def print_status(st: dict) -> None:
-    print(f"Sprawa: {st['title']} ({st['case']})")
+    print(f"Case: {st['title']} ({st['case']})")
     print(BAR * 78)
     print(_stage_line(st))
     print(BAR * 78)
     c = st["columns"]
-    print(f"Zadania: do zrobienia {c['todo']} · w toku {c['doing']} · ustalone {c['done']} · przypięte {st['pins']}")
+    print(f"Tasks: to do {c['todo']} · in progress {c['doing']} · established {c['done']} · pinned {st['pins']}")
     for j in st["jobs"]:
         print(f"  ⟳ {j.get('tool')} {j.get('id')} ({j.get('status')})")
     for w in st["warnings"]:
         print(f"  ! {w}")
     if st["log"]:
-        print("Ostatnie zdarzenia:")
+        print("Recent events:")
         for e in st["log"][-5:]:
             print(f"  {e['ts'][11:19]}  {e['action']}")
 
@@ -163,8 +163,8 @@ def print_board(d: dict) -> None:
         for t in cols[c]:
             extra = f"  [{t['tool']}]" if t.get("tool") else ""
             res = f"  → {t['result']}" if t.get("result") else ""
-            print(f"   {t['id']}  {names[t['stage']]:<14} {t['title']}{extra}{res}")
-    print(f"■ Przypięte ({len(d['pins'])})")
+            print(f"   {t['id']}  {names.get(t['stage'], t['stage']):<14} {t['title']}{extra}{res}")
+    print(f"■ Pinned ({len(d['pins'])})")
     for p in d["pins"]:
         print(f"   {p['id']}  {p['kind']:<8} {p['label']}  {p['ref']}")
 
@@ -176,32 +176,32 @@ def graph_export(g: dict, fmt: str) -> str:
     if fmt == "dot":
         q = lambda s: '"' + str(s).replace('"', '\\"') + '"'  # noqa: E731
         lines = ["digraph akita {", "  node [shape=box, color=gray30, fontname=Arial];"]
-        lines += [f"  {q(e['od'])} -> {q(e['do'])} [label={q(e['relacja'])}];" for e in g["edges"]]
+        lines += [f"  {q(e['from'])} -> {q(e['to'])} [label={q(e['relation'])}];" for e in g["edges"]]
         return "\n".join(lines + ["}"]) + "\n"
     if fmt == "graphml":
         idx = {n["id"]: f"n{i}" for i, n in enumerate(g["nodes"])}
         out = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
                '<key id="label" for="node" attr.name="label" attr.type="string"/>',
-               '<key id="rel" for="edge" attr.name="relacja" attr.type="string"/>',
+               '<key id="rel" for="edge" attr.name="relation" attr.type="string"/>',
                '<graph edgedefault="directed">']
         out += [f'<node id="{idx[n["id"]]}"><data key="label">{quoteattr(n["id"])[1:-1]}</data></node>' for n in g["nodes"]]
-        out += [f'<edge source="{idx[e["od"]]}" target="{idx[e["do"]]}"><data key="rel">{quoteattr(e["relacja"])[1:-1]}</data></edge>'
-                for e in g["edges"] if e["od"] in idx and e["do"] in idx]
+        out += [f'<edge source="{idx[e["from"]]}" target="{idx[e["to"]]}"><data key="rel">{quoteattr(e["relation"])[1:-1]}</data></edge>'
+                for e in g["edges"] if e["from"] in idx and e["to"] in idx]
         return "\n".join(out + ["</graph>", "</graphml>"]) + "\n"
-    # drzewo: węzły od najwyższego stopnia, z relacjami wychodzącymi
+    # tree: nodes by descending degree, with outgoing relations
     by = {}
     for e in g["edges"]:
-        by.setdefault(e["od"], []).append(e)
+        by.setdefault(e["from"], []).append(e)
     lines = []
     for n in g["nodes"][:60]:
         if n["id"] not in by:
             continue
-        lines.append(f"{n['id']}  (stopień {n['stopień']})")
+        lines.append(f"{n['id']}  (degree {n['degree']})")
         es = by[n["id"]]
         for i, e in enumerate(es[:25]):
-            lines.append(f"  {'└' if i == len(es[:25]) - 1 else '├'}─{e['relacja']}→ {e['do']}")
-    return "\n".join(lines) if lines else "(brak powiązań – uruchom narzędzia, które zwracają relacje)"
+            lines.append(f"  {'└' if i == len(es[:25]) - 1 else '├'}─{e['relation']}→ {e['to']}")
+    return "\n".join(lines) if lines else "(no relations – run tools that return relations)"
 
 
 def data_file(name: str) -> Path:
@@ -215,13 +215,13 @@ def sources(query: str = "", repos: bool = False, limit: int = 40) -> list[dict]
         for g in json.loads(data_file("repos.json").read_text(encoding="utf-8")):
             for name, url, d, lic, stars, inp, integ in g["items"]:
                 if not q or q in f"{name} {url} {d} {lic} {inp} {g['t']}".lower():
-                    rows.append({"kategoria": g["t"], "nazwa": name, "licencja": lic, "gwiazdki": stars,
-                                 "wejście": inp, "w_akita": integ, "adres": url, "opis": d})
+                    rows.append({"category": g["t"], "name": name, "license": lic, "stars": stars,
+                                 "input": inp, "in_akita": integ, "url": url, "description": d})
     else:
         for g in json.loads(data_file("external.json").read_text(encoding="utf-8")):
             for name, url, d in g["items"]:
                 if not q or q in f"{name} {url} {d} {g['t']}".lower():
-                    rows.append({"grupa": g["t"], "nazwa": name, "adres": url, "opis": d})
+                    rows.append({"group": g["t"], "name": name, "url": url, "description": d})
     return rows[:limit] if limit else rows
 
 
@@ -231,7 +231,7 @@ def build_report(eng: Engine, case: str) -> dict:
 
 
 def run_process(args, eng: Engine, out, table) -> int | None:
-    """Zwraca kod wyjścia albo None, jeśli polecenie nie należy do tego modułu."""
+    """Returns an exit code, or None when the command does not belong to this module."""
     j = args.json
     g, cmd = args.group, getattr(args, "cmd", None)
     if g == "status":
@@ -245,85 +245,85 @@ def run_process(args, eng: Engine, out, table) -> int | None:
         b = Board(eng)
         if cmd == "add":
             r = b.task_add(args.title, args.stage, args.tool, _params(args.param), note=args.note)
-            out(r, j, lambda d: print(f"Dodano zadanie {d['id']}: {d['title']}"))
+            out(r, j, lambda d: print(f"Task added {d['id']}: {d['title']}"))
         elif cmd == "list":
             out(b.full()["tasks"], j, lambda d: table(d, ["id", "column", "stage", "title", "tool", "result"]))
         elif cmd == "move":
             out(b.task_update(args.id, column=args.column), j, lambda d: print(f"{d['id']} → {COLUMNS[d['column']]}"))
         elif cmd == "stage":
-            out(b.task_update(args.id, stage=args.stage), j, lambda d: print(f"{d['id']} → etap {d['stage']}"))
+            out(b.task_update(args.id, stage=args.stage), j, lambda d: print(f"{d['id']} → stage {d['stage']}"))
         elif cmd == "done":
-            out(b.task_update(args.id, column="done", result=args.result or None), j, lambda d: print(f"{d['id']} → Ustalone"))
+            out(b.task_update(args.id, column="done", result=args.result or None), j, lambda d: print(f"{d['id']} → Established"))
         elif cmd == "run":
-            out(b.task_run(args.id, args.route), j, lambda d: print(f"{d['id']} → W toku, przebieg {d['job']}"))
+            out(b.task_run(args.id, args.route), j, lambda d: print(f"{d['id']} → In progress, run {d['job']}"))
         elif cmd == "rm":
-            out(b.task_delete(args.id), j, lambda d: print(f"Usunięto {d['deleted']}"))
+            out(b.task_delete(args.id), j, lambda d: print(f"Deleted {d['deleted']}"))
     elif g == "pin":
         b = Board(eng)
         if cmd == "add":
-            out(b.pin_add(args.kind, args.label, args.ref), j, lambda d: print(f"Przypięto {d['id']}"))
+            out(b.pin_add(args.kind, args.label, args.ref), j, lambda d: print(f"Pinned {d['id']}"))
         elif cmd == "list":
             out(b.load()["pins"], j, lambda d: table(d, ["id", "kind", "label", "ref"]))
         elif cmd == "rm":
-            out(b.pin_delete(args.id), j, lambda d: print(f"Odpięto {d['deleted']}"))
+            out(b.pin_delete(args.id), j, lambda d: print(f"Unpinned {d['deleted']}"))
     elif g == "plan":
         b = Board(eng)
         def show(pl):
-            print("Pytania badawcze:")
-            for i, q in enumerate(pl["pytania"], 1):
+            print("Research questions:")
+            for i, q in enumerate(pl["questions"], 1):
                 print(f"  {i}. {q}")
-            print(f"Zakres: {pl['zakres'] or '—'}\nOgraniczenia: {pl['ograniczenia'] or '—'}\nHipotezy:")
-            for h in pl["hipotezy"]:
-                print(f"  {h['id']}  [{h['status']}] {h['tekst']}")
+            print(f"Scope: {pl['scope'] or '—'}\nLimits: {pl['limits'] or '—'}\nHypotheses:")
+            for h in pl["hypotheses"]:
+                print(f"  {h['id']}  [{h['status']}] {h['text']}")
         if cmd == "show":
             out(b.load()["plan"], j, show)
         elif cmd == "set":
-            out(b.plan_set(args.pytanie, args.zakres, args.ograniczenia), j, show)
-        elif cmd == "hipoteza":
-            out(b.plan_set(hipoteza=args.text), j, show)
+            out(b.plan_set(args.question, args.scope, args.limits), j, show)
+        elif cmd == "hypothesis":
+            out(b.plan_set(hypothesis=args.text), j, show)
         elif cmd == "status":
             out(b.hypothesis_set(args.id, args.status), j, lambda d: print(f"{d['id']} → {d['status']}"))
     elif g == "triage":
         b = Board(eng)
         if cmd == "add":
-            out(b.triage_add(args.ref, args.label, args.source), j, lambda d: print(f"Do oceny: {d['id']} {d['label']}"))
+            out(b.triage_add(args.ref, args.label, args.source), j, lambda d: print(f"Awaiting triage: {d['id']} {d['label']}"))
         elif cmd == "list":
             out(b.load()["triage"], j, lambda d: table(d, ["id", "status", "label", "ref", "reason"]))
         else:
-            r = b.triage_decide(args.id, "zbierz" if cmd == "collect" else "odrzuć", args.reason)
-            out(r, j, lambda d: print(f"{d['id']} → {d['status']}" + (" (dodano zadanie zabezpieczenia)" if d["status"] == "zbierz" else "")))
+            r = b.triage_decide(args.id, cmd if cmd == "collect" else "reject", args.reason)
+            out(r, j, lambda d: print(f"{d['id']} → {d['status']}" + (" (preservation task added)" if d["status"] == "collect" else "")))
     elif g == "verify":
         b = Board(eng)
         if cmd == "list":
             d = b.load()["verify"]
             ev = eng.list_evidence(b.case)
-            rows = [{"sha256": e["sha256"][:16], "plik": e.get("original_name", ""),
-                     "ocena": (d.get(e["sha256"], {}).get("source", "") + d.get(e["sha256"], {}).get("info", "")) or "—",
-                     "werdykt": d.get(e["sha256"], {}).get("verdict", "brak karty")} for e in ev]
-            out(rows, j, lambda r: table(r, ["sha256", "ocena", "werdykt", "plik"]))
+            rows = [{"sha256": e["sha256"][:16], "file": e.get("original_name", ""),
+                     "grade": (d.get(e["sha256"], {}).get("source", "") + d.get(e["sha256"], {}).get("info", "")) or "—",
+                     "verdict": d.get(e["sha256"], {}).get("verdict", "no card")} for e in ev]
+            out(rows, j, lambda r: table(r, ["sha256", "grade", "verdict", "file"]))
         else:
             r = b.verify_set(args.sha, args.source, args.info, args.file, args.content, args.verdict, args.note)
-            out(r, j, lambda d: print(f"{d['sha256'][:16]}…  ocena {d['source'] or '?'}{d['info'] or '?'}  werdykt: {d['verdict']}"))
+            out(r, j, lambda d: print(f"{d['sha256'][:16]}…  grade {d['source'] or '?'}{d['info'] or '?'}  verdict: {d['verdict']}"))
     elif g == "suggest":
         r = suggest(args.value)
         if args.task or args.run:
             b = Board(eng)
             if args.task:
-                r["tasks"] = [b.task_add(f"{t['title']}: {r['value']}", "rozpoznanie", t["tool"], t["input"]) for t in r["tools"]]
+                r["tasks"] = [b.task_add(f"{t['title']}: {r['value']}", "recon", t["tool"], t["input"]) for t in r["tools"]]
             if args.run:
                 if not 1 <= args.run <= len(r["tools"]):
-                    raise AkitaError(f"Podaj numer 1–{len(r['tools'])}")
+                    raise AkitaError(f"Give a number 1–{len(r['tools'])}")
                 t = r["tools"][args.run - 1]
-                task = b.task_add(f"{t['title']}: {r['value']}", "rozpoznanie", t["tool"], t["input"])
+                task = b.task_add(f"{t['title']}: {r['value']}", "recon", t["tool"], t["input"])
                 r["started"] = b.task_run(task["id"])
         def show(d):
-            print(f"Typ: {', '.join(d['types']) or 'nierozpoznany'}")
+            print(f"Type: {', '.join(d['types']) or 'not recognised'}")
             for i, t in enumerate(d["tools"], 1):
-                print(f"  {i:>2}. {t['tool']:<14} {t['title']}{'' if t['available'] else '  (wymaga instalacji)'}")
+                print(f"  {i:>2}. {t['tool']:<14} {t['title']}{'' if t['available'] else '  (needs installing)'}")
             if d.get("started"):
-                print(f"Uruchomiono: przebieg {d['started']['job']} (zadanie {d['started']['id']})")
+                print(f"Started: run {d['started']['job']} (task {d['started']['id']})")
             if d.get("tasks"):
-                print(f"Dodano {len(d['tasks'])} zadań na tablicę.")
+                print(f"Added {len(d['tasks'])} tasks to the board.")
         out(r, j, show)
     elif g == "graph":
         from .t.report import case_graph
@@ -331,15 +331,15 @@ def run_process(args, eng: Engine, out, table) -> int | None:
         text = graph_export(gdata, "json" if j else args.format)
         if args.output:
             Path(args.output).write_text(text, encoding="utf-8")
-            print(f"Zapisano {args.output}: {len(gdata['nodes'])} węzłów, {len(gdata['edges'])} krawędzi")
+            print(f"Saved {args.output}: {len(gdata['nodes'])} nodes, {len(gdata['edges'])} edges")
         else:
             print(text)
     elif g == "report":
         r = build_report(eng, eng.current_case())
-        out(r, j, lambda d: print(f"Raport: {d.get('out')} (status {d.get('status')})"))
+        out(r, j, lambda d: print(f"Report: {d.get('out')} (status {d.get('status')})"))
     elif g == "sources":
         r = sources(args.query, args.repos, args.n)
-        cols = ["kategoria", "nazwa", "licencja", "gwiazdki", "w_akita", "adres"] if args.repos else ["grupa", "nazwa", "adres"]
+        cols = ["category", "name", "license", "stars", "in_akita", "url"] if args.repos else ["group", "name", "url"]
         out(r, j, lambda d: table(d, cols))
     else:
         return None

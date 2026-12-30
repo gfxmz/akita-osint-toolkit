@@ -1,12 +1,12 @@
-﻿"""Runner AKITA.
+"""AKITA Runner.
 
-- Uruchamia wyĹ‚Ä…cznie narzÄ™dzia z listy dozwolonych (tools.json + %AKITA_HOME%/narzedzia.json), bez powĹ‚oki.
-- KaĹĽdy parametr ma wzorzec walidacji; wartoĹ›ci trafiajÄ… do procesu jako osobne argumenty.
-- NarzÄ™dzia zewnÄ™trzne instalowane sÄ… z repozytorium git na PRZYPIÄTYM commicie, kaĹĽde we wĹ‚asnym venv.
-- KaĹĽde uruchomienie dostaje wĹ‚asny folder wynikĂłw; wszystkie powstaĹ‚e pliki stajÄ… siÄ™ dowodami (SHA-256),
-  a manifest przebiegu jest wiÄ…zany z wpisem LogVault (result_sha).
-- Sekrety (klucze API, sesje) idÄ… z MenedĹĽera poĹ›wiadczeĹ„ do zmiennych Ĺ›rodowiskowych procesu, nigdy do logu.
-- DĹ‚ugie przebiegi dziaĹ‚ajÄ… jako zadania w tle (`start_job`), stan w %AKITA_HOME%/zadania/<id>.json.
+- Runs only tools from the allow-list (tools.json + %AKITA_HOME%/user_tools.json), never through a shell.
+- Every parameter has a validation pattern; values reach the process as separate arguments.
+- External tools are installed from a git repository at a PINNED commit (or a pinned PyPI version), each in its own venv.
+- Every run gets its own output folder; all produced files become evidence (SHA-256),
+  and the run manifest is bound to a LogVault entry (result_sha).
+- Secrets (API keys, sessions) go from the Credential Manager into the process environment, never into the log.
+- Long runs work as background jobs (`start_job`), state in %AKITA_HOME%/jobs/<id>.json.
 """
 from __future__ import annotations
 
@@ -26,18 +26,18 @@ from pathlib import Path
 from .core import AkitaError, Engine, Paths, now, safe_filename, sha256_file
 
 BUILTIN = Path(__file__).with_name("tools.json")
-TRUE = {"1", "true", "tak", "on", "yes"}
+TRUE = {"1", "true", "yes", "on", "tak"}
 PH = re.compile(r"\{([a-z_]+)(?:\.(dir))?\}")
 
 
-# ------------------------------------------------------------------ rejestr
+# ------------------------------------------------------------------ registry
 def home() -> Path:
     return Paths.resolve().home
 
 
 def load_registry() -> dict:
     tools = json.loads(BUILTIN.read_text(encoding="utf-8"))["tools"]
-    user = home() / "narzedzia.json"
+    user = home() / "user_tools.json"
     if user.exists():
         for k, v in json.loads(user.read_text(encoding="utf-8")).get("tools", {}).items():
             tools[k] = {**v, "user": True}
@@ -47,7 +47,7 @@ def load_registry() -> dict:
 def get_tool(tool: str) -> dict:
     reg = load_registry()
     if tool not in reg:
-        raise AkitaError(f"NarzÄ™dzie spoza listy dozwolonych: {tool}")
+        raise AkitaError(f"Tool not on the allow-list: {tool}")
     return reg[tool]
 
 
@@ -55,10 +55,10 @@ def src_dir(t: dict) -> Path | None:
     s = t.get("source")
     if s:
         name = s["repo"].rstrip("/").split("/")[-1].removesuffix(".git")
-        return home() / "narzedzia" / f"{name}-{s['commit'][:12]}"
+        return home() / "tools" / f"{name}-{s['commit'][:12]}"
     pp = t.get("pypi")
-    if pp:  # pakiet z PyPI w przypiÄ™tej wersji, wĹ‚asny venv
-        return home() / "narzedzia" / f"pypi-{pp['package'].lower()}-{pp['version']}"
+    if pp:  # PyPI package at a pinned version, own venv
+        return home() / "tools" / f"pypi-{pp['package'].lower()}-{pp['version']}"
     return None
 
 
@@ -89,13 +89,13 @@ def list_tools() -> list[dict]:
     return out
 
 
-# ------------------------------------------------------------------ instalacja
+# ------------------------------------------------------------------ installation
 def _run(cmd: list[str], cwd: Path | None = None, log=None) -> None:
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if log:
         log(f"$ {' '.join(cmd)}\n{p.stdout[-4000:]}{p.stderr[-4000:]}")
     if p.returncode:
-        raise AkitaError(f"Polecenie nie powiodĹ‚o siÄ™ ({p.returncode}): {' '.join(cmd)}\n{p.stderr[-2000:]}")
+        raise AkitaError(f"Command failed ({p.returncode}): {' '.join(cmd)}\n{p.stderr[-2000:]}")
 
 
 def install_tool(tool: str, log=print) -> dict:
@@ -112,7 +112,7 @@ def install_tool(tool: str, log=print) -> dict:
     if (d / ".akita-ok").exists():
         return {"tool": tool, "installed": True, "path": str(d), "commit": s["commit"], "already": True}
     if not shutil.which("git"):
-        raise AkitaError("Brak git w PATH (https://git-scm.com/download/win)")
+        raise AkitaError("git not found in PATH (https://git-scm.com/download/win)")
     if d.exists():
         shutil.rmtree(d, ignore_errors=True)
     d.parent.mkdir(parents=True, exist_ok=True)
@@ -120,13 +120,13 @@ def install_tool(tool: str, log=print) -> dict:
     _run(["git", "-c", "advice.detachedHead=false", "checkout", "--quiet", s["commit"]], cwd=d, log=log)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=d, capture_output=True, text=True).stdout.strip()
     if head != s["commit"]:
-        raise AkitaError(f"Commit niezgodny: {head} != {s['commit']}")
+        raise AkitaError(f"Commit mismatch: {head} != {s['commit']}")
     _run([sys.executable, "-m", "venv", str(d / ".venv")], log=log)
     vp = str(venv_python(t))
     _run([vp, "-m", "pip", "install", "--disable-pip-version-check", "-q", "--upgrade", "pip"], log=log)
     if s.get("requirements"):
         _run([vp, "-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", str(d / s["requirements"])], log=log)
-    # PySocks: obsĹ‚uga tras socks5h (Tor) w requests przez ALL_PROXY/HTTPS_PROXY
+    # PySocks: socks5h (Tor) routes in requests via ALL_PROXY/HTTPS_PROXY
     _run([vp, "-m", "pip", "install", "--disable-pip-version-check", "-q", "pysocks"], log=log)
     (d / ".akita-ok").write_text(json.dumps({"commit": head, "installed": now()}), encoding="utf-8")
     return {"tool": tool, "installed": True, "path": str(d), "commit": head}
@@ -150,14 +150,14 @@ def _install_pypi(tool: str, t: dict, log=print) -> dict:
     ver = subprocess.run([vp, "-m", "pip", "show", pp["package"]], capture_output=True, text=True).stdout
     got = next((l.split(":", 1)[1].strip() for l in ver.splitlines() if l.startswith("Version:")), "")
     if got != pp["version"]:
-        raise AkitaError(f"Wersja niezgodna: {got} != {pp['version']}")
+        raise AkitaError(f"Version mismatch: {got} != {pp['version']}")
     (d / ".akita-ok").write_text(json.dumps({"package": pp["package"], "version": got, "installed": now()}), encoding="utf-8")
     return {"tool": tool, "installed": True, "path": str(d), "version": got}
 
 
 def install_in_background(tool: str) -> dict:
     get_tool(tool)
-    logf = home() / "narzedzia" / f"_instalacja-{tool}.log"
+    logf = home() / "tools" / f"_install-{tool}.log"
     logf.parent.mkdir(parents=True, exist_ok=True)
     fh = open(logf, "wb")
     flags = (0x00000008 | 0x00000200 | 0x08000000) if os.name == "nt" else 0
@@ -166,7 +166,7 @@ def install_in_background(tool: str) -> dict:
     return {"tool": tool, "started": True, "log": str(logf)}
 
 
-# ------------------------------------------------------------------ parametry
+# ------------------------------------------------------------------ parameters
 def _split(v: str) -> list[str]:
     return [x for x in re.split(r"[\s,;]+", v.strip()) if x]
 
@@ -176,17 +176,17 @@ def _lines(v: str) -> list[str]:
 
 
 def jobs_dir() -> Path:
-    d = home() / "zadania"
+    d = home() / "jobs"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route: str | None = None) -> dict:
-    """Waliduje parametry, tworzy folder przebiegu, buduje argv. Zwraca opis przebiegu (bez uruchamiania)."""
+    """Validates parameters, creates the run folder and builds argv. Returns the job description (without running it)."""
     t = get_tool(tool)
     if not installed(t):
         hint = "akita tool install " + tool if (t.get("source") or t.get("pypi")) else (t.get("requires") or {}).get("install")
-        raise AkitaError(f"NarzÄ™dzie {tool} nie jest zainstalowane. Zainstaluj: {hint}")
+        raise AkitaError(f"Tool {tool} is not installed. Install it with: {hint}")
     case = case or eng.current_case()
     if not isinstance(values, dict):
         values = {"value": str(values)}
@@ -195,8 +195,8 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
         values = {**values, params[0]["name"]: values.pop("value")}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     job_id = f"{stamp}-{tool}-{uuid.uuid4().hex[:6]}"
-    out = home() / "przebiegi" / case / job_id
-    inp = out / "_wejscie"
+    out = home() / "runs" / case / job_id
+    inp = out / "_input"
     out.mkdir(parents=True)
     resolved: dict[str, object] = {}
     shown: dict[str, object] = {}
@@ -211,7 +211,7 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
         if kind == "file":
             if not raw:
                 if p.get("required"):
-                    raise AkitaError(f"Wymagany plik: {p.get('label', n)}")
+                    raise AkitaError(f"File required: {p.get('label', n)}")
                 resolved[n] = ""
                 continue
             items = raw if isinstance(raw, list) else [raw]
@@ -220,17 +220,17 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
             names = []
             for it in items:
                 if isinstance(it, dict):
-                    f = dst / safe_filename(it.get("name") or "plik")
+                    f = dst / safe_filename(it.get("name") or "file")
                     f.write_bytes(base64.b64decode(it["data_b64"]))
                 else:
                     srcf = Path(str(it)).expanduser()
                     if not srcf.is_file():
-                        raise AkitaError(f"Nie ma pliku: {srcf}")
+                        raise AkitaError(f"No such file: {srcf}")
                     f = dst / safe_filename(srcf.name)
                     shutil.copy2(srcf, f)
                 ext = p.get("ext")
                 if ext and f.suffix.lower() not in ext:
-                    raise AkitaError(f"{p.get('label', n)}: dozwolone rozszerzenia {ext}")
+                    raise AkitaError(f"{p.get('label', n)}: allowed extensions {ext}")
                 names.append(f.name)
             resolved[n] = str(dst / names[0])
             resolved[n + ".dir"] = str(dst)
@@ -239,12 +239,12 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
         if kind == "run":
             if not raw:
                 if p.get("required"):
-                    raise AkitaError(f"Wymagany wczeĹ›niejszy przebieg: {p.get('label', n)}")
+                    raise AkitaError(f"Earlier run required: {p.get('label', n)}")
                 resolved[n] = ""
                 continue
             j = job_status(str(raw), tail=0)
             if j["case"] != case or (p.get("of") and j["tool"] not in p["of"]):
-                raise AkitaError(f"Przebieg {raw} nie pasuje (sprawa/narzÄ™dzie)")
+                raise AkitaError(f"Run {raw} does not match (case/tool)")
             resolved[n] = j["out"]
             watch.append(j["out"])
             shown[n] = str(raw)
@@ -252,16 +252,16 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
         sval = str(raw).strip()
         if not sval:
             if p.get("required"):
-                raise AkitaError(f"Wymagany parametr: {p.get('label', n)}")
+                raise AkitaError(f"Parameter required: {p.get('label', n)}")
             resolved[n] = ""
             continue
         if kind in ("list", "lines"):
             items = _split(sval) if kind == "list" else _lines(sval)
             for it in items:
                 if not re.fullmatch(p["pattern"], it):
-                    raise AkitaError(f"Niepoprawna wartoĹ›Ä‡ w {p.get('label', n)}: {it!r}")
+                    raise AkitaError(f"Invalid value in {p.get('label', n)}: {it!r}")
             if p.get("max_items") and len(items) > p["max_items"]:
-                raise AkitaError(f"{p.get('label', n)}: maks. {p['max_items']} pozycji")
+                raise AkitaError(f"{p.get('label', n)}: max. {p['max_items']} items")
             shown[n] = items
             if kind == "lines":
                 inp.mkdir(parents=True, exist_ok=True)
@@ -273,12 +273,12 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
             continue
         if "choices" in p:
             if sval not in p["choices"]:
-                raise AkitaError(f"{p.get('label', n)}: dozwolone {p['choices']}")
+                raise AkitaError(f"{p.get('label', n)}: allowed {p['choices']}")
         elif not re.fullmatch(p["pattern"], sval):
-            raise AkitaError(f"Niepoprawna wartoĹ›Ä‡ dla {p.get('label', n)}: {sval!r}")
+            raise AkitaError(f"Invalid value for {p.get('label', n)}: {sval!r}")
         resolved[n] = shown[n] = sval
 
-    state = home() / "narzedzia" / "_stan" / (t.get("secret_group") or tool)
+    state = home() / "tools" / "_state" / (t.get("secret_group") or tool)
     state.mkdir(parents=True, exist_ok=True)
     base = {"python": sys.executable, "venv_python": str(venv_python(t) or sys.executable), "venv_bin": str(Path(str(venv_python(t) or sys.executable)).parent),
             "src": str(src_dir(t) or ""), "out": str(out), "state": str(state), "case": case}
@@ -294,7 +294,7 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
             if key in resolved:
                 v = resolved[key]
                 return " ".join(v) if isinstance(v, list) else ("" if v is True or v is False else str(v))
-            raise AkitaError(f"Nieznany symbol w argv: {mm.group(0)}")
+            raise AkitaError(f"Unknown placeholder in argv: {mm.group(0)}")
         return [PH.sub(rep, s)]
 
     argv: list[str] = []
@@ -309,7 +309,7 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
             argv += sub(a)
     job = {"id": job_id, "tool": tool, "title": t["title"], "case": case, "params": shown, "argv": argv,
            "cwd": str(state if t.get("source") else out), "out": str(out), "watch": watch,
-           "timeout": t.get("timeout", 600), "stdout_file": t.get("stdout_file", "_przebieg.log"),
+           "timeout": t.get("timeout", 600), "stdout_file": t.get("stdout_file", "_run.log"),
            "secret_group": t.get("secret_group") or tool, "secrets": t.get("secrets", []),
            "tool_version": (t.get("source") or {}).get("commit") or t.get("version") or "builtin",
            "network": t.get("network", "direct"), "route": route, "limits": t.get("limits", {}),
@@ -318,7 +318,7 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
     job["route"] = route or allowed[0]
     if job["route"] not in allowed:
         shutil.rmtree(out, ignore_errors=True)
-        raise AkitaError(f"{tool}: trasa {job['route']} niedozwolona (dozwolone: {', '.join(allowed)})")
+        raise AkitaError(f"{tool}: route {job['route']} not allowed (allowed: {', '.join(allowed)})")
     from .net import resolve
     try:
         resolve(job["route"])
@@ -330,8 +330,8 @@ def prepare(eng: Engine, tool: str, values: dict, case: str | None = None, route
             from .secrets import get_secret
             if not get_secret(job["secret_group"], s["name"]):
                 shutil.rmtree(out, ignore_errors=True)
-                raise AkitaError(f"Brak sekretu {s['name']} (grupa {job['secret_group']}). "
-                                 f"Ustaw: akita secret set {job['secret_group']} {s['name']}")
+                raise AkitaError(f"Missing secret {s['name']} (group {job['secret_group']}). "
+                                 f"Set it with: akita secret set {job['secret_group']} {s['name']}")
     _save_job(job)
     return job
 
@@ -353,7 +353,7 @@ def _kill_tree(pid: int) -> None:
             pass
 
 
-# ------------------------------------------------------------------ wykonanie
+# ------------------------------------------------------------------ execution
 def execute(eng: Engine, job: dict, stream=None) -> dict:
     from .secrets import get_secret
     env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
@@ -364,7 +364,7 @@ def execute(eng: Engine, job: dict, stream=None) -> dict:
             env[s["name"]] = v
     out = Path(job["out"])
     log_f = out / job["stdout_file"]
-    err_f = out / "_bledy.log"
+    err_f = out / "_errors.log"
     started_ts = time.time()
     job.update(status="running", started=now(), worker_pid=os.getpid())
     _save_job(job)
@@ -403,13 +403,13 @@ def execute(eng: Engine, job: dict, stream=None) -> dict:
             if timer:
                 timer.cancel()
             job["sandbox"]["peak_memory_mb"] = box.peak_memory_mb()
-            box.terminate()  # sprzÄ…tanie procesĂłw potomnych, ktĂłre przeĹĽyĹ‚y proces gĹ‚Ăłwny
+            box.terminate()  # clean up child processes that outlived the main process
     seconds = round(time.monotonic() - t0, 2)
     cur = json.loads((jobs_dir() / f"{job['id']}.json").read_text(encoding="utf-8"))
     cancelled = cur.get("status") == "cancelling"
     if err_f.stat().st_size == 0:
         err_f.unlink()
-    # dowody: wszystko w folderze przebiegu + pliki zmienione w obserwowanych folderach
+    # evidence: everything in the run folder + files changed in watched folders
     files = sorted(f for f in out.rglob("*") if f.is_file())
     for w in job.get("watch", []):
         files += sorted(f for f in Path(w).rglob("*") if f.is_file() and f.stat().st_mtime >= started_ts - 1
@@ -433,11 +433,11 @@ def execute(eng: Engine, job: dict, stream=None) -> dict:
     job.update(status=status, ended=now(), exit=p.returncode, seconds=seconds, files=len(evidence),
                manifest_sha=mev["sha256"], log_seq=entry["seq"])
     from .net import settings
-    if settings().get("tsa_auto"):  # automatyczny znacznik RFC 3161 manifestu przebiegu
+    if settings().get("tsa_auto"):  # automatic RFC 3161 timestamp of the run manifest
         try:
             from .tsa import stamp_digest
             job["stamp"] = stamp_digest(eng, mev["sha256"], "manifest", settings().get("tsa", "freetsa"), job["case"])
-        except Exception as e:  # brak sieci nie moĹĽe psuÄ‡ przebiegu
+        except Exception as e:  # a missing network must not break the run
             job["stamp"] = {"error": str(e)}
     _save_job(job)
     return job
@@ -455,16 +455,16 @@ def _tail(f: Path, n: int) -> str:
 
 def run_tool(eng: Engine, tool: str, values, case: str | None = None, stream=None,
              route: str | None = None) -> dict:
-    """Uruchomienie synchroniczne (CLI, konsola, krĂłtkie narzÄ™dzia)."""
+    """Synchronous run (CLI, console, short tools)."""
     job = execute(eng, prepare(eng, tool, values, case, route), stream=stream)
     out = Path(job["out"])
     job["stdout"] = _tail(out / job["stdout_file"], 200_000)
-    job["stderr"] = _tail(out / "_bledy.log", 20_000)
+    job["stderr"] = _tail(out / "_errors.log", 20_000)
     return job
 
 
 def start_job(eng: Engine, tool: str, values, case: str | None = None, route: str | None = None) -> dict:
-    """Uruchomienie w tle: osobny proces roboczy, niezaleĹĽny od przeglÄ…darki."""
+    """Background run: a separate worker process, independent of the browser."""
     job = prepare(eng, tool, values, case, route)
     argv = [sys.executable, "-m", "akita.runner", job["id"]]
     env = {**os.environ}
@@ -506,21 +506,21 @@ def _alive(pid: int | None) -> bool:
 
 def job_status(job_id: str, tail: int = 8000) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", job_id):
-        raise AkitaError("Niepoprawny identyfikator zadania")
+        raise AkitaError("Invalid job identifier")
     f = jobs_dir() / f"{job_id}.json"
     if not f.exists():
-        raise AkitaError(f"Nie ma zadania {job_id}")
+        raise AkitaError(f"No job {job_id}")
     job = json.loads(f.read_text(encoding="utf-8"))
     if job.get("status") in ("running", "cancelling") and not _alive(job.get("worker_pid")):
-        job.update(status="failed", error="Proces roboczy zakoĹ„czyĹ‚ siÄ™ bez zapisu wyniku (np. zamkniÄ™cie systemu). "
-                                          "Pliki z folderu przebiegu moĹĽna dodaÄ‡ rÄ™cznie: akita evidence add â€¦", ended=now())
+        job.update(status="failed", error="The worker process ended without saving a result (e.g. system shutdown). "
+                                          "Files from the run folder can be added manually: akita evidence add …", ended=now())
         _save_job(job)
     elif job.get("status") == "queued" and time.time() - os.path.getmtime(f) > 120:
-        job.update(status="failed", error="Proces roboczy nie wystartowaĹ‚", ended=now())
+        job.update(status="failed", error="The worker process did not start", ended=now())
         _save_job(job)
     if tail:
         job["stdout"] = _tail(Path(job["out"]) / job["stdout_file"], tail)
-        job["stderr"] = _tail(Path(job["out"]) / "_bledy.log", 4000)
+        job["stderr"] = _tail(Path(job["out"]) / "_errors.log", 4000)
     return job
 
 
@@ -559,7 +559,7 @@ def _worker(job_id: str) -> int:
     try:
         execute(eng, job)
         return 0
-    except Exception as e:  # zapisz bĹ‚Ä…d w zadaniu
+    except Exception as e:  # store the error in the job
         job.update(status="failed", error=f"{type(e).__name__}: {e}", ended=now())
         _save_job(job)
         return 1

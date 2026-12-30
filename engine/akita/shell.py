@@ -1,4 +1,4 @@
-"""`akita shell` — interaktywna konsola. Każda linia to polecenie CLI bez prefiksu `akita`."""
+"""`akita shell` — interactive console. Every line is a CLI command without the `akita` prefix."""
 from __future__ import annotations
 
 import cmd
@@ -7,18 +7,18 @@ import shlex
 from . import __version__
 from .core import AkitaError, Engine
 
-HELP = """Polecenia (jak w CLI, bez słowa 'akita'):
-  case new "tytuł" | case use <slug> | case list | case show
-  evidence add <plik> [--source URL] | evidence list | evidence verify
+HELP = """Commands (as in the CLI, without the word 'akita'):
+  case new "title" | case use <slug> | case list | case show
+  evidence add <file> [--source URL] | evidence list | evidence verify
   log list [-n 50] [--all] | log verify | log export
-  note add "tekst" | note new "tytuł" [--body ...] | note list
-  tool list | tool run <narzędzie> <wartość>
-  --json <polecenie>   wynik w JSON
-  exit / quit          wyjście"""
+  note add "text" | note new "title" [--body ...] | note list
+  tool list | tool run <tool> <value>
+  --json <command>     output as JSON
+  exit / quit          leave"""
 
 
 class Shell(cmd.Cmd):
-    intro = f"AKITA {__version__} — konsola. 'help' wyświetla polecenia, 'exit' kończy."
+    intro = f"AKITA {__version__} — console. 'help' lists commands, 'exit' quits."
 
     def __init__(self, eng: Engine):
         super().__init__()
@@ -36,7 +36,7 @@ class Shell(cmd.Cmd):
             if argv and argv[0] == "akita":
                 argv = argv[1:]
             if argv and argv[0] in ("shell", "host"):
-                print("To polecenie uruchom poza konsolą.")
+                print("Run this command outside the console.")
                 return
             run(build_parser().parse_args(argv), self.eng)
         except SystemExit:
@@ -44,7 +44,7 @@ class Shell(cmd.Cmd):
         except AkitaError as e:
             print(f"akita: {e}")
         except ValueError as e:
-            print(f"błąd składni: {e}")
+            print(f"syntax error: {e}")
         self._prompt()
 
     def do_help(self, arg):

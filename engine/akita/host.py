@@ -1,10 +1,10 @@
-"""Host natywnej komunikacji (native messaging) AKITA dla LibreWolf.
+"""AKITA native messaging host for LibreWolf.
 
-Protokół: każda wiadomość to 4 bajty długości (uint32, kolejność natywna) + JSON w UTF-8.
-Żądanie:  {"id": 1, "method": "case.list", "params": {...}}
-Odpowiedź: {"id": 1, "ok": true, "result": ...} albo {"id": 1, "ok": false, "error": "..."}
+Protocol: every message is a 4-byte length (uint32, native byte order) + UTF-8 JSON.
+Request:  {"id": 1, "method": "case.list", "params": {...}}
+Response: {"id": 1, "ok": true, "result": ...} or {"id": 1, "ok": false, "error": "..."}
 
-Host nie otwiera żadnych portów; działa tylko na stdin/stdout procesu uruchomionego przez przeglądarkę.
+The host opens no ports; it works only over stdin/stdout of the process started by the browser.
 """
 from __future__ import annotations
 
@@ -23,19 +23,19 @@ from .core import AkitaError, Engine, safe_filename
 
 HOST_NAME = "com.akita.engine"
 EXTENSION_IDS = ["hub@akita-cat"]
-MAX_IN = 64 * 1024 * 1024     # limit przeglądarki dla wiadomości do hosta
-MAX_OUT = 1024 * 1024         # limit przeglądarki dla wiadomości od hosta
+MAX_IN = 64 * 1024 * 1024     # browser limit for messages to the host
+MAX_OUT = 1024 * 1024         # browser limit for messages from the host
 BLOCKED_CLI = {"shell", "host"}
 
 
-# ------------------------------------------------------------------ ramki
+# ------------------------------------------------------------------ frames
 def read_message(stream) -> dict | None:
     raw = stream.read(4)
     if len(raw) < 4:
         return None
     (n,) = struct.unpack("=I", raw)
     if n > MAX_IN:
-        raise AkitaError(f"Wiadomość za duża: {n} B")
+        raise AkitaError(f"Message too large: {n} B")
     return json.loads(stream.read(n).decode("utf-8"))
 
 
@@ -43,18 +43,18 @@ def encode_message(obj: dict) -> bytes:
     data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
     if len(data) > MAX_OUT:
         data = json.dumps({"id": obj.get("id"), "ok": False,
-                           "error": f"Odpowiedź za duża ({len(data)} B); zawęź zapytanie"}).encode("utf-8")
+                           "error": f"Response too large ({len(data)} B); narrow the query"}).encode("utf-8")
     return struct.pack("=I", len(data)) + data
 
 
-# ------------------------------------------------------------------ notatki
+# ------------------------------------------------------------------ notes
 def _note_path(eng: Engine, case: str, rel: str) -> Path:
     base = eng._notes_dir(case).resolve()
     p = (base / rel).resolve()
     if base != p and base not in p.parents:
-        raise AkitaError("Ścieżka poza folderem notatek sprawy")
+        raise AkitaError("Path is outside the case notes folder")
     if p.suffix.lower() != ".md":
-        raise AkitaError("Notatnik obsługuje tylko pliki .md")
+        raise AkitaError("The notebook supports .md files only")
     return p
 
 
@@ -63,7 +63,7 @@ def _rel(eng: Engine, case: str, file: str) -> str:
     return Path(file).resolve().relative_to(base).as_posix()
 
 
-# ------------------------------------------------------------------ CLI w konsoli HUB
+# ------------------------------------------------------------------ CLI in the HUB console
 def cli_exec(eng: Engine, line: str) -> dict:
     import shlex
     from .cli import build_parser, run
@@ -73,7 +73,7 @@ def cli_exec(eng: Engine, line: str) -> dict:
     if not argv:
         return {"code": 0, "stdout": "", "stderr": ""}
     if argv[0] in BLOCKED_CLI:
-        return {"code": 1, "stdout": "", "stderr": f"Polecenie '{argv[0]}' niedostępne z przeglądarki"}
+        return {"code": 1, "stdout": "", "stderr": f"Command '{argv[0]}' is not available from the browser"}
     o, e = io.StringIO(), io.StringIO()
     code = 0
     with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e):
@@ -87,7 +87,7 @@ def cli_exec(eng: Engine, line: str) -> dict:
     return {"code": code, "stdout": o.getvalue(), "stderr": e.getvalue()}
 
 
-# ------------------------------------------------------------------ metody
+# ------------------------------------------------------------------ methods
 def dispatch(eng: Engine, method: str, p: dict):
     from . import runner
     case = lambda: p.get("case") or eng.current_case()  # noqa: E731
@@ -113,7 +113,7 @@ def dispatch(eng: Engine, method: str, p: dict):
         return eng.verify_evidence()
     if method == "evidence.add":
         data = base64.b64decode(p["data_b64"])
-        name = safe_filename(p.get("name") or "dowod.bin")
+        name = safe_filename(p.get("name") or "evidence.bin")
         with tempfile.TemporaryDirectory(prefix="akita-") as d:
             f = Path(d) / name
             f.write_bytes(data)
@@ -183,7 +183,7 @@ def dispatch(eng: Engine, method: str, p: dict):
         return process_dispatch(eng, method, p, case())
     if method == "cli.exec":
         return cli_exec(eng, p["line"])
-    raise AkitaError(f"Nieznana metoda: {method}")
+    raise AkitaError(f"Unknown method: {method}")
 
 
 def process_dispatch(eng: Engine, method: str, p: dict, case: str):
@@ -200,14 +200,14 @@ def process_dispatch(eng: Engine, method: str, p: dict, case: str):
     calls = {
         "board.get": lambda: b.full(),
         "board.status": lambda: b.status(),
-        "task.add": lambda: b.task_add(p["title"], p.get("stage", "rozpoznanie"), p.get("tool"), p.get("input"),
+        "task.add": lambda: b.task_add(p["title"], p.get("stage", "recon"), p.get("tool"), p.get("input"),
                                        p.get("column", "todo"), p.get("note", "")),
         "task.update": lambda: b.task_update(p["id"], **{k: p.get(k) for k in ("title", "column", "stage", "note", "result")}),
         "task.delete": lambda: b.task_delete(p["id"]),
         "task.run": lambda: b.task_run(p["id"], p.get("route")),
         "pin.add": lambda: b.pin_add(p["kind"], p["label"], p.get("ref", "")),
         "pin.delete": lambda: b.pin_delete(p["id"]),
-        "plan.set": lambda: b.plan_set(p.get("pytania"), p.get("zakres"), p.get("ograniczenia"), p.get("hipoteza")),
+        "plan.set": lambda: b.plan_set(p.get("questions", p.get("pytania")), p.get("scope", p.get("zakres")), p.get("limits", p.get("ograniczenia")), p.get("hypothesis", p.get("hipoteza"))),
         "plan.hypothesis": lambda: b.hypothesis_set(p["id"], p["status"]),
         "triage.add": lambda: b.triage_add(p["ref"], p.get("label", ""), p.get("source", "")),
         "triage.decide": lambda: b.triage_decide(p["id"], p["decision"], p.get("reason", "")),
@@ -215,7 +215,7 @@ def process_dispatch(eng: Engine, method: str, p: dict, case: str):
                                            p.get("verdict"), p.get("note")),
     }
     if method not in calls:
-        raise AkitaError(f"Nieznana metoda: {method}")
+        raise AkitaError(f"Unknown method: {method}")
     return calls[method]()
 
 
@@ -231,8 +231,8 @@ def serve(stdin=None, stdout=None) -> int:
         while True:
             try:
                 msg = read_message(stdin)
-            except Exception as e:  # uszkodzona ramka — kończymy, przeglądarka uruchomi host ponownie
-                stdout.write(encode_message({"id": None, "ok": False, "error": f"Błąd ramki: {e}"}))
+            except Exception as e:  # corrupted frame — exit, the browser will restart the host
+                stdout.write(encode_message({"id": None, "ok": False, "error": f"Frame error: {e}"}))
                 stdout.flush()
                 return 1
             if msg is None:
@@ -249,7 +249,7 @@ def serve(stdin=None, stdout=None) -> int:
         eng.close()
 
 
-# ------------------------------------------------------------------ rejestracja w Windows
+# ------------------------------------------------------------------ registration
 REG_KEYS = [r"Software\LibreWolf\NativeMessagingHosts", r"Software\Mozilla\NativeMessagingHosts"]
 
 

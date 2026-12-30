@@ -1,2358 +1,2358 @@
 {
- "_opis": "Lista dozwolonych narzędzi Runnera. Format: params (value|list|lines|file|flag|run), argv z symbolami {python} {venv_python} {src} {out} {state} {param} {param.dir}; element {\"if\": param, \"args\": [...]} dodawany tylko gdy parametr ustawiony. Własne wpisy: %LOCALAPPDATA%\\AKITA\\narzedzia.json.",
- "tools": {
-  "dns": {
-   "title": "DNS (A/AAAA)",
-   "group": "Sieć",
-   "params": [
-    {
-     "name": "host",
-     "label": "host",
-     "pattern": "^[A-Za-z0-9.-]{1,253}$",
-     "required": true
+  "_about": "Runner allow-list. Format: params (value|list|lines|file|flag|run), argv with placeholders {python} {venv_python} {venv_bin} {src} {out} {state} {param} {param.dir}; an element {\"if\": param, \"args\": [...]} is added only when the parameter is set. Custom entries: %LOCALAPPDATA%\\AKITA\\user_tools.json.",
+  "tools": {
+    "dns": {
+      "title": "DNS (A/AAAA)",
+      "group": "Network",
+      "params": [
+        {
+          "name": "host",
+          "label": "host",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.builtin",
+        "dns",
+        "{host}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "timeout": 30,
+      "routes": [
+        "direct"
+      ]
+    },
+    "rdap": {
+      "title": "RDAP (WHOIS successor)",
+      "group": "Network",
+      "params": [
+        {
+          "name": "domain",
+          "label": "domain",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.builtin",
+        "rdap",
+        "{domain}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "timeout": 45
+    },
+    "crtsh": {
+      "title": "Certificate Transparency (crt.sh) — subdomains",
+      "group": "Network",
+      "params": [
+        {
+          "name": "domain",
+          "label": "domain",
+          "pattern": "^[A-Za-z0-9.-]{1,253}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.builtin",
+        "crtsh",
+        "{domain}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "timeout": 90
+    },
+    "headers": {
+      "title": "HTTP headers",
+      "group": "Websites",
+      "params": [
+        {
+          "name": "url",
+          "label": "URL",
+          "pattern": "^(https?://)?[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[^\\s\"'<>]*)?$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.builtin",
+        "headers",
+        "{url}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "timeout": 30
+    },
+    "ipscope": {
+      "title": "IPScope — report from a lead (IP, domain, URL, e-mail, AS)",
+      "group": "Network",
+      "description": "DNS over DoH, RDAP, RIPEstat (prefix, AS, abuse, GeoLite), Shodan InternetDB, ipwho.is, Tor Onionoo, crt.sh, Cloudflare ranges; with keys: AbuseIPDB, VirusTotal, GreyNoise. Output: findings table and a list of relations for the graph.",
+      "params": [
+        {
+          "name": "target",
+          "label": "IP, domain, URL, e-mail or ASxxxx",
+          "pattern": "^[A-Za-z0-9.:@/_%?=&#\\[\\]-]{2,300}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.ipscope",
+        "{target}"
+      ],
+      "stdout_file": "report.json",
+      "secret_group": "ipscope",
+      "secrets": [
+        {
+          "name": "ABUSEIPDB_KEY",
+          "required": false
+        },
+        {
+          "name": "VT_KEY",
+          "required": false
+        },
+        {
+          "name": "GREYNOISE_KEY",
+          "required": false
+        }
+      ],
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 180
+    },
+    "traceroute": {
+      "title": "Traceroute — packet route with hop locations",
+      "group": "Websites and domains",
+      "description": "System tracert (-d) with operator, AS, country and approximate location of every public hop (ipwho.is); route map in the HUB. Direct only: ICMP does not pass through a proxy or Tor.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "host",
+          "label": "Domain or IP",
+          "pattern": "^[A-Za-z0-9.:-]{1,253}$",
+          "required": true
+        },
+        {
+          "name": "max_hops",
+          "label": "Max hops",
+          "pattern": "^\\d{1,2}$",
+          "required": false,
+          "default": "30"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "traceroute",
+        "host={host}",
+        "max_hops={max_hops}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct"
+      ],
+      "timeout": 300
+    },
+    "maigret": {
+      "title": "Maigret — username across services",
+      "group": "Identity",
+      "params": [
+        {
+          "name": "username",
+          "label": "username",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "-m",
+        "maigret",
+        "{username}",
+        "--no-color",
+        "--no-progressbar",
+        "--timeout",
+        "15",
+        "--folderoutput",
+        "{out}",
+        "-J",
+        "simple"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "pypi": {
+        "package": "maigret",
+        "version": "0.6.7"
+      },
+      "version": "0.6.7",
+      "license": "MIT",
+      "homepage": "https://github.com/soxoj/maigret"
+    },
+    "sherlock": {
+      "title": "Sherlock — username across services",
+      "group": "Identity",
+      "params": [
+        {
+          "name": "username",
+          "label": "username",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "-m",
+        "sherlock_project",
+        "{username}",
+        "--print-found",
+        "--no-color",
+        "--folderoutput",
+        "{out}"
+      ],
+      "network": "direct",
+      "timeout": 600,
+      "pypi": {
+        "package": "sherlock-project",
+        "version": "0.16.2"
+      },
+      "version": "0.16.2",
+      "license": "MIT",
+      "homepage": "https://github.com/sherlock-project/sherlock"
+    },
+    "nitter": {
+      "title": "Nitter — X/Twitter posts by hashtag",
+      "group": "Social media",
+      "description": "gfxmz/nitter-scraper: fast HTTP path with a Selenium (Chrome) fallback. Output CSV + JSONL with NLP-ready features. Check healthy instances: https://status.d420.de/",
+      "source": {
+        "repo": "https://github.com/gfxmz/nitter-scraper.git",
+        "commit": "b36f184d20f65216bb13a2912038d38675b42626",
+        "requirements": "requirements.txt"
+      },
+      "params": [
+        {
+          "name": "hashtags",
+          "label": "hashtags (without #, space or comma separated)",
+          "kind": "list",
+          "pattern": "^[\\w]{1,100}$",
+          "required": true,
+          "max_items": 20
+        },
+        {
+          "name": "max",
+          "label": "max posts per hashtag",
+          "pattern": "^[0-9]{1,6}$",
+          "default": "100"
+        },
+        {
+          "name": "since",
+          "label": "since (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "name": "until",
+          "label": "until (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "name": "driver",
+          "label": "engine",
+          "choices": [
+            "auto",
+            "requests",
+            "selenium"
+          ],
+          "default": "auto"
+        },
+        {
+          "name": "instances",
+          "label": "custom Nitter instances (one URL per line)",
+          "kind": "lines",
+          "pattern": "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/nitter-scraper.py",
+        "{hashtags}",
+        "--max-tweets",
+        "{max}",
+        {
+          "if": "since",
+          "args": [
+            "--since",
+            "{since}"
+          ]
+        },
+        {
+          "if": "until",
+          "args": [
+            "--until",
+            "{until}"
+          ]
+        },
+        "--driver",
+        "{driver}",
+        {
+          "if": "instances",
+          "args": [
+            "--instances-file",
+            "{instances}"
+          ]
+        },
+        "--format",
+        "csv",
+        "jsonl",
+        "--output-dir",
+        "{out}",
+        "--show-samples",
+        "0",
+        "-v"
+      ],
+      "network": "direct",
+      "timeout": 14400,
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ]
+    },
+    "telegram-fetch": {
+      "title": "Telegram — full history of listed channels",
+      "group": "Social media",
+      "description": "gfxmz/telegram-scraper fetch_raw.py: raw data (34 columns, SPEC_DATA_FORMAT.md). Requires API_ID, API_HASH and ideally TG_SESSION_STRING (akita tool login telegram-fetch). Route: direct only (Telethon does not use proxies from environment variables).",
+      "source": {
+        "repo": "https://github.com/gfxmz/telegram-scraper.git",
+        "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
+        "requirements": "requirements.txt"
+      },
+      "secret_group": "telegram",
+      "secrets": [
+        {
+          "name": "API_ID",
+          "required": true
+        },
+        {
+          "name": "API_HASH",
+          "required": true
+        },
+        {
+          "name": "TG_SESSION_STRING",
+          "required": false
+        }
+      ],
+      "params": [
+        {
+          "name": "channels",
+          "label": "channels (@name, name or t.me/name; one per line)",
+          "kind": "lines",
+          "pattern": "^(@|https?://t\\.me/)?[A-Za-z0-9_]{4,64}$",
+          "required": true,
+          "max_items": 500
+        },
+        {
+          "name": "limit",
+          "label": "message limit per channel (empty = all)",
+          "pattern": "^[0-9]{1,9}$"
+        },
+        {
+          "name": "since",
+          "label": "since (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "name": "until",
+          "label": "until (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/fetch_raw.py",
+        "--channels",
+        "{channels}",
+        "--out-dir",
+        "{out}",
+        {
+          "if": "limit",
+          "args": [
+            "--limit",
+            "{limit}"
+          ]
+        },
+        {
+          "if": "since",
+          "args": [
+            "--since",
+            "{since}"
+          ]
+        },
+        {
+          "if": "until",
+          "args": [
+            "--until",
+            "{until}"
+          ]
+        }
+      ],
+      "network": "direct",
+      "timeout": 0,
+      "login": {
+        "argv": [
+          "{venv_python}",
+          "{src}/scripts/login_once.py"
+        ],
+        "stores": "TG_SESSION_STRING",
+        "hint": "The script prints TG_SESSION_STRING - paste it when AKITA asks."
+      },
+      "routes": [
+        "direct"
+      ],
+      "limits": {
+        "memory_mb": 8192,
+        "max_processes": 16
+      }
+    },
+    "telegram-crawl": {
+      "title": "Telegram — snowball crawl of a channel network",
+      "group": "Social media",
+      "description": "gfxmz/telegram-scraper crawl.py: seeds → mentioned/forwarded channels → … Output feeds network analysis (telegram-network). Route: direct only (Telethon does not use proxies from environment variables).",
+      "source": {
+        "repo": "https://github.com/gfxmz/telegram-scraper.git",
+        "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
+        "requirements": "requirements.txt"
+      },
+      "secret_group": "telegram",
+      "secrets": [
+        {
+          "name": "API_ID",
+          "required": true
+        },
+        {
+          "name": "API_HASH",
+          "required": true
+        },
+        {
+          "name": "TG_SESSION_STRING",
+          "required": false
+        }
+      ],
+      "params": [
+        {
+          "name": "seeds",
+          "label": "seed channels (one per line)",
+          "kind": "lines",
+          "pattern": "^(@|https?://t\\.me/)?[A-Za-z0-9_]{4,64}$",
+          "required": true,
+          "max_items": 200
+        },
+        {
+          "name": "depth",
+          "label": "depth",
+          "pattern": "^[0-5]$",
+          "default": "1"
+        },
+        {
+          "name": "per_level",
+          "label": "max new channels per level",
+          "pattern": "^[0-9]{1,4}$",
+          "default": "20"
+        },
+        {
+          "name": "min_mentions",
+          "label": "min. mentions",
+          "pattern": "^[0-9]{1,4}$",
+          "default": "3"
+        },
+        {
+          "name": "limit",
+          "label": "message limit per channel",
+          "pattern": "^[0-9]{1,9}$"
+        },
+        {
+          "name": "since",
+          "label": "since (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "name": "until",
+          "label": "until (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/crawl.py",
+        "--seeds",
+        "{seeds}",
+        "--out-dir",
+        "{out}",
+        "--depth",
+        "{depth}",
+        "--max-per-level",
+        "{per_level}",
+        "--min-mentions",
+        "{min_mentions}",
+        {
+          "if": "limit",
+          "args": [
+            "--limit",
+            "{limit}"
+          ]
+        },
+        {
+          "if": "since",
+          "args": [
+            "--since",
+            "{since}"
+          ]
+        },
+        {
+          "if": "until",
+          "args": [
+            "--until",
+            "{until}"
+          ]
+        }
+      ],
+      "network": "direct",
+      "timeout": 0,
+      "login": {
+        "argv": [
+          "{venv_python}",
+          "{src}/scripts/login_once.py"
+        ],
+        "stores": "TG_SESSION_STRING",
+        "hint": "The script prints TG_SESSION_STRING - paste it when AKITA asks."
+      },
+      "routes": [
+        "direct"
+      ],
+      "limits": {
+        "memory_mb": 8192,
+        "max_processes": 16
+      }
+    },
+    "telegram-network": {
+      "title": "Telegram — network analysis (offline)",
+      "group": "Social media",
+      "description": "gfxmz/telegram-scraper analyze_network.py on a telegram-crawl run: rankings, communities, HTML graph, Gephi export.",
+      "source": {
+        "repo": "https://github.com/gfxmz/telegram-scraper.git",
+        "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
+        "requirements": "requirements.txt"
+      },
+      "secret_group": "telegram",
+      "params": [
+        {
+          "name": "run",
+          "label": "telegram-crawl run ID",
+          "kind": "run",
+          "of": [
+            "telegram-crawl"
+          ],
+          "required": true
+        },
+        {
+          "name": "since",
+          "label": "since (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "name": "until",
+          "label": "until (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/scripts/analyze_network.py",
+        "--out-dir",
+        "{run}",
+        {
+          "if": "since",
+          "args": [
+            "--since",
+            "{since}"
+          ]
+        },
+        {
+          "if": "until",
+          "args": [
+            "--until",
+            "{until}"
+          ]
+        }
+      ],
+      "network": "none",
+      "timeout": 3600,
+      "routes": [
+        "none"
+      ],
+      "limits": {
+        "memory_mb": 8192,
+        "max_processes": 16
+      }
+    },
+    "slr-oa": {
+      "title": "SLR — legal Open Access full texts from a Scopus export / DOI list",
+      "group": "Literature",
+      "description": "gfxmz/slr-scripts oa-slr-tools.py: Unpaywall → arXiv → OpenAlex → Semantic Scholar → Europe PMC → CORE → BASE → OpenAIRE. Validates PDFs, writes download_log.csv and missing_articles.csv.",
+      "source": {
+        "repo": "https://github.com/gfxmz/slr-scripts.git",
+        "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
+        "requirements": "requirements.txt"
+      },
+      "secret_group": "slr",
+      "secrets": [
+        {
+          "name": "CORE_API_KEY",
+          "required": false
+        }
+      ],
+      "params": [
+        {
+          "name": "csv",
+          "label": "Scopus export or DOI list (CSV)",
+          "kind": "file",
+          "ext": [
+            ".csv"
+          ],
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "e-mail (Unpaywall polite pool)",
+          "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
+          "required": true
+        },
+        {
+          "name": "year_from",
+          "label": "year from",
+          "pattern": "^\\d{4}$"
+        },
+        {
+          "name": "year_to",
+          "label": "year to",
+          "pattern": "^\\d{4}$"
+        },
+        {
+          "name": "keywords",
+          "label": "keywords (title+abstract, comma separated)",
+          "pattern": "^[^\"<>]{1,500}$"
+        },
+        {
+          "name": "include_non_oa",
+          "label": "also search beyond items flagged OA",
+          "kind": "flag",
+          "default": "true"
+        },
+        {
+          "name": "abstracts",
+          "label": "save abstracts",
+          "kind": "flag"
+        },
+        {
+          "name": "request_drafts",
+          "label": "draft requests to authors",
+          "kind": "flag"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/oa-slr-tools.py",
+        "--folder",
+        "{csv.dir}",
+        "--output-dir",
+        "{out}/pdf",
+        "--email",
+        "{email}",
+        {
+          "if": "year_from",
+          "args": [
+            "--year-from",
+            "{year_from}"
+          ]
+        },
+        {
+          "if": "year_to",
+          "args": [
+            "--year-to",
+            "{year_to}"
+          ]
+        },
+        {
+          "if": "keywords",
+          "args": [
+            "--include-keywords",
+            "{keywords}"
+          ]
+        },
+        {
+          "if": "include_non_oa",
+          "args": [
+            "--include-non-oa"
+          ]
+        },
+        {
+          "if": "abstracts",
+          "args": [
+            "--abstracts"
+          ]
+        },
+        {
+          "if": "request_drafts",
+          "args": [
+            "--request-drafts"
+          ]
+        }
+      ],
+      "network": "direct",
+      "timeout": 0,
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ]
+    },
+    "slr-metadata": {
+      "title": "SLR — bibliometric metadata from a DOI list",
+      "group": "Literature",
+      "description": "gfxmz/slr-scripts oa-slr-metadata.py: rebuilds a Scopus-style record from a bare DOI list.",
+      "source": {
+        "repo": "https://github.com/gfxmz/slr-scripts.git",
+        "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
+        "requirements": "requirements.txt"
+      },
+      "secret_group": "slr",
+      "secrets": [
+        {
+          "name": "SCOPUS_API_KEY",
+          "required": false
+        },
+        {
+          "name": "CORE_API_KEY",
+          "required": false
+        }
+      ],
+      "params": [
+        {
+          "name": "csv",
+          "label": "CSV with a DOI column",
+          "kind": "file",
+          "ext": [
+            ".csv"
+          ],
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "e-mail (polite pool)",
+          "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/oa-slr-metadata.py",
+        "--folder",
+        "{csv.dir}",
+        "--email",
+        "{email}",
+        "--output",
+        "{out}/bibliometrics.csv"
+      ],
+      "network": "direct",
+      "timeout": 0,
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ]
+    },
+    "slr-snowball": {
+      "title": "SLR — citation snowballing (OpenAlex / Semantic Scholar)",
+      "group": "Literature",
+      "description": "gfxmz/slr-scripts snowball.py: candidates from backward and forward citations.",
+      "source": {
+        "repo": "https://github.com/gfxmz/slr-scripts.git",
+        "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
+        "requirements": "requirements.txt"
+      },
+      "params": [
+        {
+          "name": "csv",
+          "label": "seed corpus (CSV with DOIs)",
+          "kind": "file",
+          "ext": [
+            ".csv"
+          ],
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "e-mail (OpenAlex polite pool)",
+          "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "label": "direction",
+          "choices": [
+            "both",
+            "backward",
+            "forward"
+          ],
+          "default": "both"
+        }
+      ],
+      "argv": [
+        "{venv_python}",
+        "{src}/snowball.py",
+        "--folder",
+        "{csv.dir}",
+        "--email",
+        "{email}",
+        "--output",
+        "{out}/candidates.csv",
+        "--direction",
+        "{direction}"
+      ],
+      "network": "direct",
+      "timeout": 0,
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ]
+    },
+    "multisearch": {
+      "title": "MultiSearch — 69 search engines at once",
+      "group": "People and identity",
+      "description": "Links to 69 search engines from the C.A.T. catalogue (general, social, code, documents, archives) plus Wikipedia suggestions.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "query",
+          "label": "Query",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": true
+        },
+        {
+          "name": "group",
+          "label": "Group (optional)",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": false
+        },
+        {
+          "name": "wikipedia",
+          "label": "Wikipedia",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": false,
+          "choices": [
+            "yes",
+            "no"
+          ],
+          "default": "yes"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "multisearch",
+        "query={query}",
+        "group={group}",
+        "wikipedia={wikipedia}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "permutator": {
+      "title": "Permutator — usernames and e-mail addresses from a name",
+      "group": "People and identity",
+      "description": "Username and e-mail variants (diacritics, initials, year) to check in Maigret/Sherlock.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "first_name",
+          "label": "First name",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": true
+        },
+        {
+          "name": "last_name",
+          "label": "Last name",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "label": "Mail domains (comma separated)",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": false
+        },
+        {
+          "name": "middle_name",
+          "label": "Middle name",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": false
+        },
+        {
+          "name": "year",
+          "label": "Year of birth",
+          "pattern": "^\\d{2,4}$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "permutator",
+        "first_name={first_name}",
+        "last_name={last_name}",
+        "domains={domains}",
+        "middle_name={middle_name}",
+        "year={year}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "translit": {
+      "title": "Translit — name transliteration",
+      "group": "People and identity",
+      "description": "Cyrillic ↔ Latin: ISO 9, BGN/PCGN, Polish, German and passport transcription — for finding surname variants; also repairs mojibake.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "text",
+          "label": "Text",
+          "pattern": "^[^\\x00]{1,20000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "translit",
+        "text={text}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "phonescope": {
+      "title": "PhoneScope — phone number",
+      "group": "People and identity",
+      "description": "E.164 formats, country, number type (PL ranges), links to lookup services and messengers.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "number",
+          "label": "Phone number",
+          "pattern": "^[0-9+()\\- .]{5,25}$",
+          "required": true
+        },
+        {
+          "name": "country_code",
+          "label": "Default country code",
+          "pattern": "^\\d{1,3}$",
+          "required": false,
+          "default": "48"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "phonescope",
+        "number={number}",
+        "country_code={country_code}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "mailscope": {
+      "title": "MailScope — e-mail address",
+      "group": "People and identity",
+      "description": "MX/SPF/DMARC over DoH, provider and disposable-domain detection, Gravatar, links to breach checkers and search engines.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "email",
+          "label": "E-mail address",
+          "pattern": "^[^@\\s]{1,64}@[A-Za-z0-9.-]{3,253}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "mailscope",
+        "email={email}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "stamp": {
+      "title": "Stamp — e-mail header analysis",
+      "group": "People and identity",
+      "description": "Server route (Received) with delays, SPF/DKIM/DMARC/ARC, sender domain mismatches, mail client and hidden markers; relations for the graph.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "file",
+          "label": "Message (.eml or headers as .txt)",
+          "kind": "file",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "stamp",
+        "file={file}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 60
+    },
+    "bazar": {
+      "title": "Bazar — classifieds and auction sites",
+      "group": "People and identity",
+      "description": "Search links for 21 classifieds sites in PL/EU/RU/UA, sorted newest first.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "query",
+          "label": "Query",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "bazar",
+        "query={query}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "linkscope": {
+      "title": "LinkScope — redirect chain and time from identifiers",
+      "group": "Websites and domains",
+      "description": "Follows redirects (HTTP and meta refresh), detects tracking parameters, decodes time from X/Twitter, Discord, TikTok, Instagram identifiers and Unix timestamps.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "url",
+          "label": "URL",
+          "pattern": "^\\S{4,2000}$",
+          "required": true
+        },
+        {
+          "name": "max_hops",
+          "label": "Max redirects",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "15"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "linkscope",
+        "url={url}",
+        "max_hops={max_hops}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 120
+    },
+    "timelab": {
+      "title": "TimeLab — page history in web archives",
+      "group": "Websites and domains",
+      "description": "Wayback Machine (CDX, content changes by year), Arquivo.pt, archive.today and saving the current version.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "url",
+          "label": "URL or domain",
+          "pattern": "^\\S{3,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "timelab",
+        "url={url}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 180
+    },
+    "safecheck": {
+      "title": "SafeCheck — lookalike domains (typosquatting)",
+      "group": "Websites and domains",
+      "description": "Generates typos, homoglyphs, other TLDs and prefixes, checks which exist (DoH A/MX) and compares them with the CERT Polska warning list.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "domain",
+          "label": "Domain",
+          "pattern": "^[A-Za-z0-9.:/-]{3,253}$",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "label": "Max variants",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "400"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "safecheck",
+        "domain={domain}",
+        "limit={limit}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 300
+    },
+    "patternlab": {
+      "title": "PatternLab — identifiers in text or a file",
+      "group": "Websites and domains",
+      "description": "Finds e-mails, phones, PESEL, NIP, REGON, KRS, ID cards, IBAN, payment cards, IMEI, VIN, GPS, IP, URL, crypto addresses and MRZ — with checksum validation.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "file",
+          "label": "File (TXT, HTML, CSV, JSON, DOCX)",
+          "kind": "file",
+          "required": false
+        },
+        {
+          "name": "text",
+          "label": "or text",
+          "pattern": "^[^\\x00]{1,20000}$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "patternlab",
+        "file={file}",
+        "text={text}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 120
+    },
+    "myip": {
+      "title": "MyIP — address visible on the Internet",
+      "group": "Websites and domains",
+      "description": "Shows which IP address the selected route (direct, proxy, Tor) exits from.",
+      "builtin": true,
+      "params": [],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "myip"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "registrypl": {
+      "title": "RegistryPL — Polish VAT white list and KRS",
+      "group": "Companies and finance",
+      "description": "VAT taxpayer register (status, bank accounts, representatives) and the current KRS extract (board, shareholders, capital); relations for the case graph.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "nip",
+          "label": "NIP",
+          "pattern": "^[0-9 -]{10,13}$",
+          "required": false
+        },
+        {
+          "name": "regon",
+          "label": "REGON",
+          "pattern": "^\\d{9}(\\d{5})?$",
+          "required": false
+        },
+        {
+          "name": "krs",
+          "label": "KRS",
+          "pattern": "^\\d{1,10}$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "registrypl",
+        "nip={nip}",
+        "regon={regon}",
+        "krs={krs}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 120
+    },
+    "corpscope": {
+      "title": "CorpScope — companies worldwide (GLEIF, sanctions)",
+      "group": "Companies and finance",
+      "description": "GLEIF search (LEI, parent companies), optionally OpenSanctions (key), links to OpenCorporates, ICIJ, Companies House and sanctions lists.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "name",
+          "label": "Company name",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": false
+        },
+        {
+          "name": "lei",
+          "label": "or LEI",
+          "pattern": "^[A-Z0-9]{20}$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "corpscope",
+        "name={name}",
+        "lei={lei}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 120,
+      "secret_group": "corpscope",
+      "secrets": [
+        {
+          "name": "OPENSANCTIONS_API_KEY",
+          "required": false
+        }
+      ]
+    },
+    "chainlab": {
+      "title": "ChainLab — cryptocurrency address",
+      "group": "Companies and finance",
+      "description": "Validates Bitcoin (Base58/bech32) and Ethereum addresses, balance, recent transactions and flow relations (Blockstream, Blockscout).",
+      "builtin": true,
+      "params": [
+        {
+          "name": "address",
+          "label": "BTC or ETH address",
+          "pattern": "^[A-Za-z0-9]{25,90}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "chainlab",
+        "address={address}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 120
+    },
+    "geoconvert": {
+      "title": "GeoConvert — coordinate conversion",
+      "group": "Geolocation",
+      "description": "DD, DMS, DM, UTM, geohash, address from Nominatim and links to 9 maps (OSM, Google, Mapillary, Geoportal, Sentinel).",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates (any format) or geohash",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "geoconvert",
+        "coords={coords}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "geoquery": {
+      "title": "GeoQuery — nearby objects (Overpass)",
+      "group": "Geolocation",
+      "description": "OpenStreetMap objects by tag within a radius of a point, sorted by distance.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        },
+        {
+          "name": "tags",
+          "label": "OSM tags (e.g. amenity=cafe;cuisine=pizza)",
+          "pattern": "^[\\w:=; -]{1,200}$",
+          "required": false,
+          "default": "amenity"
+        },
+        {
+          "name": "radius",
+          "label": "Radius [m]",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "300"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "geoquery",
+        "coords={coords}",
+        "tags={tags}",
+        "radius={radius}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 180
+    },
+    "gnomon": {
+      "title": "Gnomon — Sun, shadow and Moon",
+      "group": "Geolocation",
+      "description": "Sun position, shadow direction and length at a given time, daily course, sunrise/sunset, Moon phase — for chronolocating photos.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        },
+        {
+          "name": "time",
+          "label": "ISO time (e.g. 2026-06-21T14:30:00+02:00)",
+          "pattern": "^[0-9T:+.Z -]{10,35}$",
+          "required": false
+        },
+        {
+          "name": "object_height",
+          "label": "Object height [m]",
+          "pattern": "^\\d+(\\.\\d+)?$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "gnomon",
+        "coords={coords}",
+        "time={time}",
+        "object_height={object_height}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "eter": {
+      "title": "Eter — location of Wi‑Fi networks and cell towers",
+      "group": "Geolocation",
+      "description": "Geolocates a BSSID or GSM/LTE cell with BeaconDB, network card vendor (OUI) and links to WiGLE, BTSearch, CellMapper.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "bssid",
+          "label": "BSSID / MAC (several allowed)",
+          "pattern": "^[0-9A-Fa-f:;, -]{12,400}$",
+          "required": false
+        },
+        {
+          "name": "mcc",
+          "label": "MCC",
+          "pattern": "^\\d{1,6}$",
+          "required": false
+        },
+        {
+          "name": "mnc",
+          "label": "MNC",
+          "pattern": "^\\d{1,6}$",
+          "required": false
+        },
+        {
+          "name": "lac",
+          "label": "LAC/TAC",
+          "pattern": "^\\d{1,8}$",
+          "required": false
+        },
+        {
+          "name": "cid",
+          "label": "Cell ID",
+          "pattern": "^\\d{1,10}$",
+          "required": false
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "eter",
+        "bssid={bssid}",
+        "mcc={mcc}",
+        "mnc={mnc}",
+        "lac={lac}",
+        "cid={cid}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 60
+    },
+    "radar": {
+      "title": "Radar — aircraft and events nearby",
+      "group": "Geolocation",
+      "description": "Aircraft from OpenSky within a radius, earthquakes from USGS and links to ADS-B Exchange, MarineTraffic, NASA FIRMS, Blitzortung.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        },
+        {
+          "name": "radius_km",
+          "label": "Radius [km]",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "50"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "radar",
+        "coords={coords}",
+        "radius_km={radius_km}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 120
+    },
+    "spectrum": {
+      "title": "Spectrum — what a frequency is used for",
+      "group": "Geolocation",
+      "description": "Radio band allocation table (offline): broadcasting, aviation, public services, GNSS, ISM, cellular, Wi‑Fi, drones.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "frequency",
+          "label": "Frequency (e.g. 1090 MHz)",
+          "pattern": "^[\\d.,]{1,12}\\s*(?i:hz|khz|mhz|ghz)?$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "spectrum",
+        "frequency={frequency}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "guardian": {
+      "title": "Guardian — emergency services and shelter nearby",
+      "group": "Geolocation",
+      "description": "Nearest police, hospital, ambulance, fire station, AED, shelters, pharmacies and diplomatic missions (OpenStreetMap).",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "label": "Radius [m]",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "2000"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "guardian",
+        "coords={coords}",
+        "radius={radius}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 180
+    },
+    "raylab": {
+      "title": "RayLab — distances, bearings and triangulation",
+      "group": "Geolocation",
+      "description": "Distances and azimuths between points, bearing intersections (`lat, lon @ azimuth`), estimated position and spread.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "points",
+          "label": "Points or bearings (one per line or ;)",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "raylab",
+        "points={points}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "filelab": {
+      "title": "FileLab — file metadata and fingerprint",
+      "group": "Media and verification",
+      "description": "Type signature, checksums, EXIF (including GPS and serial numbers), XMP (AI markers), C2PA, PDF/Office metadata, strings.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "file",
+          "label": "File",
+          "kind": "file",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "filelab",
+        "file={file}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 120
+    },
+    "lenslab": {
+      "title": "LensLab — reverse image search",
+      "group": "Media and verification",
+      "description": "Links to Google Lens, Yandex, Bing, TinEye, Baidu, Sogou, SauceNAO and image analysis tools.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "url",
+          "label": "Image URL",
+          "pattern": "^https?://\\S{4,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "lenslab",
+        "url={url}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "factlab": {
+      "title": "FactLab — fact-checking services",
+      "group": "Media and verification",
+      "description": "Links to Google Fact Check, Demagog, AFP Sprawdzam, Konkret24, EUvsDisinfo and others; warns about sanctioned media domains.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "query",
+          "label": "Claim or query",
+          "pattern": "^[^\\x00-\\x1f]{1,300}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "factlab",
+        "query={query}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 30
+    },
+    "videolab": {
+      "title": "VideoLab — video metadata (yt-dlp)",
+      "group": "Media and verification",
+      "description": "Video metadata from YouTube, X, TikTok, Telegram and ~1800 other sites without downloading the content (yt-dlp --dump-json).",
+      "builtin": false,
+      "params": [
+        {
+          "name": "url",
+          "label": "Video URL",
+          "pattern": "^https?://\\S{4,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "yt_dlp",
+        "--dump-json",
+        "--no-download",
+        "--no-playlist",
+        "{url}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct",
+        "proxy",
+        "tor"
+      ],
+      "timeout": 180,
+      "requires": {
+        "module": "yt_dlp",
+        "install": "python -m pip install yt-dlp"
+      }
+    },
+    "report": {
+      "title": "Case report (Markdown + HTML)",
+      "group": "Case",
+      "description": "Collects runs, findings, relations, evidence with SHA-256 checksums, RFC 3161 timestamps and the log into report.md and report.html (saved as evidence).",
+      "builtin": true,
+      "params": [],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "report",
+        "case={case}"
+      ],
+      "stdout_file": "result.json",
+      "network": "none",
+      "routes": [
+        "none"
+      ],
+      "timeout": 120
+    },
+    "ais": {
+      "title": "AIS — ships nearby",
+      "group": "Geolocation",
+      "description": "Ships from AIS: name, MMSI, IMO, flag (flags of convenience marked), type, speed, course, destination; map in the HUB. Without a key: Digitraffic (Finnish waters); with AISSTREAM_KEY (free, aisstream.io): live worldwide.",
+      "builtin": true,
+      "params": [
+        {
+          "name": "coords",
+          "label": "Coordinates",
+          "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
+          "required": true
+        },
+        {
+          "name": "radius_km",
+          "label": "Radius [km]",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "30"
+        },
+        {
+          "name": "seconds",
+          "label": "aisstream listening time [s]",
+          "pattern": "^\\d{1,6}$",
+          "required": false,
+          "default": "25"
+        }
+      ],
+      "argv": [
+        "{python}",
+        "-m",
+        "akita.t",
+        "ais",
+        "coords={coords}",
+        "radius_km={radius_km}",
+        "seconds={seconds}"
+      ],
+      "stdout_file": "result.json",
+      "network": "direct",
+      "routes": [
+        "direct"
+      ],
+      "timeout": 240,
+      "secret_group": "ais",
+      "secrets": [
+        {
+          "name": "AISSTREAM_KEY",
+          "required": false
+        }
+      ]
+    },
+    "holehe": {
+      "title": "Holehe — e-mail registered on services",
+      "group": "Identity",
+      "description": "Checks 120+ services (password reset/sign-up) without notifying the owner. CSV output in the job folder. Source: awesome-osint-repos (GPL-3.0 licence).",
+      "pypi": {
+        "package": "holehe",
+        "version": "1.61"
+      },
+      "version": "1.61",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/megadose/holehe",
+      "params": [
+        {
+          "name": "email",
+          "label": "e-mail address",
+          "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,24}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/holehe",
+        "{email}",
+        "--only-used",
+        "--no-color",
+        "--no-clear",
+        "-C"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "ok_exit": [
+        0,
+        1
+      ]
+    },
+    "socialscan": {
+      "title": "Socialscan — e-mail/username availability",
+      "group": "Identity",
+      "description": "Quick check whether an e-mail or username is taken on popular services. Source: awesome-osint-repos (MPL-2.0 licence).",
+      "pypi": {
+        "package": "socialscan",
+        "version": "2.0.1"
+      },
+      "version": "2.0.1",
+      "license": "MPL-2.0",
+      "homepage": "https://github.com/iojw/socialscan",
+      "params": [
+        {
+          "name": "query",
+          "label": "e-mail or username",
+          "pattern": "^[A-Za-z0-9._%+@-]{1,254}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/socialscan",
+        "{query}",
+        "--json",
+        "{out}/socialscan.json"
+      ],
+      "network": "direct",
+      "timeout": 900
+    },
+    "ignorant": {
+      "title": "Ignorant — phone number on services",
+      "group": "Identity",
+      "description": "Checks whether a number is linked to accounts (Amazon, Instagram, Snapchat). Source: awesome-osint-repos (GPL-3.0 licence).",
+      "pypi": {
+        "package": "ignorant",
+        "version": "1.2"
+      },
+      "version": "1.2",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/megadose/ignorant",
+      "params": [
+        {
+          "name": "country_code",
+          "label": "country code (without +)",
+          "pattern": "^[0-9]{1,4}$",
+          "required": true,
+          "default": "48"
+        },
+        {
+          "name": "number",
+          "label": "number (without country code)",
+          "pattern": "^[0-9]{5,15}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/ignorant",
+        "{country_code}",
+        "{number}",
+        "--only-used",
+        "--no-color",
+        "--no-clear"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "stdout_file": "ignorant.txt"
+    },
+    "user-scanner": {
+      "title": "User-scanner — username/e-mail on ~100 services",
+      "group": "Identity",
+      "description": "Checks username availability grouped by service category. Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "user-scanner",
+        "version": "1.5.2.8"
+      },
+      "version": "1.5.2.8",
+      "license": "MIT",
+      "homepage": "https://github.com/kaifcodec/user-scanner",
+      "params": [
+        {
+          "name": "login",
+          "label": "username",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/user-scanner",
+        "-u",
+        "{login}",
+        "-f",
+        "json",
+        "-o",
+        "{out}/user_scanner.json"
+      ],
+      "network": "direct",
+      "timeout": 900
+    },
+    "linkook": {
+      "title": "Linkook — linked accounts (graph)",
+      "group": "Identity",
+      "description": "Finds accounts and follows links between profiles to discover further identities. Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "linkook",
+        "version": "1.1.3"
+      },
+      "version": "1.1.3",
+      "license": "MIT",
+      "homepage": "https://github.com/JackJuly/linkook",
+      "params": [
+        {
+          "name": "login",
+          "label": "username",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/linkook",
+        "{login}",
+        "--no-color",
+        "--concise"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "stdout_file": "linkook.txt"
+    },
+    "socid": {
+      "title": "socid-extractor — identifiers from a profile",
+      "group": "Identity",
+      "description": "Extracts identifiers (uid, creation dates, linked accounts) from a public profile page. Source: awesome-osint-repos (GPL-3.0 licence).",
+      "pypi": {
+        "package": "socid-extractor",
+        "version": "0.1.2"
+      },
+      "version": "0.1.2",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/soxoj/socid-extractor",
+      "params": [
+        {
+          "name": "url",
+          "label": "profile URL",
+          "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/socid_extractor",
+        "--url",
+        "{url}",
+        "--json"
+      ],
+      "network": "direct",
+      "timeout": 120,
+      "stdout_file": "socid.json"
+    },
+    "dnstwist": {
+      "title": "dnstwist — lookalike domains (phishing)",
+      "group": "Infrastructure",
+      "description": "Generates domain permutations (typosquatting, homoglyphs) and checks which are registered. Source: awesome-osint-repos (Apache-2.0 licence).",
+      "pypi": {
+        "package": "dnstwist",
+        "version": "20250130"
+      },
+      "version": "20250130",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/elceef/dnstwist",
+      "params": [
+        {
+          "name": "domain",
+          "label": "domain",
+          "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/dnstwist",
+        "-r",
+        "-f",
+        "json",
+        "-t",
+        "32",
+        "{domain}"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "stdout_file": "dnstwist.json"
+    },
+    "puncia": {
+      "title": "Puncia — subdomains (Subdomain Center)",
+      "group": "Infrastructure",
+      "description": "Passive subdomain enumeration from Subdomain Center / Exploit Observer. Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "puncia",
+        "version": "0.42"
+      },
+      "version": "0.42",
+      "license": "MIT",
+      "homepage": "https://github.com/ARPSyndicate/puncia",
+      "params": [
+        {
+          "name": "domain",
+          "label": "domain",
+          "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/puncia",
+        "subdomain",
+        "{domain}",
+        "{out}/puncia.json"
+      ],
+      "network": "direct",
+      "timeout": 900
+    },
+    "waymore": {
+      "title": "Waymore — archived URLs of a domain",
+      "group": "Infrastructure",
+      "description": "Collects URLs from the Wayback Machine, Common Crawl, AlienVault OTX and URLScan. Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "waymore",
+        "version": "9.1"
+      },
+      "version": "9.1",
+      "license": "MIT",
+      "homepage": "https://github.com/xnl-h4ck3r/waymore",
+      "params": [
+        {
+          "name": "domain",
+          "label": "domain",
+          "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/waymore",
+        "-i",
+        "{domain}",
+        "-mode",
+        "U",
+        "-oU",
+        "{out}/waymore.txt"
+      ],
+      "network": "direct",
+      "timeout": 3600
+    },
+    "trafilatura": {
+      "title": "Trafilatura — clean text and page metadata",
+      "group": "Websites",
+      "description": "Extracts the main content, author, date and metadata — material for text analysis. Source: awesome-osint-repos (Apache-2.0 licence).",
+      "pypi": {
+        "package": "trafilatura",
+        "version": "2.4.0"
+      },
+      "version": "2.4.0",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/adbar/trafilatura",
+      "params": [
+        {
+          "name": "url",
+          "label": "page URL",
+          "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/trafilatura",
+        "-u",
+        "{url}",
+        "--json",
+        "--with-metadata"
+      ],
+      "network": "direct",
+      "timeout": 180,
+      "stdout_file": "trafilatura.json"
+    },
+    "markitdown": {
+      "title": "MarkItDown — document to Markdown",
+      "group": "Media and files",
+      "description": "Converts office documents and PDFs to Markdown for further analysis. Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "markitdown",
+        "version": "0.1.10",
+        "extras": "pdf,docx,pptx,xlsx"
+      },
+      "version": "0.1.10",
+      "license": "MIT",
+      "homepage": "https://github.com/microsoft/markitdown",
+      "params": [
+        {
+          "name": "file",
+          "label": "file path (PDF, DOCX, PPTX, XLSX, HTML)",
+          "pattern": "^[^\\\"<>|?*]{1,400}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/markitdown",
+        "{file}",
+        "-o",
+        "{out}/result.md"
+      ],
+      "network": "none",
+      "timeout": 300
+    },
+    "gallery-dl": {
+      "title": "gallery-dl — gallery/profile metadata",
+      "group": "Media and files",
+      "description": "Prints media metadata from hundreds of services (without downloading files). Source: awesome-osint-repos (GPL-2.0 licence).",
+      "pypi": {
+        "package": "gallery-dl",
+        "version": "1.32.23"
+      },
+      "version": "1.32.23",
+      "license": "GPL-2.0",
+      "homepage": "https://github.com/mikf/gallery-dl",
+      "params": [
+        {
+          "name": "url",
+          "label": "gallery or profile URL",
+          "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/gallery-dl",
+        "-j",
+        "{url}"
+      ],
+      "network": "direct",
+      "timeout": 600,
+      "stdout_file": "gallerydl.json"
+    },
+    "shadowfinder": {
+      "title": "ShadowFinder — geolocation from shadow length",
+      "group": "Geolocation",
+      "description": "Bellingcat: map of possible locations based on object height, shadow length and time. Source: awesome-osint-repos (MIT licence). Downloads a time-zone grid on first run.",
+      "pypi": {
+        "package": "shadowfinder",
+        "version": "0.7.1"
+      },
+      "version": "0.7.1",
+      "license": "MIT",
+      "homepage": "https://github.com/bellingcat/ShadowFinder",
+      "params": [
+        {
+          "name": "object_height",
+          "label": "object height [m]",
+          "pattern": "^[0-9]{1,4}(\\.[0-9]{1,3})?$",
+          "required": true
+        },
+        {
+          "name": "shadow_length",
+          "label": "shadow length [m]",
+          "pattern": "^[0-9]{1,4}(\\.[0-9]{1,3})?$",
+          "required": true
+        },
+        {
+          "name": "date",
+          "label": "date (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "required": true
+        },
+        {
+          "name": "time",
+          "label": "UTC time (HH:MM:SS)",
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/shadowfinder",
+        "find",
+        "{object_height}",
+        "{shadow_length}",
+        "{date}",
+        "{time}"
+      ],
+      "network": "direct",
+      "timeout": 600
+    },
+    "onionsearch": {
+      "title": "OnionSearch — .onion search engines",
+      "group": "Darknet",
+      "description": "Queries a dozen .onion search engines. Requires a local Tor (127.0.0.1:9050). Source: awesome-osint-repos (GPL-3.0 licence).",
+      "pypi": {
+        "package": "onionsearch",
+        "version": "1.3"
+      },
+      "version": "1.3",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/megadose/OnionSearch",
+      "params": [
+        {
+          "name": "query",
+          "label": "query",
+          "pattern": "^[^\\\"<>|]{1,200}$",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "label": "page limit per engine",
+          "pattern": "^[0-9]{1,3}$",
+          "required": false,
+          "default": "3"
+        }
+      ],
+      "argv": [
+        "{venv_bin}/onionsearch",
+        "{query}",
+        "--proxy",
+        "127.0.0.1:9050",
+        "--limit",
+        "{limit}",
+        "--output",
+        "{out}/onionsearch.csv"
+      ],
+      "network": "direct",
+      "timeout": 1800,
+      "routes": [
+        "tor"
+      ]
+    },
+    "tg-phone": {
+      "title": "Telegram — does a number have an account",
+      "group": "Social media",
+      "description": "Bellingcat: checks whether a number is linked to a Telegram account (id, username). Source: awesome-osint-repos (MIT licence).",
+      "pypi": {
+        "package": "telegram-phone-number-checker",
+        "version": "1.2.2"
+      },
+      "version": "1.2.2",
+      "license": "MIT",
+      "homepage": "https://github.com/bellingcat/telegram-phone-number-checker",
+      "params": [
+        {
+          "name": "number",
+          "label": "number with country code (+48…)",
+          "pattern": "^\\+[0-9]{7,15}$",
+          "required": true
+        }
+      ],
+      "argv": [
+        "{venv_bin}/telegram-phone-number-checker",
+        "--phone-numbers",
+        "{number}",
+        "--output",
+        "{out}/telegram_phone.json"
+      ],
+      "network": "direct",
+      "timeout": 900,
+      "routes": [
+        "direct"
+      ],
+      "secret_group": "telegram",
+      "secrets": [
+        {
+          "name": "API_ID",
+          "required": true
+        },
+        {
+          "name": "API_HASH",
+          "required": true
+        },
+        {
+          "name": "PHONE_NUMBER",
+          "required": true
+        }
+      ]
     }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.builtin",
-    "dns",
-    "{host}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "timeout": 30,
-   "routes": [
-    "direct"
-   ]
-  },
-  "rdap": {
-   "title": "RDAP (następca WHOIS)",
-   "group": "Sieć",
-   "params": [
-    {
-     "name": "domena",
-     "label": "domena",
-     "pattern": "^[A-Za-z0-9.-]{1,253}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.builtin",
-    "rdap",
-    "{domena}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "timeout": 45
-  },
-  "crtsh": {
-   "title": "Certificate Transparency (crt.sh) — subdomeny",
-   "group": "Sieć",
-   "params": [
-    {
-     "name": "domena",
-     "label": "domena",
-     "pattern": "^[A-Za-z0-9.-]{1,253}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.builtin",
-    "crtsh",
-    "{domena}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "timeout": 90
-  },
-  "headers": {
-   "title": "Nagłówki HTTP",
-   "group": "Strona WWW",
-   "params": [
-    {
-     "name": "url",
-     "label": "URL",
-     "pattern": "^(https?://)?[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[^\\s\"'<>]*)?$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.builtin",
-    "headers",
-    "{url}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "timeout": 30
-  },
-  "ipscope": {
-   "title": "IPScope — raport z tropu (IP, domena, URL, e-mail, AS)",
-   "group": "Sieć",
-   "description": "DNS przez DoH, RDAP, RIPEstat (prefiks, AS, abuse, GeoLite), Shodan InternetDB, ipwho.is, Tor Onionoo, crt.sh, zakresy Cloudflare; z kluczem: AbuseIPDB, VirusTotal, GreyNoise. Wynik: tabela ustaleń i lista relacji do grafu.",
-   "params": [
-    {
-     "name": "trop",
-     "label": "IP, domena, URL, e-mail albo ASxxxx",
-     "pattern": "^[A-Za-z0-9.:@/_%?=&#\\[\\]-]{2,300}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.ipscope",
-    "{trop}"
-   ],
-   "stdout_file": "raport.json",
-   "secret_group": "ipscope",
-   "secrets": [
-    {
-     "name": "ABUSEIPDB_KEY",
-     "required": false
-    },
-    {
-     "name": "VT_KEY",
-     "required": false
-    },
-    {
-     "name": "GREYNOISE_KEY",
-     "required": false
-    }
-   ],
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 180
-  },
-  "traceroute": {
-   "title": "Traceroute — trasa pakietów z położeniem skoków",
-   "group": "Strony i domeny",
-   "description": "Systemowy tracert (-d) z operatorem, AS, krajem i przybliżonym położeniem każdego publicznego skoku (ipwho.is); mapa trasy w HUB. Tylko bezpośrednio: ICMP nie przechodzi przez proxy ani Tor.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "host",
-     "label": "Domena lub IP",
-     "pattern": "^[A-Za-z0-9.:-]{1,253}$",
-     "required": true
-    },
-    {
-     "name": "max_skokow",
-     "label": "Maks. skoków",
-     "pattern": "^\\d{1,2}$",
-     "required": false,
-     "default": "30"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "traceroute",
-    "host={host}",
-    "max_skokow={max_skokow}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct"
-   ],
-   "timeout": 300
-  },
-  "maigret": {
-   "title": "Maigret — nazwa użytkownika w serwisach",
-   "group": "Tożsamość",
-   "params": [
-    {
-     "name": "username",
-     "label": "nazwa użytkownika",
-     "pattern": "^[A-Za-z0-9._-]{1,64}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "-m",
-    "maigret",
-    "{username}",
-    "--no-color",
-    "--no-progressbar",
-    "--timeout",
-    "15",
-    "--folderoutput",
-    "{out}",
-    "-J",
-    "simple"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "pypi": {
-    "package": "maigret",
-    "version": "0.6.7"
-   },
-   "version": "0.6.7",
-   "license": "MIT",
-   "homepage": "https://github.com/soxoj/maigret"
-  },
-  "sherlock": {
-   "title": "Sherlock — nazwa użytkownika w serwisach",
-   "group": "Tożsamość",
-   "params": [
-    {
-     "name": "username",
-     "label": "nazwa użytkownika",
-     "pattern": "^[A-Za-z0-9._-]{1,64}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "-m",
-    "sherlock_project",
-    "{username}",
-    "--print-found",
-    "--no-color",
-    "--folderoutput",
-    "{out}"
-   ],
-   "network": "direct",
-   "timeout": 600,
-   "pypi": {
-    "package": "sherlock-project",
-    "version": "0.16.2"
-   },
-   "version": "0.16.2",
-   "license": "MIT",
-   "homepage": "https://github.com/sherlock-project/sherlock"
-  },
-  "nitter": {
-   "title": "Nitter — wpisy X/Twitter wg hashtagów",
-   "group": "Media społecznościowe",
-   "description": "gfxmz/nitter-scraper: szybka ścieżka HTTP, awaryjnie Selenium (Chrome). Wynik CSV + JSONL z cechami pod NLP. Sprawdź zdrowe instancje: https://status.d420.de/",
-   "source": {
-    "repo": "https://github.com/gfxmz/nitter-scraper.git",
-    "commit": "b36f184d20f65216bb13a2912038d38675b42626",
-    "requirements": "requirements.txt"
-   },
-   "params": [
-    {
-     "name": "hashtagi",
-     "label": "hashtagi (bez #, spacja lub przecinek)",
-     "kind": "list",
-     "pattern": "^[\\w]{1,100}$",
-     "required": true,
-     "max_items": 20
-    },
-    {
-     "name": "max",
-     "label": "maks. wpisów na hashtag",
-     "pattern": "^[0-9]{1,6}$",
-     "default": "100"
-    },
-    {
-     "name": "od",
-     "label": "od (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    {
-     "name": "do",
-     "label": "do (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    {
-     "name": "silnik",
-     "label": "silnik",
-     "choices": [
-      "auto",
-      "requests",
-      "selenium"
-     ],
-     "default": "auto"
-    },
-    {
-     "name": "instancje",
-     "label": "własne instancje Nitter (URL w liniach)",
-     "kind": "lines",
-     "pattern": "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/nitter-scraper.py",
-    "{hashtagi}",
-    "--max-tweets",
-    "{max}",
-    {
-     "if": "od",
-     "args": [
-      "--since",
-      "{od}"
-     ]
-    },
-    {
-     "if": "do",
-     "args": [
-      "--until",
-      "{do}"
-     ]
-    },
-    "--driver",
-    "{silnik}",
-    {
-     "if": "instancje",
-     "args": [
-      "--instances-file",
-      "{instancje}"
-     ]
-    },
-    "--format",
-    "csv",
-    "jsonl",
-    "--output-dir",
-    "{out}",
-    "--show-samples",
-    "0",
-    "-v"
-   ],
-   "network": "direct",
-   "timeout": 14400,
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ]
-  },
-  "telegram-fetch": {
-   "title": "Telegram — pełna historia kanałów z listy",
-   "group": "Media społecznościowe",
-   "description": "gfxmz/telegram-scraper fetch_raw.py: surowe dane (34 kolumny, SPEC_DATA_FORMAT.md). Wymaga API_ID, API_HASH i najlepiej TG_SESSION_STRING (akita tool login telegram-fetch). Trasa: tylko direct (Telethon nie korzysta z proxy ze zmiennych środowiskowych).",
-   "source": {
-    "repo": "https://github.com/gfxmz/telegram-scraper.git",
-    "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
-    "requirements": "requirements.txt"
-   },
-   "secret_group": "telegram",
-   "secrets": [
-    {
-     "name": "API_ID",
-     "required": true
-    },
-    {
-     "name": "API_HASH",
-     "required": true
-    },
-    {
-     "name": "TG_SESSION_STRING",
-     "required": false
-    }
-   ],
-   "params": [
-    {
-     "name": "kanaly",
-     "label": "kanały (@nazwa, nazwa lub t.me/nazwa; po jednym w linii)",
-     "kind": "lines",
-     "pattern": "^(@|https?://t\\.me/)?[A-Za-z0-9_]{4,64}$",
-     "required": true,
-     "max_items": 500
-    },
-    {
-     "name": "limit",
-     "label": "limit wiadomości na kanał (puste = całość)",
-     "pattern": "^[0-9]{1,9}$"
-    },
-    {
-     "name": "od",
-     "label": "od (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    {
-     "name": "do",
-     "label": "do (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/fetch_raw.py",
-    "--channels",
-    "{kanaly}",
-    "--out-dir",
-    "{out}",
-    {
-     "if": "limit",
-     "args": [
-      "--limit",
-      "{limit}"
-     ]
-    },
-    {
-     "if": "od",
-     "args": [
-      "--since",
-      "{od}"
-     ]
-    },
-    {
-     "if": "do",
-     "args": [
-      "--until",
-      "{do}"
-     ]
-    }
-   ],
-   "network": "direct",
-   "timeout": 0,
-   "login": {
-    "argv": [
-     "{venv_python}",
-     "{src}/scripts/login_once.py"
-    ],
-    "stores": "TG_SESSION_STRING",
-    "hint": "Skrypt wypisze TG_SESSION_STRING - wklej go, gdy AKITA poprosi."
-   },
-   "routes": [
-    "direct"
-   ],
-   "limits": {
-    "memory_mb": 8192,
-    "max_processes": 16
-   }
-  },
-  "telegram-crawl": {
-   "title": "Telegram — kula śnieżna sieci kanałów",
-   "group": "Media społecznościowe",
-   "description": "gfxmz/telegram-scraper crawl.py: ziarna → kanały wzmiankowane/przekazywane → … Wynik do analizy sieci (telegram-network). Trasa: tylko direct (Telethon nie korzysta z proxy ze zmiennych środowiskowych).",
-   "source": {
-    "repo": "https://github.com/gfxmz/telegram-scraper.git",
-    "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
-    "requirements": "requirements.txt"
-   },
-   "secret_group": "telegram",
-   "secrets": [
-    {
-     "name": "API_ID",
-     "required": true
-    },
-    {
-     "name": "API_HASH",
-     "required": true
-    },
-    {
-     "name": "TG_SESSION_STRING",
-     "required": false
-    }
-   ],
-   "params": [
-    {
-     "name": "ziarna",
-     "label": "kanały-ziarna (po jednym w linii)",
-     "kind": "lines",
-     "pattern": "^(@|https?://t\\.me/)?[A-Za-z0-9_]{4,64}$",
-     "required": true,
-     "max_items": 200
-    },
-    {
-     "name": "glebokosc",
-     "label": "głębokość",
-     "pattern": "^[0-5]$",
-     "default": "1"
-    },
-    {
-     "name": "na_poziom",
-     "label": "maks. nowych kanałów na poziom",
-     "pattern": "^[0-9]{1,4}$",
-     "default": "20"
-    },
-    {
-     "name": "min_wzmianek",
-     "label": "min. wzmianek",
-     "pattern": "^[0-9]{1,4}$",
-     "default": "3"
-    },
-    {
-     "name": "limit",
-     "label": "limit wiadomości na kanał",
-     "pattern": "^[0-9]{1,9}$"
-    },
-    {
-     "name": "od",
-     "label": "od (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    {
-     "name": "do",
-     "label": "do (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/crawl.py",
-    "--seeds",
-    "{ziarna}",
-    "--out-dir",
-    "{out}",
-    "--depth",
-    "{glebokosc}",
-    "--max-per-level",
-    "{na_poziom}",
-    "--min-mentions",
-    "{min_wzmianek}",
-    {
-     "if": "limit",
-     "args": [
-      "--limit",
-      "{limit}"
-     ]
-    },
-    {
-     "if": "od",
-     "args": [
-      "--since",
-      "{od}"
-     ]
-    },
-    {
-     "if": "do",
-     "args": [
-      "--until",
-      "{do}"
-     ]
-    }
-   ],
-   "network": "direct",
-   "timeout": 0,
-   "login": {
-    "argv": [
-     "{venv_python}",
-     "{src}/scripts/login_once.py"
-    ],
-    "stores": "TG_SESSION_STRING",
-    "hint": "Skrypt wypisze TG_SESSION_STRING - wklej go, gdy AKITA poprosi."
-   },
-   "routes": [
-    "direct"
-   ],
-   "limits": {
-    "memory_mb": 8192,
-    "max_processes": 16
-   }
-  },
-  "telegram-network": {
-   "title": "Telegram — analiza sieci (offline)",
-   "group": "Media społecznościowe",
-   "description": "gfxmz/telegram-scraper analyze_network.py na wyniku przebiegu telegram-crawl: rankingi, społeczności, graf HTML, eksport Gephi.",
-   "source": {
-    "repo": "https://github.com/gfxmz/telegram-scraper.git",
-    "commit": "750fc6079c9d9036ab7b71f9e2b989ddd7783dd7",
-    "requirements": "requirements.txt"
-   },
-   "secret_group": "telegram",
-   "params": [
-    {
-     "name": "przebieg",
-     "label": "ID przebiegu telegram-crawl",
-     "kind": "run",
-     "of": [
-      "telegram-crawl"
-     ],
-     "required": true
-    },
-    {
-     "name": "od",
-     "label": "od (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    {
-     "name": "do",
-     "label": "do (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/scripts/analyze_network.py",
-    "--out-dir",
-    "{przebieg}",
-    {
-     "if": "od",
-     "args": [
-      "--since",
-      "{od}"
-     ]
-    },
-    {
-     "if": "do",
-     "args": [
-      "--until",
-      "{do}"
-     ]
-    }
-   ],
-   "network": "none",
-   "timeout": 3600,
-   "routes": [
-    "none"
-   ],
-   "limits": {
-    "memory_mb": 8192,
-    "max_processes": 16
-   }
-  },
-  "slr-oa": {
-   "title": "SLR — legalne pełne teksty Open Access z eksportu Scopus/listy DOI",
-   "group": "Literatura",
-   "description": "gfxmz/slr-scripts oa-slr-tools.py: Unpaywall → arXiv → OpenAlex → Semantic Scholar → Europe PMC → CORE → BASE → OpenAIRE. Weryfikuje PDF, pisze download_log.csv i missing_articles.csv.",
-   "source": {
-    "repo": "https://github.com/gfxmz/slr-scripts.git",
-    "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
-    "requirements": "requirements.txt"
-   },
-   "secret_group": "slr",
-   "secrets": [
-    {
-     "name": "CORE_API_KEY",
-     "required": false
-    }
-   ],
-   "params": [
-    {
-     "name": "csv",
-     "label": "eksport Scopus lub lista DOI (CSV)",
-     "kind": "file",
-     "ext": [
-      ".csv"
-     ],
-     "required": true
-    },
-    {
-     "name": "email",
-     "label": "e-mail (Unpaywall polite pool)",
-     "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
-     "required": true
-    },
-    {
-     "name": "rok_od",
-     "label": "rok od",
-     "pattern": "^\\d{4}$"
-    },
-    {
-     "name": "rok_do",
-     "label": "rok do",
-     "pattern": "^\\d{4}$"
-    },
-    {
-     "name": "slowa",
-     "label": "słowa kluczowe (tytuł+abstrakt, przecinki)",
-     "pattern": "^[^\"<>]{1,500}$"
-    },
-    {
-     "name": "takze_nie_oa",
-     "label": "szukaj też poza oznaczonymi OA",
-     "kind": "flag",
-     "default": "true"
-    },
-    {
-     "name": "abstrakty",
-     "label": "zapisz abstrakty",
-     "kind": "flag"
-    },
-    {
-     "name": "prosby",
-     "label": "szkice próśb do autorów",
-     "kind": "flag"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/oa-slr-tools.py",
-    "--folder",
-    "{csv.dir}",
-    "--output-dir",
-    "{out}/pdf",
-    "--email",
-    "{email}",
-    {
-     "if": "rok_od",
-     "args": [
-      "--year-from",
-      "{rok_od}"
-     ]
-    },
-    {
-     "if": "rok_do",
-     "args": [
-      "--year-to",
-      "{rok_do}"
-     ]
-    },
-    {
-     "if": "slowa",
-     "args": [
-      "--include-keywords",
-      "{slowa}"
-     ]
-    },
-    {
-     "if": "takze_nie_oa",
-     "args": [
-      "--include-non-oa"
-     ]
-    },
-    {
-     "if": "abstrakty",
-     "args": [
-      "--abstracts"
-     ]
-    },
-    {
-     "if": "prosby",
-     "args": [
-      "--request-drafts"
-     ]
-    }
-   ],
-   "network": "direct",
-   "timeout": 0,
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ]
-  },
-  "slr-metadata": {
-   "title": "SLR — metadane bibliometryczne z listy DOI",
-   "group": "Literatura",
-   "description": "gfxmz/slr-scripts oa-slr-metadata.py: odtwarza rekord w stylu Scopus z gołej listy DOI.",
-   "source": {
-    "repo": "https://github.com/gfxmz/slr-scripts.git",
-    "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
-    "requirements": "requirements.txt"
-   },
-   "secret_group": "slr",
-   "secrets": [
-    {
-     "name": "SCOPUS_API_KEY",
-     "required": false
-    },
-    {
-     "name": "CORE_API_KEY",
-     "required": false
-    }
-   ],
-   "params": [
-    {
-     "name": "csv",
-     "label": "CSV z kolumną DOI",
-     "kind": "file",
-     "ext": [
-      ".csv"
-     ],
-     "required": true
-    },
-    {
-     "name": "email",
-     "label": "e-mail (polite pool)",
-     "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/oa-slr-metadata.py",
-    "--folder",
-    "{csv.dir}",
-    "--email",
-    "{email}",
-    "--output",
-    "{out}/bibliometrics.csv"
-   ],
-   "network": "direct",
-   "timeout": 0,
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ]
-  },
-  "slr-snowball": {
-   "title": "SLR — kula śnieżna cytowań (OpenAlex / Semantic Scholar)",
-   "group": "Literatura",
-   "description": "gfxmz/slr-scripts snowball.py: kandydaci z cytowań wstecz i w przód.",
-   "source": {
-    "repo": "https://github.com/gfxmz/slr-scripts.git",
-    "commit": "d4da74c08a4122b74c696205857badc365d3fd7a",
-    "requirements": "requirements.txt"
-   },
-   "params": [
-    {
-     "name": "csv",
-     "label": "korpus startowy (CSV z DOI)",
-     "kind": "file",
-     "ext": [
-      ".csv"
-     ],
-     "required": true
-    },
-    {
-     "name": "email",
-     "label": "e-mail (OpenAlex polite pool)",
-     "pattern": "^[^@\\s]{1,64}@[^@\\s]{1,255}$",
-     "required": true
-    },
-    {
-     "name": "kierunek",
-     "label": "kierunek",
-     "choices": [
-      "both",
-      "backward",
-      "forward"
-     ],
-     "default": "both"
-    }
-   ],
-   "argv": [
-    "{venv_python}",
-    "{src}/snowball.py",
-    "--folder",
-    "{csv.dir}",
-    "--email",
-    "{email}",
-    "--output",
-    "{out}/candidates.csv",
-    "--direction",
-    "{kierunek}"
-   ],
-   "network": "direct",
-   "timeout": 0,
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ]
-  },
-  "multisearch": {
-   "title": "MultiSearch — 69 wyszukiwarek naraz",
-   "group": "Ludzie i tożsamość",
-   "description": "Odnośniki do 69 wyszukiwarek z katalogu C.A.T. (ogólne, społecznościowe, kod, dokumenty, archiwa) plus podpowiedzi z Wikipedii.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "fraza",
-     "label": "Fraza",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": true
-    },
-    {
-     "name": "grupa",
-     "label": "Grupa (opcjonalnie)",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": false
-    },
-    {
-     "name": "wikipedia",
-     "label": "Wikipedia",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": false,
-     "choices": [
-      "tak",
-      "nie"
-     ],
-     "default": "tak"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "multisearch",
-    "fraza={fraza}",
-    "grupa={grupa}",
-    "wikipedia={wikipedia}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "permutator": {
-   "title": "Permutator — loginy i adresy e-mail z imienia i nazwiska",
-   "group": "Ludzie i tożsamość",
-   "description": "Warianty loginów i e-maili (polskie znaki, inicjały, rok), do sprawdzenia w Maigret/Sherlock.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "imie",
-     "label": "Imię",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": true
-    },
-    {
-     "name": "nazwisko",
-     "label": "Nazwisko",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": true
-    },
-    {
-     "name": "domeny",
-     "label": "Domeny pocztowe (przecinki)",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": false
-    },
-    {
-     "name": "drugie",
-     "label": "Drugie imię",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": false
-    },
-    {
-     "name": "rok",
-     "label": "Rok urodzenia",
-     "pattern": "^\\d{2,4}$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "permutator",
-    "imie={imie}",
-    "nazwisko={nazwisko}",
-    "domeny={domeny}",
-    "drugie={drugie}",
-    "rok={rok}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "translit": {
-   "title": "Translit — transliteracja nazw",
-   "group": "Ludzie i tożsamość",
-   "description": "Cyrylica ↔ łacina: ISO 9, BGN/PCGN, transkrypcja polska, niemiecka, paszportowa — do wyszukiwania wariantów nazwisk.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "tekst",
-     "label": "Tekst",
-     "pattern": "^[^\\x00]{1,20000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "translit",
-    "tekst={tekst}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "phonescope": {
-   "title": "PhoneScope — numer telefonu",
-   "group": "Ludzie i tożsamość",
-   "description": "Formaty E.164, kraj, typ numeru (zakresy PL), odnośniki do serwisów wyszukujących i komunikatorów.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "numer",
-     "label": "Numer telefonu",
-     "pattern": "^[0-9+()\\- .]{5,25}$",
-     "required": true
-    },
-    {
-     "name": "kraj",
-     "label": "Domyślny kod kraju",
-     "pattern": "^\\d{1,3}$",
-     "required": false,
-     "default": "48"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "phonescope",
-    "numer={numer}",
-    "kraj={kraj}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "mailscope": {
-   "title": "MailScope — adres e-mail",
-   "group": "Ludzie i tożsamość",
-   "description": "MX/SPF/DMARC przez DoH, rozpoznanie dostawcy i jednorazówek, Gravatar, odnośniki do wycieków i wyszukiwarek.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "email",
-     "label": "Adres e-mail",
-     "pattern": "^[^@\\s]{1,64}@[A-Za-z0-9.-]{3,253}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "mailscope",
-    "email={email}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "stamp": {
-   "title": "Stamp — analiza nagłówków e-mail",
-   "group": "Ludzie i tożsamość",
-   "description": "Trasa serwerów (Received) z opóźnieniami, SPF/DKIM/DMARC/ARC, niezgodności domen nadawcy, program pocztowy i ukryte znaczniki; relacje do grafu.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "plik",
-     "label": "Wiadomość (.eml lub nagłówki .txt)",
-     "kind": "file",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "stamp",
-    "plik={plik}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 60
-  },
-  "bazar": {
-   "title": "Bazar — ogłoszenia i serwisy aukcyjne",
-   "group": "Ludzie i tożsamość",
-   "description": "Odnośniki wyszukiwania w 21 serwisach ogłoszeniowych PL/UE/RU/UA, posortowane od najnowszych.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "fraza",
-     "label": "Fraza",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "bazar",
-    "fraza={fraza}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "linkscope": {
-   "title": "LinkScope — łańcuch przekierowań i czas z identyfikatorów",
-   "group": "Strony i domeny",
-   "description": "Śledzi przekierowania (HTTP i meta refresh), wykrywa parametry śledzące, odczytuje czas z identyfikatorów X/Twitter, Discord, TikTok, Instagram i znaczników Unix.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "url",
-     "label": "Adres URL",
-     "pattern": "^\\S{4,2000}$",
-     "required": true
-    },
-    {
-     "name": "max_skokow",
-     "label": "Maks. przekierowań",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "15"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "linkscope",
-    "url={url}",
-    "max_skokow={max_skokow}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 120
-  },
-  "timelab": {
-   "title": "TimeLab — historia strony w archiwach",
-   "group": "Strony i domeny",
-   "description": "Wayback Machine (CDX, zmiany treści wg lat), Arquivo.pt, archive.today i zapis bieżącej wersji.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "url",
-     "label": "Adres lub domena",
-     "pattern": "^\\S{3,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "timelab",
-    "url={url}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 180
-  },
-  "safecheck": {
-   "title": "SafeCheck — podróbki domeny (typosquatting)",
-   "group": "Strony i domeny",
-   "description": "Generuje literówki, homoglify, inne końcówki i przedrostki, sprawdza które istnieją (DoH A/MX) i porównuje z listą ostrzeżeń CERT Polska.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "domena",
-     "label": "Domena",
-     "pattern": "^[A-Za-z0-9.:/-]{3,253}$",
-     "required": true
-    },
-    {
-     "name": "limit",
-     "label": "Maks. wariantów",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "400"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "safecheck",
-    "domena={domena}",
-    "limit={limit}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 300
-  },
-  "patternlab": {
-   "title": "PatternLab — identyfikatory w tekście lub pliku",
-   "group": "Strony i domeny",
-   "description": "Wyszukuje e-maile, telefony, PESEL, NIP, REGON, KRS, dowody, IBAN, karty, IMEI, VIN, GPS, IP, URL, adresy krypto i MRZ — z weryfikacją sum kontrolnych.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "plik",
-     "label": "Plik (TXT, HTML, CSV, JSON, DOCX)",
-     "kind": "file",
-     "required": false
-    },
-    {
-     "name": "tekst",
-     "label": "albo tekst",
-     "pattern": "^[^\\x00]{1,20000}$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "patternlab",
-    "plik={plik}",
-    "tekst={tekst}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 120
-  },
-  "myip": {
-   "title": "MyIP — adres widoczny w Internecie",
-   "group": "Strony i domeny",
-   "description": "Sprawdza, jakim adresem IP wychodzi wybrana trasa (bezpośrednio, proxy, Tor).",
-   "builtin": true,
-   "params": [],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "myip"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "registrypl": {
-   "title": "RegistryPL — Biała lista VAT i KRS",
-   "group": "Firmy i finanse",
-   "description": "Wykaz podatników VAT (status, rachunki, reprezentanci) i aktualny odpis KRS (zarząd, wspólnicy, kapitał); relacje do grafu sprawy.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "nip",
-     "label": "NIP",
-     "pattern": "^[0-9 -]{10,13}$",
-     "required": false
-    },
-    {
-     "name": "regon",
-     "label": "REGON",
-     "pattern": "^\\d{9}(\\d{5})?$",
-     "required": false
-    },
-    {
-     "name": "krs",
-     "label": "KRS",
-     "pattern": "^\\d{1,10}$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "registrypl",
-    "nip={nip}",
-    "regon={regon}",
-    "krs={krs}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 120
-  },
-  "corpscope": {
-   "title": "CorpScope — firmy na świecie (GLEIF, sankcje)",
-   "group": "Firmy i finanse",
-   "description": "Wyszukiwanie w GLEIF (LEI, spółki matki), opcjonalnie OpenSanctions (klucz), odnośniki do OpenCorporates, ICIJ, Companies House i list sankcyjnych.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "nazwa",
-     "label": "Nazwa firmy",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": false
-    },
-    {
-     "name": "lei",
-     "label": "albo LEI",
-     "pattern": "^[A-Z0-9]{20}$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "corpscope",
-    "nazwa={nazwa}",
-    "lei={lei}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 120,
-   "secret_group": "corpscope",
-   "secrets": [
-    {
-     "name": "OPENSANCTIONS_API_KEY",
-     "required": false
-    }
-   ]
-  },
-  "chainlab": {
-   "title": "ChainLab — adres kryptowalutowy",
-   "group": "Firmy i finanse",
-   "description": "Walidacja adresu Bitcoin (Base58/bech32) i Ethereum, saldo, ostatnie transakcje i relacje przepływów (Blockstream, Blockscout).",
-   "builtin": true,
-   "params": [
-    {
-     "name": "adres",
-     "label": "Adres BTC lub ETH",
-     "pattern": "^[A-Za-z0-9]{25,90}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "chainlab",
-    "adres={adres}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 120
-  },
-  "geoconvert": {
-   "title": "GeoConvert — przeliczanie współrzędnych",
-   "group": "Geolokalizacja",
-   "description": "DD, DMS, DM, UTM, geohash, adres z Nominatim i odnośniki do 9 map (OSM, Google, Mapillary, Geoportal, Sentinel).",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne (dowolny format) lub geohash",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "geoconvert",
-    "wspolrzedne={wspolrzedne}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "geoquery": {
-   "title": "GeoQuery — obiekty w okolicy (Overpass)",
-   "group": "Geolokalizacja",
-   "description": "Obiekty OpenStreetMap wg tagów w promieniu od punktu, posortowane wg odległości.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    },
-    {
-     "name": "tagi",
-     "label": "Tagi OSM (np. amenity=cafe;cuisine=pizza)",
-     "pattern": "^[\\w:=; -]{1,200}$",
-     "required": false,
-     "default": "amenity"
-    },
-    {
-     "name": "promien",
-     "label": "Promień [m]",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "300"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "geoquery",
-    "wspolrzedne={wspolrzedne}",
-    "tagi={tagi}",
-    "promien={promien}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 180
-  },
-  "gnomon": {
-   "title": "Gnomon — Słońce, cień i Księżyc",
-   "group": "Geolokalizacja",
-   "description": "Pozycja Słońca, kierunek i długość cienia w danym czasie, przebieg dobowy, wschód/zachód, faza Księżyca — do chronolokalizacji zdjęć.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    },
-    {
-     "name": "czas",
-     "label": "Czas ISO (np. 2026-06-21T14:30:00+02:00)",
-     "pattern": "^[0-9T:+.Z -]{10,35}$",
-     "required": false
-    },
-    {
-     "name": "wysokosc_obiektu",
-     "label": "Wysokość obiektu [m]",
-     "pattern": "^\\d+(\\.\\d+)?$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "gnomon",
-    "wspolrzedne={wspolrzedne}",
-    "czas={czas}",
-    "wysokosc_obiektu={wysokosc_obiektu}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "eter": {
-   "title": "Eter — położenie sieci Wi‑Fi i stacji bazowych",
-   "group": "Geolokalizacja",
-   "description": "Geolokalizacja BSSID lub komórki GSM/LTE w BeaconDB, producent karty (OUI) i odnośniki do WiGLE, BTSearch, CellMapper.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "bssid",
-     "label": "BSSID / MAC (można kilka)",
-     "pattern": "^[0-9A-Fa-f:;, -]{12,400}$",
-     "required": false
-    },
-    {
-     "name": "mcc",
-     "label": "MCC",
-     "pattern": "^\\d{1,6}$",
-     "required": false
-    },
-    {
-     "name": "mnc",
-     "label": "MNC",
-     "pattern": "^\\d{1,6}$",
-     "required": false
-    },
-    {
-     "name": "lac",
-     "label": "LAC/TAC",
-     "pattern": "^\\d{1,8}$",
-     "required": false
-    },
-    {
-     "name": "cid",
-     "label": "Cell ID",
-     "pattern": "^\\d{1,10}$",
-     "required": false
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "eter",
-    "bssid={bssid}",
-    "mcc={mcc}",
-    "mnc={mnc}",
-    "lac={lac}",
-    "cid={cid}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 60
-  },
-  "radar": {
-   "title": "Radar — samoloty i zdarzenia w okolicy",
-   "group": "Geolokalizacja",
-   "description": "Statki powietrzne z OpenSky w promieniu, trzęsienia ziemi z USGS i odnośniki do ADS-B Exchange, MarineTraffic, NASA FIRMS, Blitzortung.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    },
-    {
-     "name": "promien_km",
-     "label": "Promień [km]",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "50"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "radar",
-    "wspolrzedne={wspolrzedne}",
-    "promien_km={promien_km}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 120
-  },
-  "spectrum": {
-   "title": "Spectrum — do czego służy częstotliwość",
-   "group": "Geolokalizacja",
-   "description": "Tabela przeznaczeń pasm radiowych (offline): radiofonia, lotnictwo, służby, GNSS, ISM, sieci komórkowe, Wi‑Fi, drony.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "czestotliwosc",
-     "label": "Częstotliwość (np. 1090 MHz)",
-     "pattern": "^[\\d.,]{1,12}\\s*(?i:hz|khz|mhz|ghz)?$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "spectrum",
-    "czestotliwosc={czestotliwosc}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "guardian": {
-   "title": "Guardian — służby i schronienie w okolicy",
-   "group": "Geolokalizacja",
-   "description": "Najbliższa policja, szpital, pogotowie, straż, AED, schrony, apteki i placówki dyplomatyczne (OpenStreetMap).",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    },
-    {
-     "name": "promien",
-     "label": "Promień [m]",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "2000"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "guardian",
-    "wspolrzedne={wspolrzedne}",
-    "promien={promien}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 180
-  },
-  "raylab": {
-   "title": "RayLab — odległości, namiary i triangulacja",
-   "group": "Geolokalizacja",
-   "description": "Odległości i azymuty między punktami, przecięcia namiarów (`lat, lon @ azymut`), szacowane położenie i rozrzut.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "punkty",
-     "label": "Punkty lub namiary (po jednym w wierszu lub ;)",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "raylab",
-    "punkty={punkty}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "filelab": {
-   "title": "FileLab — metadane i odcisk pliku",
-   "group": "Media i weryfikacja",
-   "description": "Sygnatura typu, sumy kontrolne, EXIF (w tym GPS i numery seryjne), XMP (znaczniki AI), C2PA, metadane PDF/Office, ciągi znaków.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "plik",
-     "label": "Plik",
-     "kind": "file",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "filelab",
-    "plik={plik}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 120
-  },
-  "lenslab": {
-   "title": "LensLab — odwrotne wyszukiwanie obrazu",
-   "group": "Media i weryfikacja",
-   "description": "Odnośniki do Google Lens, Yandex, Bing, TinEye, Baidu, Sogou, SauceNAO i narzędzi analizy obrazu.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "url",
-     "label": "Adres URL obrazu",
-     "pattern": "^https?://\\S{4,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "lenslab",
-    "url={url}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "factlab": {
-   "title": "FactLab — sprawdzenie w serwisach fact-checkingowych",
-   "group": "Media i weryfikacja",
-   "description": "Odnośniki do Google Fact Check, Demagog, AFP Sprawdzam, Konkret24, EUvsDisinfo i innych; ostrzega o domenach mediów objętych sankcjami.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "fraza",
-     "label": "Twierdzenie lub fraza",
-     "pattern": "^[^\\x00-\\x1f]{1,300}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "factlab",
-    "fraza={fraza}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 30
-  },
-  "videolab": {
-   "title": "VideoLab — metadane filmu (yt-dlp)",
-   "group": "Media i weryfikacja",
-   "description": "Metadane filmu z YouTube, X, TikTok, Telegram i ~1800 innych serwisów bez pobierania treści (yt-dlp --dump-json).",
-   "builtin": false,
-   "params": [
-    {
-     "name": "url",
-     "label": "Adres URL filmu",
-     "pattern": "^https?://\\S{4,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "yt_dlp",
-    "--dump-json",
-    "--no-download",
-    "--no-playlist",
-    "{url}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct",
-    "proxy",
-    "tor"
-   ],
-   "timeout": 180,
-   "requires": {
-    "module": "yt_dlp",
-    "install": "python -m pip install yt-dlp"
-   }
-  },
-  "report": {
-   "title": "Raport sprawy (Markdown + HTML)",
-   "group": "Sprawa",
-   "description": "Zbiera przebiegi, ustalenia, powiązania, dowody z sumami SHA-256, znaczniki RFC 3161 i dziennik w raport.md i raport.html (zapisywane jako dowód).",
-   "builtin": true,
-   "params": [],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "report",
-    "sprawa={case}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "none",
-   "routes": [
-    "none"
-   ],
-   "timeout": 120
-  },
-  "ais": {
-   "title": "AIS — statki w okolicy",
-   "group": "Geolokalizacja",
-   "description": "Statki z AIS: nazwa, MMSI, IMO, bandera (z oznaczeniem tanich bander), typ, prędkość, kurs, cel podróży; mapa w HUB. Bez klucza: Digitraffic (wody fińskie); z kluczem AISSTREAM_KEY (darmowy, aisstream.io): cały świat na żywo.",
-   "builtin": true,
-   "params": [
-    {
-     "name": "wspolrzedne",
-     "label": "Współrzędne",
-     "pattern": "^[0-9NSEWnsew°'\\\"′″.,;:@ \\t\\n-]{3,2000}$|^[0-9bcdefghjkmnpqrstuvwxyz]{4,12}$",
-     "required": true
-    },
-    {
-     "name": "promien_km",
-     "label": "Promień [km]",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "30"
-    },
-    {
-     "name": "sekundy",
-     "label": "Czas nasłuchu aisstream [s]",
-     "pattern": "^\\d{1,6}$",
-     "required": false,
-     "default": "25"
-    }
-   ],
-   "argv": [
-    "{python}",
-    "-m",
-    "akita.t",
-    "ais",
-    "wspolrzedne={wspolrzedne}",
-    "promien_km={promien_km}",
-    "sekundy={sekundy}"
-   ],
-   "stdout_file": "wynik.json",
-   "network": "direct",
-   "routes": [
-    "direct"
-   ],
-   "timeout": 240,
-   "secret_group": "ais",
-   "secrets": [
-    {
-     "name": "AISSTREAM_KEY",
-     "required": false
-    }
-   ]
-  },
-  "holehe": {
-   "title": "Holehe — e-mail zarejestrowany w serwisach",
-   "group": "Tożsamość",
-   "description": "Sprawdza ponad 120 serwisów (reset hasła/rejestracja) bez powiadamiania właściciela. Wynik CSV w katalogu zadania. Źródło: awesome-osint-repos (licencja GPL-3.0).",
-   "pypi": {
-    "package": "holehe",
-    "version": "1.61"
-   },
-   "version": "1.61",
-   "license": "GPL-3.0",
-   "homepage": "https://github.com/megadose/holehe",
-   "params": [
-    {
-     "name": "email",
-     "label": "adres e-mail",
-     "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,24}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/holehe",
-    "{email}",
-    "--only-used",
-    "--no-color",
-    "--no-clear",
-    "-C"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "ok_exit": [
-    0,
-    1
-   ]
-  },
-  "socialscan": {
-   "title": "Socialscan — dostępność e-maila/loginu",
-   "group": "Tożsamość",
-   "description": "Szybkie sprawdzenie zajętości e-maila lub loginu w popularnych serwisach. Źródło: awesome-osint-repos (licencja MPL-2.0).",
-   "pypi": {
-    "package": "socialscan",
-    "version": "2.0.1"
-   },
-   "version": "2.0.1",
-   "license": "MPL-2.0",
-   "homepage": "https://github.com/iojw/socialscan",
-   "params": [
-    {
-     "name": "zapytanie",
-     "label": "e-mail lub nazwa użytkownika",
-     "pattern": "^[A-Za-z0-9._%+@-]{1,254}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/socialscan",
-    "{zapytanie}",
-    "--json",
-    "{out}/wynik_socialscan.json"
-   ],
-   "network": "direct",
-   "timeout": 900
-  },
-  "ignorant": {
-   "title": "Ignorant — numer telefonu w serwisach",
-   "group": "Tożsamość",
-   "description": "Sprawdza, czy numer jest powiązany z kontami (Amazon, Instagram, Snapchat). Źródło: awesome-osint-repos (licencja GPL-3.0).",
-   "pypi": {
-    "package": "ignorant",
-    "version": "1.2"
-   },
-   "version": "1.2",
-   "license": "GPL-3.0",
-   "homepage": "https://github.com/megadose/ignorant",
-   "params": [
-    {
-     "name": "kierunkowy",
-     "label": "kod kraju (bez +)",
-     "pattern": "^[0-9]{1,4}$",
-     "required": true,
-     "default": "48"
-    },
-    {
-     "name": "numer",
-     "label": "numer (bez kodu kraju)",
-     "pattern": "^[0-9]{5,15}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/ignorant",
-    "{kierunkowy}",
-    "{numer}",
-    "--only-used",
-    "--no-color",
-    "--no-clear"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "stdout_file": "wynik_ignorant.txt"
-  },
-  "user-scanner": {
-   "title": "User-scanner — login/e-mail w ~100 serwisach",
-   "group": "Tożsamość",
-   "description": "Sprawdza dostępność nazwy użytkownika z podziałem na kategorie serwisów. Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "user-scanner",
-    "version": "1.5.2.8"
-   },
-   "version": "1.5.2.8",
-   "license": "MIT",
-   "homepage": "https://github.com/kaifcodec/user-scanner",
-   "params": [
-    {
-     "name": "login",
-     "label": "nazwa użytkownika",
-     "pattern": "^[A-Za-z0-9._-]{1,64}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/user-scanner",
-    "-u",
-    "{login}",
-    "-f",
-    "json",
-    "-o",
-    "{out}/wynik_user_scanner.json"
-   ],
-   "network": "direct",
-   "timeout": 900
-  },
-  "linkook": {
-   "title": "Linkook — powiązane konta (graf)",
-   "group": "Tożsamość",
-   "description": "Wyszukuje konta i podąża za linkami między profilami, odkrywając kolejne tożsamości. Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "linkook",
-    "version": "1.1.3"
-   },
-   "version": "1.1.3",
-   "license": "MIT",
-   "homepage": "https://github.com/JackJuly/linkook",
-   "params": [
-    {
-     "name": "login",
-     "label": "nazwa użytkownika",
-     "pattern": "^[A-Za-z0-9._-]{1,64}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/linkook",
-    "{login}",
-    "--no-color",
-    "--concise"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "stdout_file": "wynik_linkook.txt"
-  },
-  "socid": {
-   "title": "socid-extractor — identyfikatory z profilu",
-   "group": "Tożsamość",
-   "description": "Wyciąga z publicznej strony profilu identyfikatory (uid, daty utworzenia, powiązane konta). Źródło: awesome-osint-repos (licencja GPL-3.0).",
-   "pypi": {
-    "package": "socid-extractor",
-    "version": "0.1.2"
-   },
-   "version": "0.1.2",
-   "license": "GPL-3.0",
-   "homepage": "https://github.com/soxoj/socid-extractor",
-   "params": [
-    {
-     "name": "url",
-     "label": "adres profilu",
-     "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/socid_extractor",
-    "--url",
-    "{url}",
-    "--json"
-   ],
-   "network": "direct",
-   "timeout": 120,
-   "stdout_file": "wynik_socid.json"
-  },
-  "dnstwist": {
-   "title": "dnstwist — domeny-sobowtóry (phishing)",
-   "group": "Infrastruktura",
-   "description": "Generuje permutacje domeny (typosquatting, homoglify) i sprawdza, które są zarejestrowane. Źródło: awesome-osint-repos (licencja Apache-2.0).",
-   "pypi": {
-    "package": "dnstwist",
-    "version": "20250130"
-   },
-   "version": "20250130",
-   "license": "Apache-2.0",
-   "homepage": "https://github.com/elceef/dnstwist",
-   "params": [
-    {
-     "name": "domena",
-     "label": "domena",
-     "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/dnstwist",
-    "-r",
-    "-f",
-    "json",
-    "-t",
-    "32",
-    "{domena}"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "stdout_file": "wynik_dnstwist.json"
-  },
-  "puncia": {
-   "title": "Puncia — subdomeny (Subdomain Center)",
-   "group": "Infrastruktura",
-   "description": "Pasywne wyliczanie subdomen z bazy Subdomain Center / Exploit Observer. Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "puncia",
-    "version": "0.42"
-   },
-   "version": "0.42",
-   "license": "MIT",
-   "homepage": "https://github.com/ARPSyndicate/puncia",
-   "params": [
-    {
-     "name": "domena",
-     "label": "domena",
-     "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/puncia",
-    "subdomain",
-    "{domena}",
-    "{out}/wynik_puncia.json"
-   ],
-   "network": "direct",
-   "timeout": 900
-  },
-  "waymore": {
-   "title": "Waymore — archiwalne URL-e domeny",
-   "group": "Infrastruktura",
-   "description": "Zbiera adresy URL z Wayback Machine, Common Crawl, AlienVault OTX i URLScan. Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "waymore",
-    "version": "9.1"
-   },
-   "version": "9.1",
-   "license": "MIT",
-   "homepage": "https://github.com/xnl-h4ck3r/waymore",
-   "params": [
-    {
-     "name": "domena",
-     "label": "domena",
-     "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,63}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/waymore",
-    "-i",
-    "{domena}",
-    "-mode",
-    "U",
-    "-oU",
-    "{out}/wynik_waymore.txt"
-   ],
-   "network": "direct",
-   "timeout": 3600
-  },
-  "trafilatura": {
-   "title": "Trafilatura — czysty tekst i metadane strony",
-   "group": "Strony WWW",
-   "description": "Ekstrakcja treści głównej, autora, daty i metadanych – materiał do analizy tekstu. Źródło: awesome-osint-repos (licencja Apache-2.0).",
-   "pypi": {
-    "package": "trafilatura",
-    "version": "2.4.0"
-   },
-   "version": "2.4.0",
-   "license": "Apache-2.0",
-   "homepage": "https://github.com/adbar/trafilatura",
-   "params": [
-    {
-     "name": "url",
-     "label": "adres strony",
-     "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/trafilatura",
-    "-u",
-    "{url}",
-    "--json",
-    "--with-metadata"
-   ],
-   "network": "direct",
-   "timeout": 180,
-   "stdout_file": "wynik_trafilatura.json"
-  },
-  "markitdown": {
-   "title": "MarkItDown — dokument do Markdown",
-   "group": "Media i pliki",
-   "description": "Konwertuje dokumenty biurowe i PDF do Markdown do dalszej analizy. Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "markitdown",
-    "version": "0.1.10",
-    "extras": "pdf,docx,pptx,xlsx"
-   },
-   "version": "0.1.10",
-   "license": "MIT",
-   "homepage": "https://github.com/microsoft/markitdown",
-   "params": [
-    {
-     "name": "plik",
-     "label": "ścieżka pliku (PDF, DOCX, PPTX, XLSX, HTML)",
-     "pattern": "^[^\\\"<>|?*]{1,400}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/markitdown",
-    "{plik}",
-    "-o",
-    "{out}/wynik.md"
-   ],
-   "network": "none",
-   "timeout": 300
-  },
-  "gallery-dl": {
-   "title": "gallery-dl — metadane galerii/profilu",
-   "group": "Media i pliki",
-   "description": "Wypisuje metadane mediów z setek serwisów (bez pobierania plików). Źródło: awesome-osint-repos (licencja GPL-2.0).",
-   "pypi": {
-    "package": "gallery-dl",
-    "version": "1.32.23"
-   },
-   "version": "1.32.23",
-   "license": "GPL-2.0",
-   "homepage": "https://github.com/mikf/gallery-dl",
-   "params": [
-    {
-     "name": "url",
-     "label": "adres galerii lub profilu",
-     "pattern": "^https?://[^\\s\\\"'<>]{3,2000}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/gallery-dl",
-    "-j",
-    "{url}"
-   ],
-   "network": "direct",
-   "timeout": 600,
-   "stdout_file": "wynik_gallerydl.json"
-  },
-  "shadowfinder": {
-   "title": "ShadowFinder — geolokacja z długości cienia",
-   "group": "Geolokalizacja",
-   "description": "Bellingcat: mapa możliwych lokalizacji na podstawie wysokości obiektu, cienia i czasu. Źródło: awesome-osint-repos (licencja MIT). Przy pierwszym uruchomieniu pobiera siatkę stref czasowych.",
-   "pypi": {
-    "package": "shadowfinder",
-    "version": "0.7.1"
-   },
-   "version": "0.7.1",
-   "license": "MIT",
-   "homepage": "https://github.com/bellingcat/ShadowFinder",
-   "params": [
-    {
-     "name": "obiekt",
-     "label": "wysokość obiektu [m]",
-     "pattern": "^[0-9]{1,4}(\\.[0-9]{1,3})?$",
-     "required": true
-    },
-    {
-     "name": "cien",
-     "label": "długość cienia [m]",
-     "pattern": "^[0-9]{1,4}(\\.[0-9]{1,3})?$",
-     "required": true
-    },
-    {
-     "name": "data",
-     "label": "data (RRRR-MM-DD)",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-     "required": true
-    },
-    {
-     "name": "czas",
-     "label": "czas UTC (GG:MM:SS)",
-     "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/shadowfinder",
-    "find",
-    "{obiekt}",
-    "{cien}",
-    "{data}",
-    "{czas}"
-   ],
-   "network": "direct",
-   "timeout": 600
-  },
-  "onionsearch": {
-   "title": "OnionSearch — wyszukiwarki .onion",
-   "group": "Darknet",
-   "description": "Przeszukuje kilkanaście wyszukiwarek .onion. Wymaga lokalnego Tora (127.0.0.1:9050). Źródło: awesome-osint-repos (licencja GPL-3.0).",
-   "pypi": {
-    "package": "onionsearch",
-    "version": "1.3"
-   },
-   "version": "1.3",
-   "license": "GPL-3.0",
-   "homepage": "https://github.com/megadose/OnionSearch",
-   "params": [
-    {
-     "name": "fraza",
-     "label": "fraza",
-     "pattern": "^[^\\\"<>|]{1,200}$",
-     "required": true
-    },
-    {
-     "name": "limit",
-     "label": "limit stron na wyszukiwarkę",
-     "pattern": "^[0-9]{1,3}$",
-     "required": false,
-     "default": "3"
-    }
-   ],
-   "argv": [
-    "{venv_bin}/onionsearch",
-    "{fraza}",
-    "--proxy",
-    "127.0.0.1:9050",
-    "--limit",
-    "{limit}",
-    "--output",
-    "{out}/wynik_onionsearch.csv"
-   ],
-   "network": "direct",
-   "timeout": 1800,
-   "routes": [
-    "tor"
-   ]
-  },
-  "tg-phone": {
-   "title": "Telegram — czy numer ma konto",
-   "group": "Media społecznościowe",
-   "description": "Bellingcat: sprawdza, czy numer jest powiązany z kontem Telegram (id, username). Źródło: awesome-osint-repos (licencja MIT).",
-   "pypi": {
-    "package": "telegram-phone-number-checker",
-    "version": "1.2.2"
-   },
-   "version": "1.2.2",
-   "license": "MIT",
-   "homepage": "https://github.com/bellingcat/telegram-phone-number-checker",
-   "params": [
-    {
-     "name": "numer",
-     "label": "numer z kodem kraju (+48…)",
-     "pattern": "^\\+[0-9]{7,15}$",
-     "required": true
-    }
-   ],
-   "argv": [
-    "{venv_bin}/telegram-phone-number-checker",
-    "--phone-numbers",
-    "{numer}",
-    "--output",
-    "{out}/wynik_tg.json"
-   ],
-   "network": "direct",
-   "timeout": 900,
-   "routes": [
-    "direct"
-   ],
-   "secret_group": "telegram",
-   "secrets": [
-    {
-     "name": "API_ID",
-     "required": true
-    },
-    {
-     "name": "API_HASH",
-     "required": true
-    },
-    {
-     "name": "PHONE_NUMBER",
-     "required": true
-    }
-   ]
   }
- }
 }

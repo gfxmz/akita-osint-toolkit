@@ -1,115 +1,259 @@
 # AKITA — Advanced Kit for Intelligence & Threat Analysis
 
-Wersja 0.1-alpha.1 · LibreWolf + lokalny silnik · Windows (Linux i macOS później) · GPL-3.0
+**Version 0.1-alpha.1** · LibreWolf extension + local engine + CLI · Windows (Linux and macOS planned) · GPL-3.0
 
-AKITA jest następcą C.A.T. v8.73.0 (Brave). C.A.T. pozostaje osobnym, zamrożonym projektem referencyjnym; z niego pochodzą katalog modułów i katalog serwisów. Nota o pochodzeniu i uzasadnienie zmian powstaną w etapie treści (KM5). Plan: `plans/README.md`. Decyzje: `docs/adr/README.md`.
+AKITA is an open-source intelligence (OSINT) toolkit for structured, evidence-preserving online investigations. It was developed as the successor to **C.A.T. — Cyberuniverse Analysis Tool v8.73.0**, a browser extension suite for Brave. AKITA keeps the C.A.T. module catalogue and its collection of OSINT services, but rebuilds everything else: a new engine, a new browser platform, new tools, a command-line interface and an interface organised around the investigation process.
 
-## Co działa w 0.1-alpha.1
+> Status: alpha. The Windows version is complete and tested; Linux and macOS will follow.
 
-- **Interfejs według procesu dochodzenia** (Protokół z Berkeley + cykl wywiadowczy, opis w `docs/PROCES.md`):
-  - Tablica sprawy jako strona startowa: osiem etapów z licznikami, ostrzeżenia metodologiczne, zadania w kolumnach Do zrobienia, W toku i Ustalone (z uruchamianiem narzędzi), przypięte elementy;
-  - etapy w menu: 0 Plan, 1 Rozpoznanie, 2 Ocena wstępna, 3 Zbieranie, 4 Zabezpieczenie, 5 Weryfikacja (karty A–F/1–6), 6 Analiza, 7 Raport;
-  - menu pomocnicze: Narzędzia, Źródła, System; Konsola na końcu jako opcja zaawansowana;
-  - paleta Ctrl+K: rozpoznaje typ tropu i podpowiada narzędzia.
-- **AKITA CLI jako pełnoprawny interfejs:** `akita status`, `board`, `task`, `pin`, `plan`, `triage`, `verify`, `suggest`, `graph` (GraphML/DOT), `report`, `sources` oraz tryb pełnoekranowy `akita tui` (Textual). Test zgodności pilnuje, by każda funkcja HUB miała polecenie CLI.
-- **Raport z sekcją „Przebieg dochodzenia”:** fazy, plan, hipotezy, decyzje oceny wstępnej i karty weryfikacji.
-- **15 narzędzi open source z awesome-osint-repos** (holehe, dnstwist, waymore, markitdown, ShadowFinder, OnionSearch i inne), w osobnych środowiskach z przypiętymi wersjami. Do tego katalog 425 repozytoriów (`docs/AWESOME_OSINT.md`).
+---
 
-- Silnik `akita` (Python 3.11+, tylko biblioteka standardowa): sprawy, dowody adresowane SHA-256 (tylko do odczytu), LogVault z łańcuchem skrótów (SQLite, wyzwalacze blokują UPDATE/DELETE), notatki Markdown zgodne z Obsidianem, dziennik dnia.
-- Runner: uruchamia wyłącznie narzędzia z listy dozwolonych (`engine/akita/tools.json` + własne w `%LOCALAPPDATA%\AKITA\narzedzia.json`), bez powłoki, z walidacją wartości wzorcem i limitem czasu (zabija całe drzewo procesów). Wynik zostaje dowodem, uruchomienie trafia do LogVault.
-  - wbudowane: `dns`, `rdap`, `crtsh` (subdomeny z Certificate Transparency), `headers`;
-  - opcjonalne: `maigret`, `sherlock` (aktywne po `pip install`).
-  - z repozytoriów gfxmz, na przypiętych commitach i we własnych venv: `nitter` (nitter-scraper), `telegram-fetch`, `telegram-crawl` i `telegram-network` (telegram-scraper) oraz `slr-oa`, `slr-metadata` i `slr-snowball` (slr-scripts). Instrukcje są w `docs/NARZEDZIA.md`.
-- Zadania w tle (`akita tool start`, zakładka Narzędzia w HUB) z podglądem na żywo i przerywaniem. Sekrety (np. klucze Telegrama) są przechowywane w Menedżerze poświadczeń Windows.
-- Izolacja narzędzi: każdy przebieg działa w Windows Job Object (domyślnie limit 4 GB pamięci i 64 procesów, zamknięcie zabija całe drzewo procesów); szczyt pamięci trafia do manifestu.
-- Trasy ruchu dla każdego przebiegu: bezpośrednio, proxy, Tor (SOCKS5 z rozwiązywaniem nazw przez proxy) lub offline; wybór w HUB albo `--route tor` w CLI, konfiguracja w `%LOCALAPPDATA%\AKITA\ustawienia.json`.
-- 28 narzędzi wbudowanych (`python -m akita.t`, tylko biblioteka standardowa) — odpowiedniki modułów C.A.T.:
-  - ludzie: MultiSearch (69 wyszukiwarek), PerMutator, Transliterator, PhoneScope, MailScope, Stamp (nagłówki e-mail), Bazar;
-  - strony i domeny: IPScope, LinkScope, TimeLab, SafeCheck (z listą CERT Polska), PatternLab, MyIP, Traceroute;
-  - firmy: RegistryPL (Biała lista VAT — nowe API MF, KRS), CorpScope (GLEIF, OpenSanctions), ChainLab (BTC, ETH);
-  - geolokalizacja: GeoConvert, GeoQuery (Overpass), Gnomon (Słońce, cień, Księżyc), Eter (BeaconDB), Radar (OpenSky, USGS), Spectrum, Guardian, RayLab;
-  - media: FileLab (EXIF z GPS, XMP, C2PA, PDF, Office), LensLab, FactLab, VideoLab (yt-dlp);
-  - Raport sprawy (Markdown + HTML).
-- Narzędzia zwracają tabelę ustaleń i listę relacji; HUB składa z nich graf powiązań sprawy (zakładka Sprawa).
-- Zakładki Serwisy (219 serwisów z katalogu C.A.T.) i Przeglądarka (lista kart z kontenerami, ciasteczka, kontener dla sprawy).
-- Mapa wyników w HUB (Leaflet lokalnie, podkład w odcieniach szarości): Radar, Traceroute (trasa z AS i krajami), GeoQuery, Guardian, Eter, GeoConvert.
-- Obserwacje: dowolne narzędzie uruchamiane cyklicznie w tle; nowe wiersze trafiają do dziennika sprawy i powiadomienia.
-- Menu kontekstowe: „analizuj zaznaczenie” rozpoznaje e-mail, adres krypto, współrzędne, IP/AS/domenę, URL, NIP, telefon, cyrylicę i uruchamia właściwe narzędzie; „prześledź link” uruchamia LinkScope.
-- PageLab (menu strony „AKITA: PageLab — analiza strony”): identyfikatory śledzące (Google Analytics, GTM, AdSense, Meta Pixel, Yandex Metrika, weryfikacje) z odnośnikami do stron z tym samym ID, kontakty, NIP/KRS, profile społecznościowe, domeny zewnętrzne, formularze, ramki i JSON-LD; wynik w zakładce Strona i jako dowód.
-- Traceroute oznacza skoki anycast/CDN (położenie z bazy sprzeczne z opóźnieniem).
-- Testy: `python -W ignore -m unittest discover -s tests` (silnik), `npm test` (PageLab w jsdom), `python tools\e2e_tools.py` (wszystkie narzędzia przez Runner, wymaga sieci).
-- AIS: statki w okolicy z banderą (z oznaczeniem tanich bander), typem, kursem i celem podróży. Bez klucza: Digitraffic (wody fińskie); z darmowym kluczem aisstream.io (`akita secret set ais AISSTREAM_KEY`): cały świat.
-- Notatnik na CodeMirror 6: podświetlanie Markdown, wyszukiwanie (Ctrl+F), Ctrl+S, Ctrl+klik na `[[wikilink]]`.
-- `akita shell`: interaktywna konsola.
-- Host native messaging `com.akita.engine` (stdin/stdout, bez otwartych portów), rejestrowany w HKCU pod kluczami LibreWolf i Mozilla.
-- Rozszerzenie AKITA HUB (`hub@akita-cat`, MV3, `background.scripts`) z zakładkami Sprawa, Dowody, LogVault, Notatnik (edytor z podglądem i `[[wikilinkami]]`), Narzędzia i Konsola. Menu kontekstowe strony: zrzut widoku jako dowód, HTML strony jako dowód, zaznaczenie do dziennika.
+## Contents
 
-## Instalacja (Windows)
+- [From C.A.T. to AKITA](#from-cat-to-akita)
+- [What is new in 0.1-alpha.1](#what-is-new-in-01-alpha1)
+- [Investigation process](#investigation-process)
+- [Tools](#tools)
+- [Installation (Windows)](#installation-windows)
+- [Quick start](#quick-start)
+- [CLI reference](#cli-reference)
+- [Data, security and chain of custody](#data-security-and-chain-of-custody)
+- [Repository layout](#repository-layout)
+- [Tests](#tests)
+- [Credits and licences](#credits-and-licences)
 
-1. Zainstaluj Python 3.11+, Node.js 20+ (`winget install OpenJS.NodeJS.LTS`, potrzebny tylko do zbudowania rozszerzenia) i LibreWolf (`winget install LibreWolf.LibreWolf`).
-2. W PowerShell, w folderze repozytorium:
+---
+
+## From C.A.T. to AKITA
+
+C.A.T. (Cyberuniverse Analysis Tool) v8.73.0 was a set of Brave extensions: a hub with about 50 modules, a multi-search page and a catalogue of over 200 OSINT services. It worked entirely inside the browser, so it was limited by what an extension may do: no local processes, no command-line tools, no tamper-evident storage and no reproducible evidence handling.
+
+AKITA keeps what worked and replaces the foundations:
+
+| Area | C.A.T. v8.73.0 | AKITA 0.1-alpha.1 |
+|---|---|---|
+| Platform | Brave (Chromium extensions) | **LibreWolf** (privacy-hardened Firefox, Manifest V3) |
+| Engine | JavaScript inside the extension | **Rewritten engine in Python** (standard library only), running locally |
+| Browser ↔ engine | none | Native messaging host (stdin/stdout, no open ports) |
+| Evidence | browser downloads | **Content-addressed evidence store** (SHA-256, read-only) |
+| Activity log | none | **LogVault**: hash-chained, append-only log (SQLite triggers block edits) and RFC 3161 timestamps |
+| External tools | links only | **Runner**: allow-listed tools in isolated processes (Windows Job Objects), proxy/Tor routes, results stored as evidence |
+| Command line | none | **AKITA CLI** with full feature parity and a full-screen terminal UI |
+| Workflow | flat list of modules | **Interface organised around the investigation process** (Berkeley Protocol) |
+| Tools | ~50 in-browser modules | **59 tools**: 28 built-in rewrites of C.A.T. modules, 15 open-source tools, scrapers, system tools |
+
+The name changed because the architecture changed: AKITA is a new program that pays tribute to C.A.T. rather than a new version of it.
+
+---
+
+## What is new in 0.1-alpha.1
+
+### Rewritten engine (`engine/`)
+
+- Python 3.11+, standard library only (the optional terminal UI uses Textual).
+- Cases, content-addressed evidence (SHA-256, read-only files), Markdown notes compatible with Obsidian, daily journal.
+- **LogVault**: every action is recorded in a hash chain; the SQLite schema forbids UPDATE and DELETE. Verification detects any change.
+- **RFC 3161 timestamps** of the log head and of individual files (FreeTSA, DigiCert, Sectigo), with OpenSSL signature verification when available.
+- **Runner**: executes only allow-listed tools (`engine/akita/tools.json` plus user-defined ones), without a shell, with pattern-validated parameters and time limits. Every run produces a manifest, files stored as evidence and a LogVault entry.
+- **Isolation**: each run is placed in a Windows Job Object (default limit 4 GB of memory and 64 processes; closing kills the whole process tree). Peak memory is recorded in the manifest.
+- **Network routes per run**: direct, proxy, Tor (SOCKS5 with remote DNS) or offline.
+- **Secrets** (API keys, session strings) are stored in Windows Credential Manager, never in files.
+- **Pinned external tools**: Git sources pinned to a commit and PyPI packages pinned to a version, each in its own virtual environment, with the installed version verified.
+
+### LibreWolf extension — AKITA HUB (`extension/hub/`)
+
+- Manifest V3, TypeScript (strict), built with esbuild; grayscale interface.
+- **Home page: C.A.T. modules** grouped by category, with search and status filter.
+- **Top bar: investigation stages 0–7**, left to right, with counters. Each stage shows the tools assigned to it.
+- **Left menu**: Board, Notes, LogVault, Tools, Sources (Services, Repositories), System (Browser), Console.
+- **Case board**: tasks in To do / In progress / Done columns (drag and drop), tasks linked to tools (run in the background; the task moves to Done when the run finishes), pinned items, methodological warnings, running tools and recent events.
+- **Command palette (Ctrl+K)**: paste a lead (e-mail, domain, username, phone, URL, IP, coordinates, tax ID, file hash); AKITA detects its type and suggests tools with pre-filled parameters.
+- **PageLab**: page analysis from the context menu — tracking IDs (Google Analytics, GTM, AdSense, Meta Pixel, Yandex Metrica, site verifications) with links to other sites sharing the same ID, contacts, company IDs, social profiles, external domains, forms, frames and JSON-LD.
+- **Context menu**: screenshot as evidence, page HTML as evidence, selection to journal, “analyse selection” (detects the lead type and runs the right tool), “trace link”.
+- **Map** of results (Leaflet bundled locally, grayscale tiles): radar, traceroute with geolocated hops, nearby objects, Wi-Fi/cell locations, coordinates.
+- **Case graph** of relations returned by tools; **case report** (Markdown + HTML).
+- **Notes** editor (CodeMirror 6): Markdown highlighting, YAML front matter, `[[wikilinks]]`, search, Ctrl+S.
+- **Watches**: any tool can run periodically; new results go to the case log and to a notification.
+- **Services** (219 OSINT services from the C.A.T. catalogue) and **Repositories** (425 open-source OSINT repositories).
+- **Browser**: tab list with containers, cookies, a dedicated container per case.
+- **Console**: engine commands inside the browser (advanced users).
+
+### AKITA CLI and terminal UI
+
+- Everything the HUB does is available in the terminal; a parity test fails if a HUB function lacks a CLI command.
+- New commands: `status`, `board`, `task`, `pin`, `plan`, `triage`, `verify`, `suggest`, `graph` (tree, GraphML, DOT, JSON), `report`, `sources`.
+- `akita tui`: full-screen grayscale terminal interface (board, suggestions, triage, verification, log, command field on Ctrl+K).
+- `--json` output on every command for scripting.
+
+### Investigation process
+
+The interface follows the Berkeley Protocol on Digital Open Source Investigations (UN OHCHR and UC Berkeley, 2022), extended with planning and reporting from the intelligence cycle. See [Investigation process](#investigation-process).
+
+### New and extended tools
+
+- **28 built-in tools** rewritten from C.A.T. modules and extended (traceroute with anycast/CDN detection, AIS ships with flag-of-convenience marking, GLEIF full-text search, the new Polish VAT registry API and others).
+- **15 open-source tools** selected from [awesome-osint-repos](https://github.com/osintshifu/awesome-osint-repos): holehe, socialscan, ignorant, user-scanner, linkook, socid-extractor, dnstwist, puncia, waymore, trafilatura, markitdown, gallery-dl, ShadowFinder, OnionSearch, telegram-phone-number-checker. Maigret and Sherlock moved to pinned environments.
+- **Scrapers** from the author’s repositories (Nitter, Telegram, systematic literature review), pinned to commits.
+
+---
+
+## Investigation process
+
+AKITA organises work in eight stages. The current stage of a case is computed automatically from what is outstanding.
+
+| # | Stage | Purpose | Main tools and views |
+|---|---|---|---|
+| 0 | Plan | research questions, scope, legal and ethical limits, hypotheses | Plan, literature review tools |
+| 1 | Reconnaissance | searching and monitoring | 30 tools: people, accounts, domains, infrastructure, places, dark web |
+| 2 | Triage | decide whether to collect: relevance, proportionality, privacy | triage queue with mandatory justification |
+| 3 | Collection | capture pages, files and tool output | PageLab, screenshots, scrapers, archives |
+| 4 | Preservation | SHA-256, LogVault, RFC 3161 timestamps | Evidence, LogVault |
+| 5 | Verification | source, file and content | verification cards (source A–F, information 1–6), FileLab, LensLab, TimeLab, Gnomon, ShadowFinder |
+| 6 | Analysis | relations, patterns, hypotheses, gaps | case graph, map, ChainLab, PatternLab |
+| 7 | Report | conclusions linked to evidence | case report with the investigation timeline |
+
+Every action is logged with its stage, and the report contains a section “Investigation process (Berkeley Protocol)”. Details: [`docs/PROCESS.md`](docs/PROCESS.md).
+
+---
+
+## Tools
+
+| Group | Tools |
+|---|---|
+| People and identity | MultiSearch (69 search engines), Permutator, Translit, PhoneScope, MailScope, Stamp (e-mail headers), Bazar (classifieds), Maigret, Sherlock, holehe, socialscan, ignorant, user-scanner, linkook, socid-extractor |
+| Websites and domains | DNS, RDAP, crt.sh, HTTP headers, IPScope, Traceroute, LinkScope, TimeLab, SafeCheck, PatternLab, MyIP, dnstwist, puncia, waymore, trafilatura |
+| Companies and finance | RegistryPL (Polish VAT registry and KRS), CorpScope (GLEIF, sanctions), ChainLab (BTC, ETH) |
+| Geolocation | GeoConvert, GeoQuery (Overpass), Gnomon (sun, shadow, moon), Eter (Wi-Fi and cell towers), Radar (aircraft, earthquakes), AIS (ships), Spectrum, Guardian, RayLab, ShadowFinder |
+| Media and files | FileLab (EXIF/GPS, XMP, C2PA, PDF, Office), LensLab, FactLab, VideoLab (yt-dlp), gallery-dl, MarkItDown |
+| Social media | Nitter, Telegram (fetch, crawl, network), Telegram phone checker |
+| Literature | SLR Open Access, SLR metadata, SLR citation snowballing |
+| Dark web | OnionSearch (Tor only) |
+| Case | Report |
+
+Full tool documentation: [`docs/TOOLS.md`](docs/TOOLS.md). Selection of open-source tools: [`docs/AWESOME_OSINT.md`](docs/AWESOME_OSINT.md).
+
+---
+
+## Installation (Windows)
+
+1. Install Python 3.11+, Node.js 20+ (only needed to build the extension) and LibreWolf:
+
+   ```powershell
+   winget install Python.Python.3.13
+   winget install OpenJS.NodeJS.LTS
+   winget install LibreWolf.LibreWolf
+   ```
+
+2. In PowerShell, in the repository folder:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-   Skrypt instaluje silnik, uruchamia testy, rejestruje host, buduje `dist\akita-hub-0.1-alpha.1.xpi` i otwiera `about:debugging`.
-3. W LibreWolf masz dwie drogi:
-   - test: `about:debugging` → „Załaduj tymczasowy dodatek” → `extension\hub\build\manifest.json` (folder powstaje po `install.ps1` albo `python tools\build_xpi.py`);
-   - na stałe: `about:config` → `xpinstall.signatures.required = false`, potem `about:addons` → „Zainstaluj dodatek z pliku” → plik XPI.
-4. Kliknij ikonę AKITA na pasku narzędzi.
+   The script installs the engine (with the terminal UI), runs the tests, registers the native messaging host and builds `dist\akita-hub-0.1-alpha.1.xpi`.
 
-Odinstalowanie: `.\install.ps1 -Uninstall` (dane spraw zostają).
+3. Install the extension in LibreWolf:
+   - permanently: `about:config` → `xpinstall.signatures.required = false`, then `about:addons` → gear icon → “Install Add-on From File…” → the XPI file;
+   - for testing: `about:debugging` → “Load Temporary Add-on…” → `extension\hub\build\manifest.json`.
 
-## Scenariusz testowy
+4. Click the AKITA icon on the toolbar.
 
-1. HUB → „+ nowa” → sprawa „Test 1”.
-2. Otwórz dowolną stronę, kliknij prawym przyciskiem → „AKITA: zrzut widoku jako dowód”. Na ikonie pojawi się „OK”.
-3. HUB → Dowody: plik PNG z SHA-256 → „Weryfikuj integralność”.
-4. Narzędzia → `RDAP` → `example.com` → Uruchom. Wynik ląduje w dowodach i w LogVault.
-5. Notatnik → nowa notatka „Hipotezy” → wpisz `[[Źródła]]` → kliknij link w podglądzie → Ctrl+S.
-6. Konsola → `log verify`, `case show`, `tool run crtsh example.com`.
-7. Narzędzia → RegistryPL (KRS 0000028860), ChainLab, GeoQuery; potem Sprawa → „Pokaż graf powiązań” i „Raport sprawy”.
-8. W terminalu: `akita shell`, a potem `log list -n 10`. Folder `%LOCALAPPDATA%\AKITA\notatki\test-1` można otworzyć w Obsidianie.
+Optional tools are installed on demand: `akita tool install holehe` (or the Install button in the HUB).
 
-## CLI
+Uninstall: `.\install.ps1 -Uninstall` (case data is kept).
 
-```text
-akita case new "tytuł" | use <slug> | list | show
-akita evidence add <plik> [--source URL] | list | verify
-akita log list [-n N] [--all] | verify | export
-akita note add "tekst" | new "tytuł" [--body ...] | list
-akita tool list | info | install | run | start | jobs | status | cancel | login
-akita secret set <grupa> <NAZWA> | list | delete
-akita host install | uninstall | status
-akita status | board | tui
-akita plan show | set --pytanie ... --zakres ... --ograniczenia ... | hipoteza "..." | status <id> <stan>
-akita task add "tytuł" [--stage N] [--tool X -p k=v] | list | move <id> <kolumna> | done <id> | run <id> | rm <id>
-akita triage add <adres> | list | collect <id> "uzasadnienie" | reject <id> "uzasadnienie"
-akita verify list | set <sha> --source A-F --info 1-6 [--verdict zweryfikowany]
-akita pin add <rodzaj> "etykieta" [--ref ...] | list | rm <id>
-akita suggest <trop> [--run N] [--task]
-akita graph [--format tree|graphml|dot|json] [-o plik]
-akita report
-akita sources [fraza] [--repos]
-akita shell                      # konsola (zaawansowane)
-akita --json <polecenie>
-```
+---
 
-Dane: `%LOCALAPPDATA%\AKITA` (zmienna `AKITA_HOME`), notatki w `notatki\<sprawa>` (zmienna `AKITA_NOTES`).
-
-## Struktura
-
-```text
-engine/      silnik Python + CLI + host + Runner + testy
-extension/   rozszerzenia LibreWolf; hub/: src/*.ts (TypeScript strict), static/ (HTML, CSS, manifest), build/ (wynik esbuild)
-tools/       build_xpi.py (walidacja manifestów i budowanie XPI)
-docs/adr/    decyzje architektoniczne
-plans/       plan główny i kamienie milowe
-```
-
-## Testy
+## Quick start
 
 ```powershell
-cd engine; python -m unittest discover -s tests -v
+akita case new "Example investigation"
+akita plan set --question "Who operates example.com?" --scope "example.com and related infrastructure" --limits "public sources only"
+akita suggest example.com            # detect the lead type and list tools
+akita suggest example.com --run 1    # run the first suggestion as a task
+akita status                         # board in the terminal
+akita triage add https://example.com/contact --label "Contact page"
+akita evidence add screenshot.png --source https://example.com
+akita verify set 3f2a9c1b --source B --info 2 --verdict verified
+akita report
+akita tui                            # full-screen terminal interface
 ```
+
+In the HUB the same flow is: Board → Ctrl+K → paste a lead → Run; then Triage, Verification and Report in the top bar.
+
+---
+
+## CLI reference
+
+```text
+akita case new "title" | use <slug> | list | show
+akita evidence add <file> [--source URL] | list | verify
+akita log list [-n N] [--all] | verify | export
+akita note add "text" | new "title" [--body ...] | list | show <file> | edit <file>
+akita tool list | info | install | run | start | jobs | status | cancel | result | login
+akita stamp log | file <path|sha256> | list | verify
+akita secret set <group> <NAME> | list | delete
+akita host install | uninstall | status
+akita status | board | tui
+akita plan show | set --question ... --scope ... --limits ... | hypothesis "..." | status <id> <state>
+akita task add "title" [--stage N] [--tool X -p k=v] | list | move <id> <column> | stage <id> <stage> | done <id> | run <id> | rm <id>
+akita triage add <url> | list | collect <id> "reason" | reject <id> "reason"
+akita verify list | set <sha> --source A-F --info 1-6 [--verdict verified|rejected|in progress]
+akita pin add <kind> "label" [--ref ...] | list | rm <id>
+akita suggest <lead> [--run N] [--task]
+akita graph [--format tree|graphml|dot|json] [-o file]
+akita report
+akita sources [query] [--repos]
+akita shell                       # interactive console (advanced)
+akita --json <command>            # machine-readable output
+```
+
+---
+
+## Data, security and chain of custody
+
+- Data folder: `%LOCALAPPDATA%\AKITA` (override with `AKITA_HOME`); notes in `notes\<case>` (override with `AKITA_NOTES`).
+- Evidence files are stored by SHA-256 and made read-only; `akita evidence verify` recomputes all hashes.
+- LogVault entries contain the hash of the previous entry; `akita log verify` checks the whole chain.
+- RFC 3161 timestamps prove that the log or a file existed in a given state at a given time.
+- The native messaging host only accepts the AKITA extension and opens no network ports.
+- Tools run without a shell, with validated parameters, in Windows Job Objects, on a route you choose (direct, proxy, Tor, offline).
+- Secrets live in Windows Credential Manager.
+- Triage requires a written justification, supporting data minimisation and privacy as recommended by the Berkeley Protocol.
+
+---
+
+## Repository layout
+
+```text
+engine/      Python engine: core, CLI, terminal UI, native host, Runner, built-in tools (akita/t), tests
+extension/   LibreWolf extension AKITA HUB: src/*.ts, static/ (HTML, CSS, manifest, catalogues), build/
+tools/       build and test scripts: build_xpi.py, gen_catalog.py, gen_repos.py, LibreWolf tests (Marionette)
+docs/        documentation: process, tools, open-source selection, architecture decisions (adr/)
+plans/       roadmap and milestones
+assets/      graphics
+```
+
+---
+
+## Tests
+
+```powershell
+cd engine; python -W ignore -m unittest discover -s tests   # engine: 68 tests
+cd extension\hub; npm test                                   # PageLab in jsdom
+python tools\e2e_tools.py                                    # all tools through the Runner (needs network)
+python tools\test_process_librewolf.py                       # HUB in a real LibreWolf (temporary profile)
+python tools\test_hub_librewolf.py                           # Notes editor in LibreWolf
+```
+
+---
+
+## Credits and licences
+
+- AKITA builds on **C.A.T. — Cyberuniverse Analysis Tool v8.73.0**, its module catalogue and its list of OSINT services. AKITA is its successor and pays tribute to it.
+- The investigation model follows the **Berkeley Protocol on Digital Open Source Investigations** (UN OHCHR and UC Berkeley Human Rights Center, 2022).
+- Open-source tools were selected from **awesome-osint-repos** by osintshifu (MIT); each integrated tool keeps its own licence (MIT, GPL, Apache-2.0, MPL-2.0), listed in `docs/AWESOME_OSINT.md`.
+- Bundled libraries: Leaflet (BSD-2-Clause), CodeMirror 6 (MIT), Textual (MIT, optional).
+- Map tiles: © OpenStreetMap contributors, © CARTO.
+
+AKITA is released under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE).

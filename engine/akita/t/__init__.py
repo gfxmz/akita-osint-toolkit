@@ -1,11 +1,11 @@
-"""Narzędzia wbudowane AKITA (biblioteka standardowa). Uruchamiane przez Runner:
+"""AKITA built-in tools (standard library). Run by the Runner:
 
-    python -m akita.t <narzędzie> klucz=wartość ...
+    python -m akita.t <tool> key=value ...
 
-Każde narzędzie zwraca słownik; Runner zapisuje go jako `wynik.json`. Konwencja:
-  - `findings` / `wyniki`: lista rekordów pokazywana w HUB jako tabela,
-  - `relations`: lista {od, relacja, do, źródło} do grafu sprawy,
-  - pozostałe proste pola: karty podsumowania.
+Every tool returns a dict; the Runner stores it as `result.json`. Convention:
+  - `results` (or `findings`): list of records shown in the HUB as a table,
+  - `relations`: list of {from, relation, to, source} for the case graph,
+  - other simple fields: summary cards.
 """
 from __future__ import annotations
 
@@ -14,19 +14,19 @@ import sys
 from importlib import import_module
 
 REGISTRY = {
-    # ludzie
+    # people
     "multisearch": "people", "permutator": "people", "translit": "people", "phonescope": "people",
     "mailscope": "people", "stamp": "people", "bazar": "people",
     # www
     "linkscope": "web", "timelab": "web", "safecheck": "web", "patternlab": "web", "myip": "web", "traceroute": "web",
-    # firmy
+    # companies
     "registrypl": "corp", "corpscope": "corp", "chainlab": "corp",
     # geo
     "geoconvert": "geo", "geoquery": "geo", "gnomon": "geo", "eter": "geo", "radar": "geo", "spectrum": "geo",
     "guardian": "geo", "raylab": "geo", "ais": "geo",
     # media
     "filelab": "media", "lenslab": "media", "factlab": "media",
-    # raport
+    # report
     "report": "report",
 }
 
@@ -35,7 +35,7 @@ def main(argv: list[str]) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     if not argv or argv[0] not in REGISTRY:
-        print(f"Użycie: python -m akita.t <{'|'.join(REGISTRY)}> klucz=wartość ...", file=sys.stderr)
+        print(f"Usage: python -m akita.t <{'|'.join(REGISTRY)}> key=value ...", file=sys.stderr)
         return 2
     from ..net import install_socks_from_env
     install_socks_from_env()

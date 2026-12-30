@@ -1,4 +1,4 @@
-"""Testy narzędzi wbudowanych (akita.t) — wyłącznie offline: algorytmy, sumy kontrolne, rejestr, parsowanie."""
+"""Built-in tool tests (akita.t) — offline only: algorithms, checksums, registry, parsing."""
 import json
 import struct
 import tempfile
@@ -24,7 +24,7 @@ class Registry(unittest.TestCase):
             self.assertIn(name, tools, name)
             t = tools[name]
             self.assertEqual(t["argv"][:4], ["{python}", "-m", "akita.t", name])
-            self.assertEqual(t["stdout_file"], "wynik.json")
+            self.assertEqual(t["stdout_file"], "result.json")
             for p in t["params"]:
                 self.assertIn(f"{p['name']}={{{p['name']}}}", t["argv"])
                 if p.get("kind") != "file" and "choices" not in p:
@@ -41,11 +41,11 @@ class Patterns(unittest.TestCase):
         self.assertTrue(web._iban("PL61109010140000071219812874"))
         self.assertFalse(web._iban("PL61109010140000071219812875"))
         self.assertTrue(web._luhn("4111111111111111"))
-        self.assertTrue(web._dowod("ABA300000"))
+        self.assertTrue(web._id_card("ABA300000"))
 
     def test_patternlab_text(self):
-        r = web.patternlab(tekst="PESEL 44051401359, zły 44051401358, NIP 526-025-02-74, a@b.pl, 0x52908400098527886E0F7030069857D2E4169EE7")
-        cats = {(x["kategoria"], x["wartość"]) for x in r["wyniki"]}
+        r = web.patternlab(text="PESEL 44051401359, bad 44051401358, NIP 526-025-02-74, a@b.pl, 0x52908400098527886E0F7030069857D2E4169EE7")
+        cats = {(x["category"], x["value"]) for x in r["results"]}
         self.assertIn(("PESEL", "44051401359"), cats)
         self.assertNotIn(("PESEL", "44051401358"), cats)
         self.assertIn(("NIP", "526-025-02-74"), cats)
@@ -60,11 +60,11 @@ class Patterns(unittest.TestCase):
 class Web(unittest.TestCase):
     def test_snowflake_and_tiktok(self):
         rows = web.id_times("https://x.com/jack/status/20")
-        self.assertEqual(rows, [])  # zbyt krótki identyfikator
+        self.assertEqual(rows, [])  # identifier too short
         rows = web.id_times("https://twitter.com/a/status/1445078208190291968")
-        self.assertTrue(any("2021-10-04" in r["wartość"] for r in rows))
+        self.assertTrue(any("2021-10-04" in r["value"] for r in rows))
         rows = web.id_times("https://www.tiktok.com/@u/video/7106594312292453675")
-        self.assertTrue(any("2022-06" in r["wartość"] for r in rows))
+        self.assertTrue(any("2022-06" in r["value"] for r in rows))
 
     def test_variants(self):
         v = web.variants("mbank.pl")
@@ -83,7 +83,7 @@ class Corp(unittest.TestCase):
 
     def test_chainlab_rejects_garbage(self):
         with self.assertRaises(ValueError):
-            corp.chainlab("nieadres")
+            corp.chainlab("notanaddress")
 
 
 class Geo(unittest.TestCase):
@@ -114,23 +114,23 @@ class Geo(unittest.TestCase):
         self.assertIsNone(geo._intersect((54.40, 18.50), 225, (54.40, 18.70), 135 + 180 + 90))
 
     def test_ais_flags(self):
-        self.assertEqual(geo._flag(261000123), "Polska")
-        self.assertEqual(geo._flag(636012345), "Liberia (tania bandera)")
-        self.assertEqual(geo._flag(273999999), "Rosja")
-        self.assertEqual(geo._ship_type(84), "tankowiec")
-        self.assertEqual(geo._ship_type(35), "wojskowy")
+        self.assertEqual(geo._flag(261000123), "Poland")
+        self.assertEqual(geo._flag(636012345), "Liberia (flag of convenience)")
+        self.assertEqual(geo._flag(273999999), "Russia")
+        self.assertEqual(geo._ship_type(84), "tanker")
+        self.assertEqual(geo._ship_type(35), "military")
 
     def test_raylab_and_spectrum(self):
         r = geo.raylab("54.40,18.50@45;54.40,18.70@315")
-        self.assertIn("szacowane położenie", r)
+        self.assertIn("estimated position", r)
         s = geo.spectrum("1090 MHz")
-        self.assertTrue(any("ADS-B" in x["przeznaczenie"] for x in s["wyniki"]))
-        self.assertEqual(geo.spectrum("7100 kHz")["częstotliwość [MHz]"], 7.1)
+        self.assertTrue(any("ADS-B" in x["allocation"] for x in s["results"]))
+        self.assertEqual(geo.spectrum("7100 kHz")["frequency [MHz]"], 7.1)
 
 
 class Media(unittest.TestCase):
     def _jpeg_with_gps(self) -> bytes:
-        # minimalny TIFF (little endian): IFD0 → Make + wskaźnik GPS; GPS IFD: N, 54/1 26/1 30/1, E, 18/1 33/1 36/1
+        # minimal TIFF (little endian): IFD0 → Make + GPS pointer; GPS IFD: N, 54/1 26/1 30/1, E, 18/1 33/1 36/1
         def ent(tag, typ, n, val): return struct.pack("<HHII", tag, typ, n, val)
         make = b"AKITA\0"
         ifd0_off = 8; ifd0_n = 2; gps_off = ifd0_off + 2 + ifd0_n * 12 + 4
@@ -149,27 +149,27 @@ class Media(unittest.TestCase):
             p = Path(d) / "x.jpg"
             p.write_bytes(self._jpeg_with_gps())
             r = media.filelab(str(p))
-        self.assertEqual(r["typ (sygnatura)"], "JPEG")
+        self.assertEqual(r["type (signature)"], "JPEG")
         self.assertEqual(r["GPS"], "54.441667, 18.560000")
-        self.assertTrue(any(x["pole"] == "producent aparatu" and x["wartość"] == "AKITA" for x in r["wyniki"]))
+        self.assertTrue(any(x["field"] == "camera make" and x["value"] == "AKITA" for x in r["results"]))
 
     def test_filelab_extension_mismatch(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "fake.jpg"
-            p.write_bytes(b"%PDF-1.7\n/Title (Tajne)\n%%EOF")
+            p.write_bytes(b"%PDF-1.7\n/Title (Secret)\n%%EOF")
             r = media.filelab(str(p))
-        self.assertEqual(r["typ (sygnatura)"], "PDF")
-        self.assertTrue(any("sprawdź" in x["wartość"] for x in r["wyniki"]))
+        self.assertEqual(r["type (signature)"], "PDF")
+        self.assertTrue(any("check" in x["value"] for x in r["results"]))
 
     def test_factlab_flags_sanctioned(self):
-        self.assertIn("UWAGA", media.factlab("artykuł z rt.com"))
-        self.assertNotIn("UWAGA", media.factlab("demagog"))
+        self.assertIn("WARNING", media.factlab("article from rt.com"))
+        self.assertNotIn("WARNING", media.factlab("demagog"))
 
 
 class People(unittest.TestCase):
     def test_translit(self):
         r = people.translit("Щербаков")
-        self.assertTrue(any(x["wynik"] == "Szczerbakow" for x in r["wyniki"]))
+        self.assertTrue(any(x["result"] == "Szczerbakow" for x in r["results"]))
 
     def test_stamp_headers(self):
         eml = (b"Received: from mx.evil.example (mx.evil.example [203.0.113.5]) by mx.google.com; Tue, 29 Dec 2026 10:00:05 +0000\r\n"
@@ -204,14 +204,14 @@ class TracerouteOffline(unittest.TestCase):
         with mock.patch("subprocess.run", return_value=mock.Mock(stdout=out)), \
              mock.patch.object(web, "get_json", side_effect=lambda url, **k: geo_db.get(url.rsplit("/", 1)[-1], {})):
             r = web.traceroute("1.1.1.1")
-        self.assertEqual(r["skoków"], 4)
-        self.assertEqual(r["kraje na trasie"], "PL")
-        last = r["wyniki"][-1]
-        self.assertEqual(last["kraj"], "AU?")
-        self.assertEqual(last["współrzędne"], "")
-        self.assertIn("anycast", last["uwagi"])
-        self.assertEqual(r["wyniki"][0]["operator"], "sieć prywatna")
-        self.assertEqual([x["do"] for x in r["relations"]], ["162.158.100.12", "1.1.1.1"])
+        self.assertEqual(r["hops"], 4)
+        self.assertEqual(r["countries on route"], "PL")
+        last = r["results"][-1]
+        self.assertEqual(last["country"], "AU?")
+        self.assertEqual(last["coordinates"], "")
+        self.assertIn("anycast", last["notes"])
+        self.assertEqual(r["results"][0]["operator"], "private network")
+        self.assertEqual([x["to"] for x in r["relations"]], ["162.158.100.12", "1.1.1.1"])
 
 
 class CorpOffline(unittest.TestCase):
@@ -223,9 +223,9 @@ class CorpOffline(unittest.TestCase):
                 return {"data": [rec, rec]}
             return {"data": []}
         with mock.patch.object(corp, "get_json", side_effect=fake):
-            r = corp.corpscope(nazwa="PKN ORLEN")
-        self.assertIn("ORLEN", r["uwaga"])
-        self.assertEqual(r["rekordów GLEIF"], 2)
+            r = corp.corpscope(name="PKN ORLEN")
+        self.assertIn("ORLEN", r["note"])
+        self.assertEqual(r["GLEIF records"], 2)
 
 
 if __name__ == "__main__":

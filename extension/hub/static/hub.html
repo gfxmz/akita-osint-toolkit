@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>AKITA HUB</title>
@@ -9,186 +9,186 @@
 </head>
 <body>
   <header>
-    <div class="brand" id="homeBtn" title="Strona główna: Moduły C.A.T."><img src="icons/akita_logo_tile.webp" alt="AKITA" width="56" height="56"><div><b>AKITA</b><small>Advanced Kit for Intelligence &amp; Threat Analysis</small></div></div>
-    <div class="case">Sprawa: <select id="caseSel"></select> <button id="caseNewBtn">+ nowa</button></div>
-    <button id="palBtn" class="palbtn" title="Paleta poleceń (Ctrl+K)">Szukaj / uruchom… <kbd>Ctrl+K</kbd></button>
-    <div id="engine" class="pill">silnik: …</div>
+    <div class="brand" id="homeBtn" title="Home: C.A.T. modules"><img src="icons/akita_logo_tile.webp" alt="AKITA" width="56" height="56"><div><b>AKITA</b><small>Advanced Kit for Intelligence &amp; Threat Analysis</small></div></div>
+    <div class="case">Case: <select id="caseSel"></select> <button id="caseNewBtn">+ new</button></div>
+    <button id="palBtn" class="palbtn" title="Command palette (Ctrl+K)">Search / run… <kbd>Ctrl+K</kbd></button>
+    <div id="engine" class="pill">engine: …</div>
   </header>
   <nav id="tabs" class="stagenav">
     <button data-tab="plan" data-stage="plan"><span class="num">0</span>Plan<span class="cnt"></span></button>
-    <button data-tab="rozpoznanie" data-stage="rozpoznanie"><span class="num">1</span>Rozpoznanie<span class="cnt"></span></button>
-    <button data-tab="ocena" data-stage="ocena"><span class="num">2</span>Ocena wstępna<span class="cnt"></span></button>
-    <button data-tab="strona" data-stage="zbieranie"><span class="num">3</span>Zbieranie<span class="cnt"></span></button>
-    <button data-tab="dowody" data-stage="zabezpieczenie"><span class="num">4</span>Zabezpieczenie<span class="cnt"></span></button>
-    <button data-tab="weryfikacja" data-stage="weryfikacja"><span class="num">5</span>Weryfikacja<span class="cnt"></span></button>
-    <button data-tab="sprawa" data-stage="analiza"><span class="num">6</span>Analiza<span class="cnt"></span></button>
-    <button data-tab="raport" data-stage="raport"><span class="num">7</span>Raport<span class="cnt"></span></button>
+    <button data-tab="recon" data-stage="recon"><span class="num">1</span>Reconnaissance<span class="cnt"></span></button>
+    <button data-tab="triage" data-stage="triage"><span class="num">2</span>Triage<span class="cnt"></span></button>
+    <button data-tab="page" data-stage="collection"><span class="num">3</span>Collection<span class="cnt"></span></button>
+    <button data-tab="evidence" data-stage="preservation"><span class="num">4</span>Preservation<span class="cnt"></span></button>
+    <button data-tab="verification" data-stage="verification"><span class="num">5</span>Verification<span class="cnt"></span></button>
+    <button data-tab="case" data-stage="analysis"><span class="num">6</span>Analysis<span class="cnt"></span></button>
+    <button data-tab="report" data-stage="report"><span class="num">7</span>Report<span class="cnt"></span></button>
   </nav>
   <div class="layout">
   <nav id="sidenav" class="side">
-    <button data-tab="tablica">Tablica</button>
-    <button data-tab="notatnik">Notatnik</button>
+    <button data-tab="board">Board</button>
+    <button data-tab="notebook">Notebook</button>
     <button data-tab="log">LogVault</button>
-    <button data-tab="narzedzia">Narzędzia</button>
-    <h4>Źródła</h4>
-    <button data-tab="serwisy" class="subnav">Serwisy</button>
-    <button data-tab="repozytoria" class="subnav">Repozytoria</button>
+    <button data-tab="tools">Tools</button>
+    <h4>Sources</h4>
+    <button data-tab="services" class="subnav">Services</button>
+    <button data-tab="repos" class="subnav">Repositories</button>
     <h4>System</h4>
-    <button data-tab="przegladarka" class="subnav">Przeglądarka</button>
-    <button data-tab="konsola" class="last">Konsola</button>
+    <button data-tab="browser" class="subnav">Browser</button>
+    <button data-tab="console" class="last">Console</button>
   </nav>
   <main>
-    <section id="tablica" class="tab">
-      <div class="row"><h2 id="boardTitle" class="bt">Tablica</h2><span id="boardMsg" class="msg"></span></div>
+    <section id="board" class="tab">
+      <div class="row"><h2 id="boardTitle" class="bt">Board</h2><span id="boardMsg" class="msg"></span></div>
       <div id="boardWarn"></div>
       <div class="boardgrid">
         <div>
-          <div class="row"><input id="taskTitle" placeholder="nowe zadanie, np. „ustalić właściciela domeny”…"><select id="taskStage"></select><button id="taskAddBtn">Dodaj zadanie</button></div>
+          <div class="row"><input id="taskTitle" placeholder="new task, e.g. &quot;identify the domain owner&quot;…"><select id="taskStage"></select><button id="taskAddBtn">Add task</button></div>
           <div id="boardCols" class="cols"></div>
         </div>
         <aside class="boardside">
-          <h3>Przypięte</h3>
-          <div class="row"><select id="pinKind"></select><input id="pinLabel" placeholder="etykieta"></div>
-          <div class="row"><input id="pinRef" placeholder="adres, SHA-256, plik, współrzędne (opcjonalnie)"><button id="pinAddBtn">Przypnij</button></div>
+          <h3>Pinned</h3>
+          <div class="row"><select id="pinKind"></select><input id="pinLabel" placeholder="label"></div>
+          <div class="row"><input id="pinRef" placeholder="URL, SHA-256, file, coordinates (optional)"><button id="pinAddBtn">Pin</button></div>
           <div id="boardPins" class="pins"></div>
-          <h3>Działające narzędzia</h3><div id="boardJobs"></div>
-          <h3>Ostatnie zdarzenia</h3><div id="boardLog" class="evlog"></div>
+          <h3>Running tools</h3><div id="boardJobs"></div>
+          <h3>Recent events</h3><div id="boardLog" class="evlog"></div>
         </aside>
       </div>
     </section>
     <section id="plan" class="tab">
       <h2>0 · Plan</h2>
-      <p class="msg">Co chcesz ustalić, w jakim zakresie i w jakich granicach prawnych i etycznych. Pytania kierują zbieraniem i minimalizują nadmiarowe dane.</p>
-      <label>Pytania badawcze (po jednym w linii)</label><textarea id="planQ" rows="5"></textarea>
-      <label>Zakres</label><input id="planScope" class="full">
-      <label>Ograniczenia prawne i etyczne</label><textarea id="planLimits" rows="3"></textarea>
-      <div class="row"><button id="planSaveBtn">Zapisz plan</button><span id="planMsg" class="msg"></span></div>
-      <h3>Hipotezy</h3>
-      <div class="row"><input id="planHypIn" placeholder="nowa hipoteza…"><button id="planHypBtn">Dodaj</button></div>
+      <p class="msg">What you want to establish, in what scope and within which legal and ethical limits. Questions guide collection and minimise excess data.</p>
+      <label>Research questions (one per line)</label><textarea id="planQ" rows="5"></textarea>
+      <label>Scope</label><input id="planScope" class="full">
+      <label>Legal and ethical limits</label><textarea id="planLimits" rows="3"></textarea>
+      <div class="row"><button id="planSaveBtn">Save plan</button><span id="planMsg" class="msg"></span></div>
+      <h3>Hypotheses</h3>
+      <div class="row"><input id="planHypIn" placeholder="new hypothesis…"><button id="planHypBtn">Add</button></div>
       <div id="planHyp"></div>
     </section>
-    <section id="rozpoznanie" class="tab">
-      <h2>1 · Rozpoznanie</h2>
-      <p class="msg">Wyszukiwanie i monitorowanie. Wpisz trop: AKITA rozpozna typ i podpowie narzędzia. Monitorowanie ustawisz w Narzędziach (Obserwuj), katalogi źródeł są w menu po lewej (Źródła).</p>
-      <div class="row"><input id="reconIn" placeholder="e-mail, domena, login, telefon, URL, IP, współrzędne…"><button id="reconBtn">Podpowiedz narzędzia</button><button id="reconTriageBtn">Do oceny wstępnej</button><span id="reconMsg" class="msg"></span></div>
+    <section id="recon" class="tab">
+      <h2>1 · Reconnaissance</h2>
+      <p class="msg">Search and monitoring. Enter a lead: AKITA detects its type and suggests tools. Set up monitoring in Tools (Watch); source catalogs are in the left menu (Sources).</p>
+      <div class="row"><input id="reconIn" placeholder="e-mail, domain, login, phone, URL, IP, coordinates…"><button id="reconBtn">Suggest tools</button><button id="reconTriageBtn">Send to triage</button><span id="reconMsg" class="msg"></span></div>
       <div id="reconOut"></div>
     </section>
-    <section id="ocena" class="tab">
-      <h2>2 · Ocena wstępna</h2>
-      <p class="msg">Przed zebraniem: czy materiał jest istotny dla pytań, proporcjonalny i nie narusza prywatności (Protokół z Berkeley, minimalizacja danych). Decyzja wymaga uzasadnienia i trafia do LogVault.</p>
-      <div class="row"><input id="triageIn" placeholder="adres lub opis znaleziska"><input id="triageLabel" placeholder="etykieta (opcjonalnie)"><button id="triageAddBtn">Dodaj do kolejki</button><span id="triageMsg" class="msg"></span></div>
-      <h3>Do oceny</h3><div id="triagePending"></div>
-      <h3>Decyzje</h3><table id="triageDone" class="grid"></table>
+    <section id="triage" class="tab">
+      <h2>2 · Triage</h2>
+      <p class="msg">Before collecting: is the material relevant to the questions, proportionate and respectful of privacy (Berkeley Protocol, data minimisation)? Every decision needs a reason and is recorded in LogVault.</p>
+      <div class="row"><input id="triageIn" placeholder="URL or description of the find"><input id="triageLabel" placeholder="label (optional)"><button id="triageAddBtn">Add to queue</button><span id="triageMsg" class="msg"></span></div>
+      <h3>Pending</h3><div id="triagePending"></div>
+      <h3>Decisions</h3><table id="triageDone" class="grid"></table>
     </section>
-    <section id="weryfikacja" class="tab">
-      <h2>5 · Weryfikacja</h2>
-      <p class="msg">Trzy wymiary: źródło (wiarygodność A–F), plik (metadane, ślady edycji) i treść (miejsce, czas, spójność; informacja 1–6). Do wniosków trafiają tylko dowody zweryfikowane. Narzędzia: FileLab, LensLab, TimeLab, Gnomon.</p>
+    <section id="verification" class="tab">
+      <h2>5 · Verification</h2>
+      <p class="msg">Three dimensions: source (reliability A–F), file (metadata, editing traces) and content (place, time, consistency; information 1–6). Only verified evidence feeds the conclusions. Tools: FileLab, LensLab, TimeLab, Gnomon.</p>
       <span id="verifyMsg" class="msg"></span>
       <div id="verifyList"></div>
     </section>
-    <section id="raport" class="tab">
-      <h2>7 · Raport</h2>
-      <p class="msg">Raport MD i HTML z przebiegiem dochodzenia według faz, oceną wstępną, kartami weryfikacji, przebiegami narzędzi, dowodami (SHA-256), znacznikami czasu i dziennikiem.</p>
+    <section id="report" class="tab">
+      <h2>7 · Report</h2>
+      <p class="msg">MD and HTML report with the course of the investigation by stage, triage, verification cards, tool runs, evidence (SHA-256), timestamps and the journal.</p>
       <div id="reportWarn"></div>
-      <div class="row"><button id="reportBtn">Generuj raport</button><span id="reportMsg" class="msg"></span></div>
+      <div class="row"><button id="reportBtn">Generate report</button><span id="reportMsg" class="msg"></span></div>
     </section>
-    <section id="moduly" class="tab on">
-      <div class="hero"><img src="icons/akita_full.webp" alt="AKITA" width="180" height="180"><div><h2>Moduły C.A.T.</h2><p class="msg">AKITA — Advanced Kit for Intelligence &amp; Threat Analysis. Następca C.A.T. v8.73: moduły pogrupowane według kategorii. Etapy dochodzenia w górnym pasku pokazują narzędzia przypisane do każdego etapu.</p></div></div>
+    <section id="modules" class="tab on">
+      <div class="hero"><img src="icons/akita_full.webp" alt="AKITA" width="180" height="180"><div><h2>C.A.T. modules</h2><p class="msg">AKITA — Advanced Kit for Intelligence &amp; Threat Analysis. Successor of C.A.T. (Cyberuniverse Analysis Tool) v8.73: modules grouped by category. The investigation stages in the top bar show the tools assigned to each stage.</p></div></div>
       <div class="row">
-        <input id="modFilter" placeholder="szukaj modułu (nazwa, opis)…">
+        <input id="modFilter" placeholder="search modules (name, description)…">
         <select id="modStatus">
-          <option value="">wszystkie</option>
-          <option value="gotowe">gotowe</option>
-          <option value="częściowo">częściowo</option>
-          <option value="plan">w planie</option>
-          <option value="poza">poza AKITA</option>
+          <option value="">all</option>
+          <option value="ready">ready</option>
+          <option value="partial">partial</option>
+          <option value="plan">planned</option>
+          <option value="out">outside AKITA</option>
         </select>
         <span id="modInfo" class="msg"></span>
       </div>
       <div id="modGroups"></div>
     </section>
-    <section id="sprawa" class="tab">
+    <section id="case" class="tab">
       <div id="caseInfo" class="cards"></div>
-      <h3>Szybki wpis do dziennika</h3>
-      <div class="row"><textarea id="journalText" rows="3" placeholder="Co ustaliłeś? (Markdown)"></textarea></div>
-      <div class="row"><button id="journalBtn">Zapisz w dzienniku</button></div>
-      <h3>Powiązania i raport</h3>
-      <div class="row"><button id="graphBtn">Pokaż graf powiązań</button><button id="reportBtn">Raport sprawy (MD + HTML)</button></div>
+      <h3>Quick journal entry</h3>
+      <div class="row"><textarea id="journalText" rows="3" placeholder="What did you establish? (Markdown)"></textarea></div>
+      <div class="row"><button id="journalBtn">Save to journal</button></div>
+      <h3>Relations and report</h3>
+      <div class="row"><button id="graphBtn">Show relation graph</button><button id="caseReportBtn">Case report (MD + HTML)</button></div>
       <div id="graphBox"></div>
     </section>
-    <section id="strona" class="tab">
-      <p id="pageInfo" class="msg">Na dowolnej stronie kliknij prawym przyciskiem → „AKITA: PageLab — analiza strony”. Wynik pojawi się tutaj i zostanie zapisany jako dowód.</p>
+    <section id="page" class="tab">
+      <p id="pageInfo" class="msg">On any page right-click → "AKITA: PageLab — analyse page". The result appears here and is saved as evidence.</p>
       <div id="pageCards" class="cards"></div>
       <div id="pageSections"></div>
     </section>
-    <section id="serwisy" class="tab">
-      <div class="row"><input id="extFilter" placeholder="szukaj serwisu (nazwa, opis, adres)…"><span id="extInfo" class="msg"></span></div>
+    <section id="services" class="tab">
+      <div class="row"><input id="extFilter" placeholder="search services (name, description, URL)…"><span id="extInfo" class="msg"></span></div>
       <div id="extGroups"></div>
     </section>
-    <section id="repozytoria" class="tab">
-      <div class="row"><input id="repoFilter" placeholder="szukaj repozytorium (nazwa, opis, licencja, wejście)…"><label><input type="checkbox" id="repoInteg"> tylko zintegrowane</label><span id="repoInfo" class="msg"></span></div>
+    <section id="repos" class="tab">
+      <div class="row"><input id="repoFilter" placeholder="search repositories (name, description, licence, entry point)…"><label><input type="checkbox" id="repoInteg"> integrated only</label><span id="repoInfo" class="msg"></span></div>
       <div id="repoGroups"></div>
     </section>
-    <section id="przegladarka" class="tab">
-      <div class="row"><button id="tabsNoteBtn">Zapisz listę kart jako notatkę</button><button id="tabsEvBtn">Zapisz jako dowód (JSON)</button><button id="containerBtn">Nowy kontener dla sprawy</button><span id="browserMsg" class="msg"></span></div>
+    <section id="browser" class="tab">
+      <div class="row"><button id="tabsNoteBtn">Save tab list as a note</button><button id="tabsEvBtn">Save as evidence (JSON)</button><button id="containerBtn">New container for the case</button><span id="browserMsg" class="msg"></span></div>
       <table id="tabsTable" class="grid"></table>
-      <h3>Ciasteczka</h3>
-      <div class="row"><input id="cookieUrl" placeholder="adres (puste = aktywna karta)"><button id="cookiesBtn">Pokaż ciasteczka</button></div>
+      <h3>Cookies</h3>
+      <div class="row"><input id="cookieUrl" placeholder="URL (empty = active tab)"><button id="cookiesBtn">Show cookies</button></div>
       <table id="cookieTable" class="grid"></table>
     </section>
-    <section id="dowody" class="tab">
+    <section id="evidence" class="tab">
       <div class="row">
         <input type="file" id="evFile" multiple>
-        <input id="evSource" placeholder="źródło (URL / opis)">
-        <button id="evAddBtn">Dodaj</button>
-        <button id="evVerifyBtn">Weryfikuj integralność</button>
+        <input id="evSource" placeholder="source (URL / description)">
+        <button id="evAddBtn">Add</button>
+        <button id="evVerifyBtn">Verify integrity</button>
       </div>
       <div id="evMsg" class="msg"></div>
       <table id="evTable"></table>
     </section>
     <section id="log" class="tab">
-      <div class="row"><button id="logVerifyBtn">Weryfikuj łańcuch</button> <label><input type="checkbox" id="logAll"> wszystkie sprawy</label> <button id="logExportBtn">Eksport JSON</button> <button id="stampBtn">Znacznik czasu RFC 3161</button> <button id="stampVerifyBtn">Weryfikuj znaczniki</button></div>
+      <div class="row"><button id="logVerifyBtn">Verify chain</button> <label><input type="checkbox" id="logAll"> all cases</label> <button id="logExportBtn">Export JSON</button> <button id="stampBtn">RFC 3161 timestamp</button> <button id="stampVerifyBtn">Verify timestamps</button></div>
       <div id="logMsg" class="msg"></div>
       <table id="logTable"></table>
     </section>
-    <section id="notatnik" class="tab">
+    <section id="notebook" class="tab">
       <div class="nb">
         <aside>
-          <div class="row"><input id="noteTitle" placeholder="tytuł nowej notatki"><button id="noteNewBtn">+</button></div>
+          <div class="row"><input id="noteTitle" placeholder="new note title"><button id="noteNewBtn">+</button></div>
           <ul id="noteList"></ul>
         </aside>
         <div class="editor">
-          <div class="row"><b id="noteRel">—</b><span class="sp"></span><button id="noteSaveBtn" disabled>Zapisz (Ctrl+S)</button></div>
-          <div class="split"><div id="noteEditor" class="cmwrap" title="Ctrl+S zapisuje, Ctrl+klik na [[link]] otwiera notatkę"></div><div id="notePreview" class="md"></div></div>
+          <div class="row"><b id="noteRel">—</b><span class="sp"></span><button id="noteSaveBtn" disabled>Save (Ctrl+S)</button></div>
+          <div class="split"><div id="noteEditor" class="cmwrap" title="Ctrl+S saves, Ctrl+click on a [[link]] opens the note"></div><div id="notePreview" class="md"></div></div>
         </div>
       </div>
     </section>
-    <section id="narzedzia" class="tab">
+    <section id="tools" class="tab">
       <div class="tools">
         <aside><ul id="toolList"></ul></aside>
         <div>
-          <h3 id="toolTitle">Wybierz narzędzie</h3>
+          <h3 id="toolTitle">Choose a tool</h3>
           <p id="toolDesc" class="msg"></p>
           <form id="toolForm"></form>
-          <div class="row"><label for="toolRoute">trasa</label><select id="toolRoute"></select><button id="toolRunBtn" disabled>Uruchom w tle</button><button id="toolInstallBtn" hidden>Zainstaluj</button><select id="watchEvery" title="co ile sprawdzać"><option value="15">co 15 min</option><option value="60" selected>co godzinę</option><option value="360">co 6 godzin</option><option value="1440">raz na dobę</option></select><button id="watchBtn" disabled title="uruchamiaj cyklicznie i powiadamiaj o nowych wierszach">Obserwuj</button><span id="toolMsg" class="msg"></span></div>
+          <div class="row"><label for="toolRoute">route</label><select id="toolRoute"></select><button id="toolRunBtn" disabled>Run in background</button><button id="toolInstallBtn" hidden>Install</button><select id="watchEvery" title="how often to check"><option value="15">every 15 min</option><option value="60" selected>every hour</option><option value="360">every 6 hours</option><option value="1440">once a day</option></select><button id="watchBtn" disabled title="run periodically and notify about new rows">Watch</button><span id="toolMsg" class="msg"></span></div>
           <div id="secretBox" hidden>
-            <h4>Sekrety (Menedżer poświadczeń Windows)</h4>
+            <h4>Secrets (Windows Credential Manager)</h4>
             <div id="secretRows"></div>
           </div>
-          <h3>Obserwacje</h3>
-          <p class="msg">Narzędzie uruchamiane cyklicznie w tle (gdy LibreWolf jest otwarty). Nowe wiersze wyniku trafiają do dziennika sprawy i do powiadomienia.</p>
+          <h3>Watches</h3>
+          <p class="msg">A tool run periodically in the background (while LibreWolf is open). New result rows go to the case journal and a notification.</p>
           <table id="watchTable"></table>
-          <h3>Zadania w tej sprawie</h3>
+          <h3>Jobs in this case</h3>
           <table id="jobTable"></table>
-          <div class="row"><b id="jobId"></b><span class="sp"></span><button id="jobCancelBtn" hidden>Przerwij</button></div>
+          <div class="row"><b id="jobId"></b><span class="sp"></span><button id="jobCancelBtn" hidden>Cancel</button></div>
           <div class="row" id="resBar" hidden>
             <select id="resFile"></select>
-            <input id="resFilter" placeholder="filtruj wiersze…">
+            <input id="resFilter" placeholder="filter rows…">
             <span id="resInfo" class="msg"></span>
             <span class="sp"></span>
-            <button id="resCsvBtn">Eksport CSV (widok)</button>
-            <button id="resMapBtn" hidden>Mapa</button>
-            <button id="resRawBtn">Surowy log</button>
+            <button id="resCsvBtn">Export CSV (view)</button>
+            <button id="resMapBtn" hidden>Map</button>
+            <button id="resRawBtn">Raw log</button>
           </div>
           <div id="resSummary" class="cards"></div>
           <div id="resMap" class="resmap" hidden></div>
@@ -197,14 +197,14 @@
         </div>
       </div>
     </section>
-    <section id="konsola" class="tab">
+    <section id="console" class="tab">
       <pre id="term"></pre>
-      <div class="row"><span class="ps" id="termPs">akita&gt;</span><input id="termIn" autocomplete="off" spellcheck="false" placeholder="np. case list, log verify, tool run dns example.com, help"></div>
+      <div class="row"><span class="ps" id="termPs">akita&gt;</span><input id="termIn" autocomplete="off" spellcheck="false" placeholder="e.g. case list, log verify, tool run dns example.com, help"></div>
     </section>
   </main>
   </div>
   <dialog id="palette">
-    <div class="row"><input id="palIn" placeholder="wklej trop i naciśnij Enter…"><button id="palClose">Zamknij</button></div>
+    <div class="row"><input id="palIn" placeholder="paste a lead and press Enter…"><button id="palClose">Close</button></div>
     <div id="palOut"></div>
   </dialog>
   <script src="hub.js"></script>

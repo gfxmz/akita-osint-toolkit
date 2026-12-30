@@ -1,5 +1,5 @@
-"""Podgląd wyników przebiegów jako tabela (kolumny + wiersze) dla HUB i CLI.
-Obsługuje CSV/TSV, JSONL i JSON (lista obiektów, obiekt z listą, obiekt płaski)."""
+"""Tabular preview of run results (columns + rows) for the HUB and the CLI.
+Supports CSV/TSV, JSONL and JSON (list of objects, object with a list, flat object)."""
 from __future__ import annotations
 
 import csv
@@ -41,7 +41,7 @@ def _rows_from_objects(objs: list) -> tuple[list[str], list[list[str]]]:
     cols: list[str] = []
     flat = []
     for o in objs:
-        f = _flatten(o) if isinstance(o, dict) else {"wartość": o}
+        f = _flatten(o) if isinstance(o, dict) else {"value": o}
         flat.append(f)
         for k in f:
             if k not in cols:
@@ -50,7 +50,7 @@ def _rows_from_objects(objs: list) -> tuple[list[str], list[list[str]]]:
 
 
 def _score(lst: list) -> int:
-    # listy rekordów (obiektów) wygrywają z listami pojedynczych wartości
+    # lists of records (objects) win over lists of single values
     return len(lst) + (100_000 if lst and isinstance(lst[0], dict) else 0)
 
 
@@ -69,21 +69,21 @@ def table_from_json(data) -> dict:
         cols, rows = _rows_from_objects(data[:MAX_ROWS])
         return {"columns": cols, "rows": rows, "total": len(data), "summary": {}}
     if isinstance(data, dict):
-        data = {k: v for k, v in data.items() if k != "raw"}  # surowa odpowiedź API zostaje w pliku-dowodzie
+        data = {k: v for k, v in data.items() if k != "raw"}  # the raw API response stays in the evidence file
         big = _biggest_list(data)
         if big:
             path, lst = big
-            # podsumowanie: tylko proste pola najwyższego poziomu (bez zagnieżdżonych sekcji technicznych)
+            # summary: only simple top-level fields (no nested technical sections)
             summary = {k: _cell(v) for k, v in data.items()
                        if k != path and not isinstance(v, (list, dict))}
             cols, rows = _rows_from_objects(lst[:MAX_ROWS])
-            if cols == ["wartość"]:
+            if cols == ["value"]:
                 cols = [path.split(".")[-1]]
             return {"columns": cols, "rows": rows, "total": len(lst), "summary": summary, "list_path": path}
         flat = _flatten(data)
-        return {"columns": ["pole", "wartość"], "rows": [[k, _cell(v)] for k, v in flat.items()],
+        return {"columns": ["field", "value"], "rows": [[k, _cell(v)] for k, v in flat.items()],
                 "total": len(flat), "summary": {}}
-    return {"columns": ["wartość"], "rows": [[_cell(data)]], "total": 1, "summary": {}}
+    return {"columns": ["value"], "rows": [[_cell(data)]], "total": 1, "summary": {}}
 
 
 def table_from_file(f: Path) -> dict:
@@ -117,21 +117,21 @@ def table_from_file(f: Path) -> dict:
                     except json.JSONDecodeError:
                         bad += 1
         cols, rows = _rows_from_objects(objs)
-        return {"columns": cols, "rows": rows, "total": total, "summary": {"błędne linie": bad} if bad else {}}
+        return {"columns": cols, "rows": rows, "total": total, "summary": {"invalid lines": bad} if bad else {}}
     if ext == ".json":
         if f.stat().st_size > 50_000_000:
-            raise AkitaError("Plik JSON za duży na podgląd (>50 MB)")
+            raise AkitaError("JSON file too large to preview (>50 MB)")
         return table_from_json(json.loads(f.read_text(encoding="utf-8", errors="replace")))
-    raise AkitaError(f"Brak podglądu tabelarycznego dla {ext}")
+    raise AkitaError(f"No tabular preview for {ext}")
 
 
 def result_files(out: Path) -> list[dict]:
     files = []
     for f in sorted(out.rglob("*")):
-        if f.is_file() and f.suffix.lower() in DATA_EXT and "_wejscie" not in f.relative_to(out).parts:
+        if f.is_file() and f.suffix.lower() in DATA_EXT and not ({"_input", "_wejscie"} & set(f.relative_to(out).parts)):
             rel = f.relative_to(out).as_posix()
             files.append({"rel": rel, "size": f.stat().st_size, "meta": rel.startswith("_")})
-    # najpierw dane, potem pliki techniczne (_manifest.json)
+    # data first, then technical files (_manifest.json)
     return sorted(files, key=lambda x: (x["meta"], x["rel"]))
 
 
@@ -143,5 +143,5 @@ def job_result(out: Path, rel: str | None = None) -> dict:
     rel = rel or files[0]["rel"]
     f = (out / rel).resolve()
     if out not in f.parents or not f.is_file():
-        raise AkitaError("Plik spoza folderu przebiegu")
+        raise AkitaError("File is outside the run folder")
     return {"files": files, "file": rel, "table": table_from_file(f)}

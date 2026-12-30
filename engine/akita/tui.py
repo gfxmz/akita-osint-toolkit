@@ -1,22 +1,22 @@
-"""AKITA TUI – pełnoekranowy interfejs tekstowy (Textual, MIT). Uruchom: `akita tui`.
+"""AKITA TUI – full-screen text interface (Textual, MIT). Run: `akita tui`.
 
-Ten sam model co HUB i CLI (akita.board). Szarości, bez kolorów statusu.
-Pole poleceń (Ctrl+K):
-  <trop>                        podpowiedzi narzędzi (Enter na wierszu = uruchom jako zadanie)
-  zadanie <tytuł>               nowe zadanie (etap Rozpoznanie)
-  ustalone <id> / toku <id>     przenieś zadanie
-  uruchom <id>                  uruchom narzędzie zadania
-  ocena <adres>                 dodaj do oceny wstępnej
-  zbierz <id> <uzasadnienie>    decyzja oceny wstępnej (odrzuć <id> <uzasadnienie>)
-  przypnij <tekst>              przypnij do tablicy
-  hipoteza <tekst>              nowa hipoteza
-  pytanie <tekst>               dopisz pytanie badawcze
-  weryfikuj <sha> <A-F><1-6> [zweryfikowany|odrzucony]
-  raport                        wygeneruj raport sprawy
+Same model as the HUB and the CLI (akita.board). Grayscale, no status colours.
+Command field (Ctrl+K):
+  <lead>                        tool suggestions (Enter on a row = run as a task)
+  task <title>                  new task (Reconnaissance stage)
+  done <id> / doing <id> / todo <id>   move a task
+  run <id>                      run the task's tool
+  triage <url>                  add to triage
+  collect <id> <reason>         triage decision (reject <id> <reason>)
+  pin <text>                    pin to the board
+  hypothesis <text>             new hypothesis
+  question <text>               add a research question
+  verify <sha> <A-F><1-6> [verified|rejected]
+  report                        build the case report
 """
 from __future__ import annotations
 
-INSTALL_HINT = "Tryb TUI wymaga biblioteki Textual: python -m pip install \"akita-engine[tui]\" (albo: python -m pip install textual)"
+INSTALL_HINT = "The TUI needs the Textual library: python -m pip install \"akita-engine[tui]\" (or: python -m pip install textual)"
 
 
 def run_tui() -> int:
@@ -46,7 +46,7 @@ def build_app():
         Screen { background: #0d0d0d; color: #e5e5e5; overflow: hidden; }
         TabbedContent { height: 1fr; }
         TabPane { height: 1fr; padding: 0; }
-        #board { height: 1fr; }
+        #columns { height: 1fr; }
         .col DataTable, #side DataTable { height: 1fr; }
         .ttl { height: 1; color: #8f8f8f; text-style: bold; }
         #plan { height: auto; max-height: 12; }
@@ -66,13 +66,13 @@ def build_app():
         #msg { height: 1; padding: 0 1; color: #8f8f8f; }
         """
         BINDINGS = [
-            Binding("ctrl+k", "palette", "Polecenie / trop"),
-            Binding("r", "refresh", "Odśwież"),
-            Binding("1", "tab('tablica')", "Tablica"),
-            Binding("2", "tab('ocena')", "Ocena"),
-            Binding("3", "tab('weryfikacja')", "Weryfikacja"),
-            Binding("4", "tab('dziennik')", "Dziennik"),
-            Binding("q", "quit", "Wyjście"),
+            Binding("ctrl+k", "palette", "Command / lead"),
+            Binding("r", "refresh", "Refresh"),
+            Binding("1", "tab('board')", "Board"),
+            Binding("2", "tab('triage')", "Triage"),
+            Binding("3", "tab('verification')", "Verification"),
+            Binding("4", "tab('log')", "Log"),
+            Binding("q", "quit", "Quit"),
         ]
 
         def __init__(self) -> None:
@@ -81,32 +81,32 @@ def build_app():
             self.sugg: list[dict] = []
             self.sugg_value = ""
 
-        # -------------------------------------------------------- układ
+        # -------------------------------------------------------- layout
         def compose(self) -> ComposeResult:
             yield Header(show_clock=True)
             yield Static(id="stages")
             yield Static(id="warn")
-            with TabbedContent(initial="tablica"):
-                with TabPane("Tablica", id="tablica"):
-                    with Horizontal(id="board"):
+            with TabbedContent(initial="board"):
+                with TabPane("Board", id="board"):
+                    with Horizontal(id="columns"):
                         for c, label in COLUMNS.items():
                             with Vertical(classes="col"):
                                 yield Static(f" {label.upper()}", classes="ttl")
                                 yield DataTable(id=f"col_{c}", cursor_type="row", zebra_stripes=False)
                         with Vertical(id="side"):
-                            yield Static(" PRZYPIĘTE", classes="ttl")
+                            yield Static(" PINNED", classes="ttl")
                             yield DataTable(id="pins", cursor_type="row")
-                            yield Static(" PLAN I HIPOTEZY", classes="ttl")
+                            yield Static(" PLAN AND HYPOTHESES", classes="ttl")
                             yield Static(id="plan")
-                with TabPane("Podpowiedzi", id="podpowiedzi"):
+                with TabPane("Suggestions", id="suggestions"):
                     yield DataTable(id="sugg", cursor_type="row")
-                with TabPane("Ocena wstępna", id="ocena"):
-                    yield DataTable(id="triage", cursor_type="row")
-                with TabPane("Weryfikacja", id="weryfikacja"):
+                with TabPane("Triage", id="triage"):
+                    yield DataTable(id="triage_t", cursor_type="row")
+                with TabPane("Verification", id="verification"):
                     yield DataTable(id="verify", cursor_type="row")
-                with TabPane("Dziennik", id="dziennik"):
-                    yield DataTable(id="log", cursor_type="row")
-            yield Input(placeholder="Ctrl+K: trop (e-mail, domena, login…) albo polecenie: zadanie / zbierz / przypnij / weryfikuj / raport …", id="cmd")
+                with TabPane("Log", id="log"):
+                    yield DataTable(id="log_t", cursor_type="row")
+            yield Input(placeholder="Ctrl+K: lead (e-mail, domain, username…) or command: task / collect / pin / verify / report …", id="cmd")
             yield Static(id="msg")
             yield Footer()
 
@@ -117,17 +117,17 @@ def build_app():
                                       success="#f5f5f5", dark=True))
             self.theme = "akita"
             for c in COLUMNS:
-                self.query_one(f"#col_{c}", DataTable).add_columns("id", "etap", "zadanie", "narzędzie")
-            self.query_one("#pins", DataTable).add_columns("rodzaj", "etykieta")
-            self.query_one("#sugg", DataTable).add_columns("nr", "narzędzie", "opis", "typ", "dostępne")
-            self.query_one("#triage", DataTable).add_columns("id", "status", "znalezisko", "uzasadnienie")
-            self.query_one("#verify", DataTable).add_columns("sha256", "plik", "ocena", "werdykt")
-            self.query_one("#log", DataTable).add_columns("nr", "czas", "czynność", "etap", "narzędzie")
+                self.query_one(f"#col_{c}", DataTable).add_columns("id", "stage", "task", "tool")
+            self.query_one("#pins", DataTable).add_columns("kind", "label")
+            self.query_one("#sugg", DataTable).add_columns("no.", "tool", "description", "type", "available")
+            self.query_one("#triage_t", DataTable).add_columns("id", "status", "item", "justification")
+            self.query_one("#verify", DataTable).add_columns("sha256", "file", "grade", "verdict")
+            self.query_one("#log_t", DataTable).add_columns("no.", "time", "action", "stage", "tool")
             self.action_refresh()
             self.set_interval(5, self.action_refresh)
             self.query_one("#col_todo", DataTable).focus()
 
-        # -------------------------------------------------------- dane
+        # -------------------------------------------------------- data
         def board(self) -> Board:
             return Board(self.eng)
 
@@ -136,11 +136,11 @@ def build_app():
                 b = self.board()
                 d = b.full()
             except AkitaError as e:
-                self.query_one("#stages", Static).update(f"[b]{e}[/b]  – utwórz sprawę: akita case new \"tytuł\"")
+                self.query_one("#stages", Static).update(f"[b]{e}[/b]  – create a case: akita case new \"title\"")
                 return
             from rich.markup import escape
             st = d["status"]
-            self.sub_title = f"Sprawa: {st['title']} ({st['case']})"
+            self.sub_title = f"Case: {st['title']} ({st['case']})"
             cells = []
             for i, s in enumerate(st["stages"]):
                 txt = f"{i} {s['name']} {s['n']}"
@@ -152,18 +152,17 @@ def build_app():
                 t = self.query_one(f"#col_{c}", DataTable)
                 t.clear()
                 for task in [x for x in d["tasks"] if x["column"] == c]:
-                    t.add_row(task["id"], names[task["stage"]], task["title"] + (f"  → {task['result']}" if task.get("result") else ""),
+                    t.add_row(task["id"], names.get(task["stage"], task["stage"]), task["title"] + (f"  → {task['result']}" if task.get("result") else ""),
                               task.get("tool") or "", key=task["id"])
             pins = self.query_one("#pins", DataTable)
             pins.clear()
             for p in d["pins"]:
                 pins.add_row(p["kind"], p["label"], key=p["id"])
             pl = d["plan"]
-            lines = [f"{i}. {q}" for i, q in enumerate(pl["pytania"], 1)] or ["(brak pytań badawczych)"]
-            lines += [f"[{h['status']}] {h['tekst']}" for h in pl["hipotezy"]]
-            from rich.markup import escape
+            lines = [f"{i}. {q}" for i, q in enumerate(pl["questions"], 1)] or ["(no research questions)"]
+            lines += [f"[{h['status']}] {h['text']}" for h in pl["hypotheses"]]
             self.query_one("#plan", Static).update(escape("\n".join(lines)))
-            tri = self.query_one("#triage", DataTable)
+            tri = self.query_one("#triage_t", DataTable)
             tri.clear()
             for x in d["triage"]:
                 tri.add_row(x["id"], x["status"], x["label"], x["reason"], key=x["id"])
@@ -172,18 +171,19 @@ def build_app():
             for e in self.eng.list_evidence(b.case):
                 c = d["verify"].get(e["sha256"]) or {}
                 ver.add_row(e["sha256"][:16], e.get("original_name", ""), (c.get("source", "") + c.get("info", "")) or "—",
-                            c.get("verdict", "brak karty"), key=e["sha256"])
-            log = self.query_one("#log", DataTable)
+                            c.get("verdict", "no card"), key=e["sha256"])
+            log = self.query_one("#log_t", DataTable)
             log.clear()
             import json as _j
             for e in reversed(self.eng.log_entries(b.case, 200)):
                 try:
-                    etap = _j.loads(e["params"]).get("etap", "")
+                    pp = _j.loads(e["params"])
+                    stage = pp.get("stage") or pp.get("etap", "")
                 except ValueError:
-                    etap = ""
-                log.add_row(str(e["seq"]), e["ts"][:19].replace("T", " "), e["action"], etap, e["tool"])
+                    stage = ""
+                log.add_row(str(e["seq"]), e["ts"][:19].replace("T", " "), e["action"], stage, e["tool"])
 
-        # -------------------------------------------------------- akcje
+        # -------------------------------------------------------- actions
         def action_palette(self) -> None:
             self.query_one("#cmd", Input).focus()
 
@@ -201,51 +201,50 @@ def build_app():
             try:
                 self.say(self.execute(line))
             except (AkitaError, KeyError, ValueError, IndexError) as e:
-                self.say(f"Błąd: {e}")
+                self.say(f"Error: {e}")
             self.action_refresh()
 
         def execute(self, line: str) -> str:
             b = self.board()
             cmd, _, rest = line.partition(" ")
             cmd = cmd.lower()
-            if cmd == "zadanie":
-                return f"Dodano {b.task_add(rest, 'rozpoznanie')['id']}"
-            if cmd in ("ustalone", "toku", "zrobienia"):
-                col = {"ustalone": "done", "toku": "doing", "zrobienia": "todo"}[cmd]
-                return f"{b.task_update(rest.strip(), column=col)['id']} → {COLUMNS[col]}"
-            if cmd == "uruchom":
-                return f"Przebieg {b.task_run(rest.strip())['job']}"
-            if cmd == "ocena":
-                return f"Do oceny: {b.triage_add(rest)['id']}"
-            if cmd in ("zbierz", "odrzuć", "odrzuc"):
+            if cmd == "task":
+                return f"Added {b.task_add(rest, 'recon')['id']}"
+            if cmd in ("done", "doing", "todo"):
+                return f"{b.task_update(rest.strip(), column=cmd)['id']} → {COLUMNS[cmd]}"
+            if cmd == "run":
+                return f"Run {b.task_run(rest.strip())['job']}"
+            if cmd == "triage":
+                return f"Awaiting triage: {b.triage_add(rest)['id']}"
+            if cmd in ("collect", "reject"):
                 iid, _, why = rest.partition(" ")
                 return f"{iid} → {b.triage_decide(iid, cmd, why)['status']}"
-            if cmd == "przypnij":
-                return f"Przypięto {b.pin_add('tekst', rest)['id']}"
-            if cmd == "hipoteza":
-                b.plan_set(hipoteza=rest)
-                return "Dodano hipotezę"
-            if cmd == "pytanie":
-                b.plan_set(pytania=b.load()["plan"]["pytania"] + [rest])
-                return "Dodano pytanie badawcze"
-            if cmd == "weryfikuj":
+            if cmd == "pin":
+                return f"Pinned {b.pin_add('text', rest)['id']}"
+            if cmd == "hypothesis":
+                b.plan_set(hypothesis=rest)
+                return "Hypothesis added"
+            if cmd == "question":
+                b.plan_set(questions=b.load()["plan"]["questions"] + [rest])
+                return "Research question added"
+            if cmd == "verify":
                 parts = rest.split()
                 grade = parts[1].upper() if len(parts) > 1 else ""
                 verdict = parts[2] if len(parts) > 2 else None
                 c = b.verify_set(parts[0], grade[:1] or None, grade[1:2] or None, verdict=verdict)
-                return f"{c['sha256'][:12]}… ocena {c['source']}{c['info']} – {c['verdict']}"
-            if cmd == "raport":
+                return f"{c['sha256'][:12]}… grade {c['source']}{c['info']} – {c['verdict']}"
+            if cmd == "report":
                 from .cli_process import build_report
-                return f"Raport: {build_report(self.eng, b.case).get('out')}"
+                return f"Report: {build_report(self.eng, b.case).get('out')}"
             r = suggest(line)
             self.sugg, self.sugg_value = r["tools"], r["value"]
             t = self.query_one("#sugg", DataTable)
             t.clear()
             for i, s in enumerate(self.sugg, 1):
-                t.add_row(str(i), s["tool"], s["title"], s["type"], "tak" if s["available"] else "wymaga instalacji", key=str(i))
-            self.action_tab("podpowiedzi")
+                t.add_row(str(i), s["tool"], s["title"], s["type"], "yes" if s["available"] else "needs installing", key=str(i))
+            self.action_tab("suggestions")
             t.focus()
-            return f"Typ: {', '.join(r['types']) or 'nierozpoznany'} – Enter na wierszu uruchamia narzędzie jako zadanie"
+            return f"Type: {', '.join(r['types']) or 'not recognised'} – Enter on a row runs the tool as a task"
 
         def on_data_table_row_selected(self, ev: DataTable.RowSelected) -> None:
             if ev.data_table.id != "sugg" or not self.sugg:
@@ -253,12 +252,12 @@ def build_app():
             s = self.sugg[int(ev.row_key.value) - 1]
             try:
                 b = self.board()
-                task = b.task_add(f"{s['title'].split(' — ')[0]}: {self.sugg_value}", "rozpoznanie", s["tool"], s["input"])
+                task = b.task_add(f"{s['title'].split(' — ')[0]}: {self.sugg_value}", "recon", s["tool"], s["input"])
                 job = b.task_run(task["id"])["job"]
-                self.say(f"Uruchomiono {s['tool']} (zadanie {task['id']}, przebieg {job})")
+                self.say(f"Started {s['tool']} (task {task['id']}, run {job})")
             except AkitaError as e:
-                self.say(f"Błąd: {e}")
-            self.action_tab("tablica")
+                self.say(f"Error: {e}")
+            self.action_tab("board")
             self.action_refresh()
 
         def on_unmount(self) -> None:

@@ -1,6 +1,6 @@
-// Minimalny, bezpieczny renderer Markdown: najpierw escapowanie HTML, potem składnia.
-// Obsługuje: frontmatter (pomijany), nagłówki, listy, cytaty, bloki kodu, `kod`, **pogrubienie**, *kursywę*,
-// linki [t](https://…) i [[wikilinki]] w stylu Obsidian, linie poziome.
+// Minimal, safe Markdown renderer: HTML escaping first, then syntax.
+// Supports: frontmatter (skipped), headings, lists, quotes, code blocks, `code`, **bold**, *italics*,
+// links [t](https://…), Obsidian-style [[wikilinks]] and horizontal rules.
 
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -55,7 +55,7 @@ export function renderMarkdown(src: string): string {
   return out.join("\n");
 }
 
-/** Bezpieczne wstawienie: parsowanie w osobnym dokumencie, przeniesienie węzłów (bez innerHTML). */
+/** Safe insertion: parse in a separate document, then move the nodes (no innerHTML). */
 export function renderInto(target: HTMLElement, src: string): void {
   const doc = new DOMParser().parseFromString(renderMarkdown(src), "text/html");
   target.replaceChildren(...Array.from(doc.body.childNodes));

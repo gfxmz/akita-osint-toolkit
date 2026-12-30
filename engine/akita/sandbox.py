@@ -1,10 +1,10 @@
-"""Izolacja procesów narzędzi w Windows przez Job Object.
+"""Tool process isolation on Windows via a Job Object.
 
-- KILL_ON_JOB_CLOSE: zamknięcie uchwytu (także awaria Runnera) zabija całe drzewo procesów narzędzia;
-- limit pamięci na zadanie i limit liczby aktywnych procesów;
-- terminate() kończy wszystkie procesy zadania naraz (pewniejsze niż taskkill /T).
+- KILL_ON_JOB_CLOSE: closing the handle (including a Runner crash) kills the whole tool process tree;
+- per-job memory limit and active process limit;
+- terminate() ends all job processes at once (more reliable than taskkill /T).
 
-Na innych systemach klasa jest pustą zaślepką (KM3: cgroups / setrlimit).
+On other systems the class is an empty stub (planned: cgroups / setrlimit).
 """
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ if os.name == "nt":
         def __exit__(self, *a):
             self.close()
 else:
-    class JobSandbox:  # zaślepka
+    class JobSandbox:  # stub
         def __init__(self, memory_mb=None, max_processes=None):
             self.limits = {}
 

@@ -1,17 +1,17 @@
-/* AKITA HUB — paleta wyłącznie w odcieniach szarości (neutralne, bez odcienia niebieskiego).
-   Statusy rozróżniane jasnością, grubością i stylem obramowania, nie kolorem. */
+/* AKITA HUB - greyscale-only palette (neutral, no blue tint).
+   Statuses are distinguished by brightness, weight and border style, not by colour. */
 :root {
-  --bg: #0d0d0d;      /* tło */
+  --bg: #0d0d0d;      /* background */
   --pn: #171717;      /* panele */
   --pn2: #1f1f1f;     /* panele aktywne / hover */
   --in: #0a0a0a;      /* pola */
   --ln: #2e2e2e;      /* linie */
-  --ln2: #474747;     /* linie wyróżnione */
+  --ln2: #474747;     /* emphasised lines */
   --tx: #e5e5e5;      /* tekst */
-  --mu: #8f8f8f;      /* tekst drugorzędny */
-  --ac: #d4d4d4;      /* akcent (jasna szarość) */
-  --ok: #f5f5f5;      /* sukces: najjaśniejszy */
-  --er: #bdbdbd;      /* błąd: szary + przerywane obramowanie / podkreślenie */
+  --mu: #8f8f8f;      /* secondary text */
+  --ac: #d4d4d4;      /* accent (light grey) */
+  --ok: #f5f5f5;      /* success: brightest */
+  --er: #bdbdbd;      /* error: grey + dashed border / underline */
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -85,7 +85,7 @@ pre#term { height: calc(100vh - 230px); margin: 0; }
 .t-err { color: var(--er); text-decoration: underline dashed; }
 .t-cmd { color: var(--ok); font-weight: 600; }
 
-/* narzędzia */
+/* tools */
 .tools { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
 .tools aside li small { display: block; color: var(--mu); }
 .tools aside li.na { opacity: .5; }
@@ -115,7 +115,7 @@ pre#term { height: calc(100vh - 230px); margin: 0; }
 #resSummary { margin: 6px 0; }
 #resSummary .card b { font-size: 14px; word-break: break-all; }
 
-/* katalog modułów */
+/* module catalog */
 .mgroup { margin: 18px 0 6px; }
 .mgroup h3 { margin: 0; }
 .mgroup small { color: var(--mu); }
@@ -128,23 +128,23 @@ pre#term { height: calc(100vh - 230px); margin: 0; }
 .mcard p { margin: 0; font-size: 12.5px; color: var(--mu); }
 .mcard .ak { font-size: 12.5px; color: var(--tx); }
 .badge { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
-.b-gotowe { color: #0d0d0d; background: var(--ok); border-color: var(--ok); font-weight: 600; }
-.b-czesciowo { color: var(--ok); border-color: var(--ac); }
+.b-ready { color: #0d0d0d; background: var(--ok); border-color: var(--ok); font-weight: 600; }
+.b-partial { color: var(--ok); border-color: var(--ac); }
 .b-plan { color: var(--mu); border-color: var(--ln2); }
-.b-poza { color: var(--mu); border-style: dashed; border-color: var(--mu); }
+.b-out { color: var(--mu); border-style: dashed; border-color: var(--mu); }
 
-/* graf powiązań */
+/* relation graph */
 #graphBox { margin-top: 10px; border: 1px solid var(--ln); border-radius: 8px; background: var(--in); min-height: 40px; }
 svg.graph .g-edge { stroke: var(--ln2); stroke-width: 1; }
 svg.graph .g-edge:hover { stroke: var(--ok); stroke-width: 2; }
 svg.graph .g-node circle { fill: var(--ac); stroke: var(--bg); stroke-width: 1.5; }
 svg.graph .g-node:hover circle { fill: var(--ok); }
 svg.graph .g-node text { fill: var(--tx); font-size: 11px; paint-order: stroke; stroke: var(--in); stroke-width: 3px; }
-/* serwisy zewnętrzne */
+/* external services */
 a.mcard { color: var(--tx); text-decoration: none; display: block; }
 a.mcard:hover { border-color: var(--ac); }
 
-/* mapa wyników (Leaflet) */
+/* result map (Leaflet) */
 .resmap { height: 460px; margin: 8px 0; border: 1px solid var(--ln); border-radius: 8px; background: #111; }
 .leaflet-container { font: 12px/1.4 system-ui, "Segoe UI", sans-serif; background: #111; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip { background: var(--pn); color: var(--tx); border: 1px solid var(--ln2); box-shadow: none; }
@@ -164,7 +164,7 @@ a.mcard:hover { border-color: var(--ac); }
 .cmwrap { height: 100%; min-height: 420px; border: 1px solid var(--ln); border-radius: 6px; overflow: hidden; }
 .cmwrap .cm-editor { height: 100%; }
 
-/* ---------------------------------------------------------------- układ procesu dochodzenia */
+/* ---------------------------------------------------------------- investigation process layout */
 .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 77px); }
 nav.side { flex-direction: column; gap: 0; padding: 10px 0; border-bottom: 0; border-right: 1px solid var(--ln); position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; }
 nav.side h4 { margin: 14px 16px 4px; color: var(--mu); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
@@ -251,7 +251,7 @@ nav.side button { border-left: 0; border-right: 3px solid transparent; }
 nav.side button.on { border-right-color: var(--ac); }
 @media (max-width: 1300px) { nav.stagenav button { flex: 0 0 auto; } .boardgrid { grid-template-columns: 1fr; } }
 
-/* ---------------------------------------------------------------- menu po lewej, narzędzia etapów */
+/* ---------------------------------------------------------------- left menu, stage tools */
 .layout { grid-template-columns: 200px 1fr; }
 nav.side { grid-column: 1; border-left: 0; border-right: 1px solid var(--ln); }
 .layout main { grid-column: 2; }

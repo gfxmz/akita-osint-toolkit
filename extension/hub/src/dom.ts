@@ -1,16 +1,16 @@
-// Pomocnicze funkcje DOM i RPC dla stron rozszerzenia.
+// DOM and RPC helpers for the extension pages.
 import type { Api, FileB64, Method, RpcReply } from "./types";
 
 export async function rpc<M extends Method>(method: M, params: Api[M][0], timeoutMs?: number): Promise<Api[M][1]> {
   const r = (await browser.runtime.sendMessage({ type: "rpc", method, params, timeoutMs })) as RpcReply | undefined;
-  if (!r) throw new Error("Brak odpowiedzi tła rozszerzenia");
+  if (!r) throw new Error("No reply from the extension background script");
   if (!r.ok) throw new Error(r.error);
   return r.result as Api[M][1];
 }
 
 function need<T extends HTMLElement>(id: string, ctor: { new (): T; prototype: T }): T {
   const e = document.getElementById(id);
-  if (!(e instanceof ctor)) throw new Error(`Brak elementu #${id} (${ctor.name})`);
+  if (!(e instanceof ctor)) throw new Error(`Missing element #${id} (${ctor.name})`);
   return e;
 }
 export const $ = (id: string): HTMLElement => need(id, HTMLElement);
@@ -41,7 +41,7 @@ export function fillTable<T extends object>(table: HTMLTableElement, rows: T[], 
   for (const r of rows) {
     table.append(el("tr", {}, ...cols.map(([k]) => el("td", { class: cls[k] ?? "" }, (r[k] as unknown as Child) ?? ""))));
   }
-  if (!rows.length) table.append(el("tr", {}, el("td", { colspan: cols.length }, "brak danych")));
+  if (!rows.length) table.append(el("tr", {}, el("td", { colspan: cols.length }, "no data")));
 }
 
 export function msg(id: string, text: string, kind: "" | "ok" | "er" = ""): void {

@@ -1,6 +1,6 @@
-"""Rdzeń silnika AKITA: ścieżki, baza, sprawy, LogVault, dowody, notatki.
+"""AKITA engine core: paths, database, cases, LogVault, evidence, notes.
 
-Tylko biblioteka standardowa (ADR-007). Wszystkie czasy w UTC (ISO 8601, sufiks Z).
+Standard library only (ADR-007). All times are UTC (ISO 8601 with the Z suffix).
 """
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ SCHEMA_VERSION = 1
 
 
 class AkitaError(Exception):
-    """Błąd zgłaszany użytkownikowi (bez śladu stosu)."""
+    """Error shown to the user (without a stack trace)."""
 
 
-# ---------------------------------------------------------------- narzędzia
+# ---------------------------------------------------------------- helpers
 
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -53,15 +53,46 @@ def slugify(text: str) -> str:
     t = unicodedata.normalize("NFKD", text.replace("ł", "l").replace("Ł", "L"))
     t = t.encode("ascii", "ignore").decode().lower()
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
-    return t[:60] or "sprawa"
+    return t[:60] or "case"
 
 
 def safe_filename(text: str) -> str:
     t = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", text).strip(" .")
-    return (t or "notatka")[:120]
+    return (t or "note")[:120]
 
 
-# ---------------------------------------------------------------- ścieżki
+# ---------------------------------------------------------------- paths
+
+# Data folder names used before 0.1-alpha.1 (Polish) → current English names. Migrated once on start.
+LEGACY_NAMES = {"przebiegi": "runs", "tablica": "board", "notatki": "notes", "dowody": "evidence", "narzedzia": "tools",
+                "zadania": "jobs", "narzedzia.json": "user_tools.json", "ustawienia.json": "settings.json",
+                "sekrety.json": "secrets.json", "stan.json": "state.json", "obserwacje.json": "watches.json"}
+
+
+def migrate_home(home: Path) -> None:
+    """Rename legacy (Polish) data folders and files in AKITA_HOME to their English names."""
+    if not home.is_dir():
+        return
+    for old, new in LEGACY_NAMES.items():
+        src, dst = home / old, home / new
+        if src.exists() and not dst.exists():
+            try:
+                src.rename(dst)
+            except OSError:
+                pass
+    notes = home / "notes"
+    if notes.is_dir():
+        for case in notes.iterdir():
+            j_old, j_new = case / "dziennik", case / "journal"
+            if j_old.is_dir() and not j_new.exists():
+                try:
+                    j_old.rename(j_new)
+                except OSError:
+                    pass
+
+
+_MIGRATED: set[str] = set()
+
 
 @dataclass(frozen=True)
 class Paths:
@@ -76,6 +107,9 @@ class Paths:
             base = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "AKITA"
         else:
             base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "akita"
+        if str(base) not in _MIGRATED:
+            _MIGRATED.add(str(base))
+            migrate_home(base)
         return Paths(base)
 
     @property
@@ -84,18 +118,18 @@ class Paths:
 
     @property
     def evidence(self) -> Path:
-        return self.home / "dowody"
+        return self.home / "evidence"
 
     @property
     def notes(self) -> Path:
-        return Path(os.environ.get("AKITA_NOTES") or (self.home / "notatki"))
+        return Path(os.environ.get("AKITA_NOTES") or (self.home / "notes"))
 
     @property
     def state(self) -> Path:
-        return self.home / "stan.json"
+        return self.home / "state.json"
 
 
-# ---------------------------------------------------------------- baza
+# ---------------------------------------------------------------- database
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases(
@@ -103,7 +137,7 @@ CREATE TABLE IF NOT EXISTS cases(
   slug TEXT UNIQUE NOT NULL,
   title TEXT NOT NULL,
   created TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'otwarta'
+  status TEXT NOT NULL DEFAULT 'open'
 );
 CREATE TABLE IF NOT EXISTS log(
   seq INTEGER PRIMARY KEY,
@@ -119,9 +153,9 @@ CREATE TABLE IF NOT EXISTS log(
   hash TEXT NOT NULL
 );
 CREATE TRIGGER IF NOT EXISTS log_no_update BEFORE UPDATE ON log
-  BEGIN SELECT RAISE(ABORT, 'LogVault: wpisy sa tylko do dopisywania'); END;
+  BEGIN SELECT RAISE(ABORT, 'LogVault: entries are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS log_no_delete BEFORE DELETE ON log
-  BEGIN SELECT RAISE(ABORT, 'LogVault: wpisy sa tylko do dopisywania'); END;
+  BEGIN SELECT RAISE(ABORT, 'LogVault: entries are append-only'); END;
 CREATE TABLE IF NOT EXISTS evidence(
   id INTEGER PRIMARY KEY,
   case_slug TEXT NOT NULL,
@@ -150,7 +184,7 @@ class Engine:
     def close(self) -> None:
         self.db.close()
 
-    # ---------------------------------------------------------- stan
+    # ---------------------------------------------------------- state
     def _state(self) -> dict:
         try:
             return json.loads(self.paths.state.read_text(encoding="utf-8"))
@@ -165,7 +199,7 @@ class Engine:
         if slug and self.get_case(slug):
             return slug
         if required:
-            raise AkitaError("Brak aktywnej sprawy. Użyj: akita case new \"tytuł\" albo akita case use <slug>")
+            raise AkitaError("No active case. Use: akita case new \"title\" or akita case use <slug>")
         return None
 
     # ---------------------------------------------------------- LogVault
@@ -173,13 +207,13 @@ class Engine:
             tool: str = "akita-engine", tool_version: str = __version__,
             result_sha: str | None = None) -> dict:
         params = dict(params or {})
-        if "etap" not in params:  # faza procesu dochodzenia (board.STAGES) dla czynności silnika
-            st = {"case.new": "plan", "evidence.add": "zabezpieczenie", "stamp": "zabezpieczenie",
-                  "tool.run": "raport" if tool == "report" else "zbieranie"}.get(action)
+        if "stage" not in params and "etap" not in params:  # investigation stage (board.STAGES) for engine actions
+            st = {"case.new": "plan", "evidence.add": "preservation", "stamp": "preservation",
+                  "tool.run": "report" if tool == "report" else "collection"}.get(action)
             if st:
-                params["etap"] = st
+                params["stage"] = st
         self.db.commit()
-        self.db.execute("BEGIN IMMEDIATE")  # blokada zapisu: łańcuch spójny przy wielu procesach
+        self.db.execute("BEGIN IMMEDIATE")  # write lock: the chain stays consistent across processes
         row = self.db.execute("SELECT hash FROM log ORDER BY seq DESC LIMIT 1").fetchone()
         prev = row["hash"] if row else GENESIS
         entry = {"ts": now(), "case_slug": case, "actor": self.actor, "action": action,
@@ -209,13 +243,13 @@ class Engine:
             e = {k: r[k] for k in ("ts", "case_slug", "actor", "action", "tool", "tool_version",
                                    "params", "result_sha", "prev")}
             if r["prev"] != prev:
-                problems.append({"seq": r["seq"], "problem": "zerwany łańcuch (usunięty lub wstawiony wpis)"})
+                problems.append({"seq": r["seq"], "problem": "broken chain (entry removed or inserted)"})
             if sha256_bytes(canonical(e).encode("utf-8")) != r["hash"]:
-                problems.append({"seq": r["seq"], "problem": "zmieniona treść wpisu"})
+                problems.append({"seq": r["seq"], "problem": "entry content changed"})
             prev = r["hash"]
         return {"ok": not problems, "entries": n, "head": prev, "problems": problems}
 
-    # ---------------------------------------------------------- sprawy
+    # ---------------------------------------------------------- cases
     def get_case(self, slug: str) -> dict | None:
         r = self.db.execute("SELECT * FROM cases WHERE slug=?", (slug,)).fetchone()
         return dict(r) if r else None
@@ -232,7 +266,7 @@ class Engine:
     def new_case(self, title: str) -> dict:
         title = title.strip()
         if not title:
-            raise AkitaError("Tytuł sprawy nie może być pusty")
+            raise AkitaError("Case title must not be empty")
         base = slugify(title)
         slug, i = base, 2
         while self.get_case(slug):
@@ -247,13 +281,13 @@ class Engine:
     def use_case(self, slug: str) -> dict:
         c = self.get_case(slug)
         if not c:
-            raise AkitaError(f"Nie ma sprawy: {slug}")
+            raise AkitaError(f"No such case: {slug}")
         st = self._state()
         st["current_case"] = slug
         self._save_state(st)
         return c
 
-    # ---------------------------------------------------------- dowody
+    # ---------------------------------------------------------- evidence
     def _blob(self, sha: str) -> Path:
         return self.paths.evidence / sha[:2] / sha
 
@@ -261,7 +295,7 @@ class Engine:
         case = case or self.current_case()
         p = Path(path)
         if not p.is_file():
-            raise AkitaError(f"Nie ma pliku: {p}")
+            raise AkitaError(f"No such file: {p}")
         sha = sha256_file(p)
         blob = self._blob(sha)
         if not blob.exists():
@@ -270,7 +304,7 @@ class Engine:
             shutil.copyfile(p, tmp)
             if sha256_file(tmp) != sha:
                 tmp.unlink()
-                raise AkitaError("Plik zmienił się w trakcie kopiowania")
+                raise AkitaError("The file changed while being copied")
             os.replace(tmp, blob)
             os.chmod(blob, stat.S_IREAD)
         exists = self.db.execute("SELECT 1 FROM evidence WHERE case_slug=? AND sha256=?", (case, sha)).fetchone()
@@ -292,12 +326,12 @@ class Engine:
             n += 1
             blob = self._blob(r["sha256"])
             if not blob.exists():
-                problems.append({"sha256": r["sha256"], "problem": "brak pliku"})
+                problems.append({"sha256": r["sha256"], "problem": "file missing"})
             elif sha256_file(blob) != r["sha256"]:
-                problems.append({"sha256": r["sha256"], "problem": "zmieniona zawartość"})
+                problems.append({"sha256": r["sha256"], "problem": "content changed"})
         return {"ok": not problems, "files": n, "problems": problems}
 
-    # ---------------------------------------------------------- notatki
+    # ---------------------------------------------------------- notes
     def _notes_dir(self, case: str) -> Path:
         d = (self.paths.notes / case).resolve()
         d.mkdir(parents=True, exist_ok=True)
@@ -307,7 +341,7 @@ class Engine:
         base = self._notes_dir(case)
         target = (base / rel).resolve()
         if base not in target.parents:
-            raise AkitaError("Ścieżka notatki poza folderem sprawy")
+            raise AkitaError("Note path is outside the case folder")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
         sha = sha256_file(target)
@@ -317,19 +351,19 @@ class Engine:
     def journal(self, text: str, case: str | None = None) -> dict:
         case = case or self.current_case()
         ts = datetime.now(timezone.utc)
-        rel = f"dziennik/{ts:%Y-%m-%d}.md"
+        rel = f"journal/{ts:%Y-%m-%d}.md"
         f = self._notes_dir(case) / rel
-        head = "" if f.exists() else (f"---\ntyp: dziennik\nsprawa: {case}\ndata: {ts:%Y-%m-%d}\n---\n\n"
-                                       f"# Dziennik {ts:%Y-%m-%d}\n\n")
+        head = "" if f.exists() else (f"---\ntype: journal\ncase: {case}\ndate: {ts:%Y-%m-%d}\n---\n\n"
+                                       f"# Journal {ts:%Y-%m-%d}\n\n")
         old = f.read_text(encoding="utf-8") if f.exists() else ""
         return self._write_note(case, rel, old + head + f"- {ts:%H:%M:%S} UTC — {text.strip()}\n", "note.journal")
 
-    def new_note(self, title: str, body: str = "", case: str | None = None, kind: str = "notatka") -> dict:
+    def new_note(self, title: str, body: str = "", case: str | None = None, kind: str = "note") -> dict:
         case = case or self.current_case()
         rel = f"{safe_filename(title)}.md"
         if (self._notes_dir(case) / rel).exists():
-            raise AkitaError(f"Notatka już istnieje: {rel}")
-        fm = f"---\ntyp: {kind}\nsprawa: {case}\nutworzono: {now()}\ntagi: []\n---\n\n# {title}\n\n{body}\n"
+            raise AkitaError(f"Note already exists: {rel}")
+        fm = f"---\ntype: {kind}\ncase: {case}\ncreated: {now()}\ntags: []\n---\n\n# {title}\n\n{body}\n"
         return self._write_note(case, rel, fm, "note.new")
 
     def list_notes(self, case: str | None = None) -> list[dict]:

@@ -1,5 +1,5 @@
-"""Buduje XPI rozszerzeń z extension/<nazwa>/ do dist/ (ścieżki ZIP z '/', deterministyczne daty)
-oraz sprawdza podstawowe reguły manifestu Firefox/LibreWolf MV3."""
+"""Builds extension XPIs from extension/<name>/ into dist/ (ZIP paths with '/', deterministic dates)
+and checks basic Firefox/LibreWolf MV3 manifest rules."""
 from __future__ import annotations
 
 import hashlib
@@ -23,12 +23,12 @@ def check(d: Path) -> list[str]:
     if m.get("manifest_version") != 3:
         errs.append("manifest_version != 3")
     if "service_worker" in m.get("background", {}):
-        errs.append("LibreWolf/Firefox: użyj background.scripts, nie service_worker")
+        errs.append("LibreWolf/Firefox: use background.scripts, not service_worker")
     gid = m.get("browser_specific_settings", {}).get("gecko", {}).get("id", "")
     if not re.fullmatch(r"[a-z0-9-]+@akita-cat", gid):
-        errs.append(f"gecko.id niezgodne z konwencją *@akita-cat: {gid!r}")
+        errs.append(f"gecko.id does not follow the *@akita-cat convention: {gid!r}")
     if not re.fullmatch(r"\d+(\.\d+){0,3}", m.get("version", "")):
-        errs.append("version musi być liczbowe (np. 0.1.0)")
+        errs.append("version must be numeric (e.g. 0.1.0)")
     refs = list(m.get("background", {}).get("scripts", []))
     refs += [v for v in m.get("icons", {}).values()]
     for html in d.rglob("*.html"):
@@ -38,7 +38,7 @@ def check(d: Path) -> list[str]:
             errs.append(f"{html.name}: skrypt inline (zablokuje CSP)")
     for r in refs:
         if not (d / r).exists():
-            errs.append(f"brak pliku: {r}")
+            errs.append(f"missing file: {r}")
     return errs
 
 
@@ -56,7 +56,7 @@ def build(d: Path) -> Path:
 
 
 def compile_ts(src: Path) -> Path:
-    """Rozszerzenie z package.json: npm ci (gdy brak node_modules) + npm run build → src/build."""
+    """Extension with package.json: npm ci (when node_modules is missing) + npm run build → src/build."""
     npm = shutil.which("npm")
     if not npm:
         raise SystemExit(f"{src.name}: wymagany Node.js 20+ (npm) do kompilacji TypeScript: https://nodejs.org")
@@ -82,7 +82,7 @@ def main() -> int:
         errs = check(d)
         if errs:
             bad += 1
-            print(f"[BŁĄD] {d}:\n  - " + "\n  - ".join(errs))
+            print(f"[ERROR] {d}:\n  - " + "\n  - ".join(errs))
             continue
         out = build(d)
         print(f"[OK] {out.relative_to(ROOT)}  sha256 {hashlib.sha256(out.read_bytes()).hexdigest()}")

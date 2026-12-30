@@ -66,7 +66,7 @@ class EvidenceTests(Base):
     def test_add_dedup_verify(self):
         self.eng.new_case("A")
         f = Path(self.tmp.name) / "zrzut.txt"
-        f.write_bytes(b"dowod")
+        f.write_bytes(b"evidence")
         r1 = self.eng.add_evidence(f, source="https://example.pl")
         r2 = self.eng.add_evidence(f)
         self.assertFalse(r1["duplicate"])
@@ -92,7 +92,7 @@ class NoteTests(Base):
         text = Path(r["file"]).read_text(encoding="utf-8")
         self.assertIn("pierwszy", text)
         self.assertIn("drugi", text)
-        self.assertEqual(text.count("typ: dziennik"), 1)
+        self.assertEqual(text.count("type: journal"), 1)
         last = self.eng.log_entries()[-1]
         self.assertEqual(last["action"], "note.journal")
         self.assertEqual(last["result_sha"], r["sha256"])
@@ -100,7 +100,7 @@ class NoteTests(Base):
     def test_note_name_cannot_escape(self):
         self.eng.new_case("A")
         r = self.eng.new_note("../../poza")
-        base = (self.home / "notatki" / "a").resolve()
+        base = (self.home / "notes" / "a").resolve()
         self.assertIn(base, Path(r["file"]).resolve().parents)
 
     def test_duplicate_note(self):

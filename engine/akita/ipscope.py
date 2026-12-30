@@ -1,16 +1,16 @@
-"""IPScope (silnik): raport z jednego tropu — IPv4/IPv6, domena, URL, e-mail albo numer AS.
+"""IPScope (engine): a report from a single lead — IPv4/IPv6, domain, URL, e-mail or AS number.
 
-Źródła bez kluczy:
-  DNS przez DoH (Cloudflare, zapas Google) — działa także przez proxy/Tor, bez wycieku DNS;
-  RDAP (rdap.org: domena, IP, AS); RIPEstat (prefiks, AS, kontakt abuse, geolokalizacja MaxMind GeoLite);
-  Shodan InternetDB (porty, CVE, tagi); ipwho.is (geolokalizacja, ASN); Tor Onionoo (czy węzeł Tor);
-  crt.sh (subdomeny z Certificate Transparency); zakresy Cloudflare (czy adres za Cloudflare).
-Źródła z kluczem (Menedżer poświadczeń, grupa ipscope): ABUSEIPDB_KEY, VT_KEY; GreyNoise community bez klucza
-  lub z GREYNOISE_KEY.
+Sources without keys:
+  DNS over DoH (Cloudflare, Google fallback) — also works through proxy/Tor, without DNS leaks;
+  RDAP (rdap.org: domain, IP, AS); RIPEstat (prefix, AS, abuse contact, MaxMind GeoLite geolocation);
+  Shodan InternetDB (ports, CVE, tags); ipwho.is (geolocation, ASN); Tor Onionoo (is it a Tor relay);
+  crt.sh (subdomains from Certificate Transparency); Cloudflare ranges (is the address behind Cloudflare).
+Sources with keys (Credential Manager, group ipscope): ABUSEIPDB_KEY, VT_KEY; GreyNoise community without a key
+  or with GREYNOISE_KEY.
 
-Wynik: JSON z polami trop/typ/sekcje oraz listami `findings` (źródło, pole, wartość) i `relations`
-(od, relacja, do, źródło) — ta pierwsza trafia do tabeli w HUB, druga posłuży grafowi (KM3).
-Każde źródło ma własny limit czasu; błąd jednego źródła nie przerywa raportu.
+Output: JSON with target/type/sections plus the lists `findings` (source, field, value) and `relations`
+(from, relation, to, source) — the first is shown as a table in the HUB, the second feeds the case graph.
+Every source has its own timeout; a failing source does not stop the report.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def get_text(url: str, timeout: int = TIMEOUT) -> str:
         return r.read(2_000_000).decode("utf-8", "replace")
 
 
-# ------------------------------------------------------------------ klasyfikacja tropu
+# ------------------------------------------------------------------ lead classification
 def classify(raw: str) -> tuple[str, str]:
     s = raw.strip()
     if re.fullmatch(r"(?i)AS\d{1,10}", s):
@@ -70,10 +70,10 @@ def classify(raw: str) -> tuple[str, str]:
         pass
     if re.fullmatch(r"(?=.{1,253}$)([A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}\.?", s):
         return "domain", s.lower().rstrip(".")
-    raise SystemExit(f"Nie rozpoznano tropu: {raw!r} (oczekiwano IP, domeny, URL, e-maila lub ASxxxx)")
+    raise SystemExit(f"Lead not recognised: {raw!r} (expected IP, domain, URL, e-mail or ASxxxx)")
 
 
-# ------------------------------------------------------------------ DNS przez DoH
+# ------------------------------------------------------------------ DNS over DoH
 DOH = ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]
 
 
@@ -86,16 +86,16 @@ def doh(name: str, rtype: str) -> list[str]:
                     for a in (d or {}).get("Answer", []) if a.get("type") == {"A": 1, "AAAA": 28, "MX": 15, "NS": 2,
                                                                                "TXT": 16, "CNAME": 5, "PTR": 12,
                                                                                "SOA": 6, "CAA": 257}[rtype]]
-        except Exception as e:  # zapasowy resolwer
+        except Exception as e:  # fallback resolver
             last = e
-    raise RuntimeError(f"DoH niedostępny: {last}")
+    raise RuntimeError(f"DoH unavailable: {last}")
 
 
 def ptr_name(ip: str) -> str:
     return ipaddress.ip_address(ip).reverse_pointer
 
 
-# ------------------------------------------------------------------ źródła
+# ------------------------------------------------------------------ sources
 class Report:
     def __init__(self, trop: str, kind: str):
         self.trop, self.kind = trop, kind
@@ -110,11 +110,11 @@ class Report:
             return
         if isinstance(value, (list, tuple)):
             value = ", ".join(str(x) for x in value)
-        self.findings.append({"źródło": source, "pole": field, "wartość": str(value)})
+        self.findings.append({"source": source, "field": field, "value": str(value)})
 
     def rel(self, a: str, r: str, b: str, source: str) -> None:
         if a and b:
-            self.relations.append({"od": a, "relacja": r, "do": b, "źródło": source})
+            self.relations.append({"from": a, "relation": r, "to": b, "source": source})
 
 
 def src_dns(rep: Report, host: str) -> None:
@@ -123,18 +123,18 @@ def src_dns(rep: Report, host: str) -> None:
         try:
             out[t] = doh(host, t)
         except Exception as e:
-            out[t] = {"błąd": str(e)}
+            out[t] = {"error": str(e)}
     rep.sections["dns"] = out
     for t, v in out.items():
         if isinstance(v, list) and v:
             rep.f("DNS (DoH)", t, v)
             for x in v:
                 if t in ("A", "AAAA"):
-                    rep.rel(host, "wskazuje na", x, "DNS")
+                    rep.rel(host, "points to", x, "DNS")
                 elif t == "MX":
-                    rep.rel(host, "poczta", x.split()[-1], "DNS")
+                    rep.rel(host, "mail", x.split()[-1], "DNS")
                 elif t == "NS":
-                    rep.rel(host, "serwer nazw", x, "DNS")
+                    rep.rel(host, "name server", x, "DNS")
                 elif t == "CNAME":
                     rep.rel(host, "alias", x, "DNS")
     txt = out.get("TXT") if isinstance(out.get("TXT"), list) else []
@@ -143,7 +143,7 @@ def src_dns(rep: Report, host: str) -> None:
     try:
         dmarc = [x for x in doh("_dmarc." + host, "TXT") if x.lower().startswith("v=dmarc1")]
         rep.sections["dmarc"] = dmarc
-        rep.f("DNS (DoH)", "DMARC", dmarc or "brak rekordu DMARC")
+        rep.f("DNS (DoH)", "DMARC", dmarc or "no DMARC record")
     except Exception:
         pass
     ids = []
@@ -152,15 +152,15 @@ def src_dns(rep: Report, host: str) -> None:
                      r"atlassian-domain-verification|yandex-verification|stripe-verification)[=:]\s*(\S+)", x, re.I)
         if m:
             ids.append(f"{m.group(1)}={m.group(2)}")
-    rep.f("DNS (DoH)", "identyfikatory weryfikacji (TXT)", ids)
+    rep.f("DNS (DoH)", "verification identifiers (TXT)", ids)
 
 
 def src_ptr(rep: Report, ip: str) -> None:
     names = doh(ptr_name(ip), "PTR")
     rep.sections["ptr"] = names
-    rep.f("DNS (DoH)", "PTR (nazwa odwrotna)", names or "brak")
+    rep.f("DNS (DoH)", "PTR (reverse name)", names or "none")
     for n in names:
-        rep.rel(ip, "nazwa odwrotna", n, "DNS PTR")
+        rep.rel(ip, "reverse name", n, "DNS PTR")
 
 
 def src_rdap(rep: Report, kind: str, value: str) -> None:
@@ -168,16 +168,16 @@ def src_rdap(rep: Report, kind: str, value: str) -> None:
     v = value[2:] if kind == "asn" else value
     d = get_json(f"https://rdap.org/{path}/{urllib.parse.quote(v)}")
     if not d and kind == "domain" and v.count(".") >= 2:
-        # subdomena: RDAP zna tylko domeny rejestrowane — próbujemy kolejno krótsze nazwy
+        # subdomain: RDAP only knows registered domains — try progressively shorter names
         parts = v.split(".")
         for i in range(1, len(parts) - 1):
             cand = ".".join(parts[i:])
             d = get_json(f"https://rdap.org/domain/{urllib.parse.quote(cand)}")
             if d:
-                rep.f("RDAP", "domena rejestrowana", cand)
+                rep.f("RDAP", "registered domain", cand)
                 break
     if not d:
-        rep.f("RDAP", "wynik", "brak rekordu")
+        rep.f("RDAP", "result", "no record")
         return
     ev = {e.get("eventAction"): e.get("eventDate") for e in d.get("events", [])}
     ents = []
@@ -187,22 +187,22 @@ def src_rdap(rep: Report, kind: str, value: str) -> None:
         for item in (vc[1] if len(vc) > 1 and isinstance(vc[1], list) else []):
             if isinstance(item, list) and len(item) > 3 and item[0] in ("fn", "org") and item[3]:
                 name = item[3] if isinstance(item[3], str) else " ".join(map(str, item[3]))
-        ents.append({"role": ",".join(e.get("roles", [])), "handle": e.get("handle"), "nazwa": name})
+        ents.append({"role": ",".join(e.get("roles", [])), "handle": e.get("handle"), "name": name})
     rep.sections["rdap"] = {"handle": d.get("handle"), "name": d.get("name"), "status": d.get("status"),
                             "events": ev, "entities": ents, "country": d.get("country"),
                             "range": [d.get("startAddress"), d.get("endAddress")] if d.get("startAddress") else None,
                             "nameservers": [n.get("ldhName") for n in d.get("nameservers", [])]}
-    rep.f("RDAP", "nazwa / sieć", d.get("name") or d.get("ldhName"))
+    rep.f("RDAP", "name / network", d.get("name") or d.get("ldhName"))
     rep.f("RDAP", "status", d.get("status"))
-    for k, lab in (("registration", "rejestracja"), ("expiration", "wygaśnięcie"), ("last changed", "ostatnia zmiana")):
+    for k, lab in (("registration", "registration"), ("expiration", "expiration"), ("last changed", "last changed")):
         rep.f("RDAP", lab, ev.get(k))
     if d.get("startAddress"):
-        rep.f("RDAP", "zakres", f"{d.get('startAddress')} – {d.get('endAddress')}")
-    rep.f("RDAP", "kraj", d.get("country"))
+        rep.f("RDAP", "range", f"{d.get('startAddress')} – {d.get('endAddress')}")
+    rep.f("RDAP", "country", d.get("country"))
     for e in ents:
-        rep.f("RDAP", f"podmiot ({e['role']})", " · ".join(x for x in (e["nazwa"], e["handle"]) if x))
-        if e["nazwa"]:
-            rep.rel(value, e["role"] or "podmiot", e["nazwa"], "RDAP")
+        rep.f("RDAP", f"entity ({e['role']})", " · ".join(x for x in (e["name"], e["handle"]) if x))
+        if e["name"]:
+            rep.rel(value, e["role"] or "entity", e["name"], "RDAP")
 
 
 def src_ripe(rep: Report, ip_or_asn: str, kind: str, tag: str = "") -> None:
@@ -211,18 +211,18 @@ def src_ripe(rep: Report, ip_or_asn: str, kind: str, tag: str = "") -> None:
     if kind in ("ipv4", "ipv6"):
         ni = (get_json(f"{base}/network-info/data.json?resource={ip_or_asn}") or {}).get("data", {})
         sec["prefix"], sec["asns"] = ni.get("prefix"), ni.get("asns")
-        rep.f("RIPEstat", "prefiks" + tag, ni.get("prefix"))
+        rep.f("RIPEstat", "prefix" + tag, ni.get("prefix"))
         for a in ni.get("asns", []):
-            rep.rel(ip_or_asn, "w sieci AS", f"AS{a}", "RIPEstat")
+            rep.rel(ip_or_asn, "in AS", f"AS{a}", "RIPEstat")
         geo = (get_json(f"{base}/maxmind-geo-lite/data.json?resource={ip_or_asn}") or {}).get("data", {})
         locs = [loc for r in geo.get("located_resources", []) for loc in r.get("locations", [])]
         locs = [x for x in locs if (x.get("country") not in (None, "", "?")) or x.get("latitude") or x.get("longitude")]
         if locs:
             l0 = locs[0]
             sec["geo"] = l0
-            rep.f("RIPEstat (GeoLite)", "położenie" + tag, ", ".join(str(x) for x in (l0.get("city"), l0.get("country")) if x))
+            rep.f("RIPEstat (GeoLite)", "location" + tag, ", ".join(str(x) for x in (l0.get("city"), l0.get("country")) if x))
             if l0.get("latitude") or l0.get("longitude"):
-                rep.f("RIPEstat (GeoLite)", "współrzędne" + tag, f"{l0.get('latitude')}, {l0.get('longitude')}")
+                rep.f("RIPEstat (GeoLite)", "coordinates" + tag, f"{l0.get('latitude')}, {l0.get('longitude')}")
         asns = ni.get("asns", [])
     else:
         asns = [ip_or_asn[2:]]
@@ -234,9 +234,9 @@ def src_ripe(rep: Report, ip_or_asn: str, kind: str, tag: str = "") -> None:
             pf = (get_json(f"{base}/announced-prefixes/data.json?resource=AS{a}") or {}).get("data", {})
             prefixes = [p["prefix"] for p in pf.get("prefixes", [])]
             sec["prefixes"] = prefixes
-            rep.f("RIPEstat", "ogłaszane prefiksy", f"{len(prefixes)}: " + ", ".join(prefixes[:20]) + (" …" if len(prefixes) > 20 else ""))
+            rep.f("RIPEstat", "announced prefixes", f"{len(prefixes)}: " + ", ".join(prefixes[:20]) + (" …" if len(prefixes) > 20 else ""))
     ab = (get_json(f"{base}/abuse-contact-finder/data.json?resource={ip_or_asn}") or {}).get("data", {})
-    rep.f("RIPEstat", "kontakt abuse" + tag, ab.get("abuse_contacts"))
+    rep.f("RIPEstat", "abuse contact" + tag, ab.get("abuse_contacts"))
     sec["abuse"] = ab.get("abuse_contacts")
     rep.sections["ripestat"] = sec
 
@@ -244,27 +244,27 @@ def src_ripe(rep: Report, ip_or_asn: str, kind: str, tag: str = "") -> None:
 def src_internetdb(rep: Report, ip: str) -> None:
     d = get_json(f"https://internetdb.shodan.io/{ip}")
     if not d:
-        rep.f("Shodan InternetDB", "wynik", "brak danych o tym adresie")
+        rep.f("Shodan InternetDB", "result", "no data about this address")
         return
     rep.sections["internetdb"] = d
-    rep.f("Shodan InternetDB", "otwarte porty", d.get("ports"))
-    rep.f("Shodan InternetDB", "nazwy hostów", d.get("hostnames"))
-    rep.f("Shodan InternetDB", "tagi", d.get("tags"))
-    rep.f("Shodan InternetDB", "podatności (CVE)", d.get("vulns"))
+    rep.f("Shodan InternetDB", "open ports", d.get("ports"))
+    rep.f("Shodan InternetDB", "hostnames", d.get("hostnames"))
+    rep.f("Shodan InternetDB", "tags", d.get("tags"))
+    rep.f("Shodan InternetDB", "vulnerabilities (CVE)", d.get("vulns"))
     rep.f("Shodan InternetDB", "CPE", d.get("cpes"))
     for h in d.get("hostnames", []):
-        rep.rel(ip, "nazwa hosta", h, "Shodan InternetDB")
+        rep.rel(ip, "hostname", h, "Shodan InternetDB")
 
 
 def src_ipwho(rep: Report, ip: str) -> None:
     d = get_json(f"https://ipwho.is/{ip}")
     if not d or not d.get("success", True):
-        rep.f("ipwho.is", "wynik", (d or {}).get("message", "brak"))
+        rep.f("ipwho.is", "result", (d or {}).get("message", "none"))
         return
     con = d.get("connection", {})
     rep.sections["ipwho"] = {k: d.get(k) for k in ("country", "region", "city", "latitude", "longitude", "type")} | {"connection": con}
-    rep.f("ipwho.is", "położenie", ", ".join(x for x in (d.get("city"), d.get("region"), d.get("country")) if x))
-    rep.f("ipwho.is", "współrzędne", f"{d.get('latitude')}, {d.get('longitude')}")
+    rep.f("ipwho.is", "location", ", ".join(x for x in (d.get("city"), d.get("region"), d.get("country")) if x))
+    rep.f("ipwho.is", "coordinates", f"{d.get('latitude')}, {d.get('longitude')}")
     rep.f("ipwho.is", "operator", " · ".join(str(x) for x in (con.get("isp"), con.get("org"), f"AS{con.get('asn')}" if con.get("asn") else None) if x))
 
 
@@ -273,12 +273,12 @@ def src_tor(rep: Report, ip: str) -> None:
     relays = (d or {}).get("relays", [])
     rep.sections["tor"] = relays
     if not relays:
-        rep.f("Tor Onionoo", "węzeł Tor", "nie (brak w katalogu węzłów)")
+        rep.f("Tor Onionoo", "Tor relay", "no (not in the relay directory)")
     for r in relays:
         exit_ = "Exit" in (r.get("flags") or [])
-        rep.f("Tor Onionoo", "węzeł Tor", f"{r.get('nickname')} ({'wyjściowy' if exit_ else 'pośredni'}, "
-                                          f"{'działa' if r.get('running') else 'nieaktywny'}, ostatnio {r.get('last_seen')})")
-        rep.rel(ip, "węzeł Tor", r.get("nickname", "?"), "Onionoo")
+        rep.f("Tor Onionoo", "Tor relay", f"{r.get('nickname')} ({'exit' if exit_ else 'middle'}, "
+                                          f"{'running' if r.get('running') else 'inactive'}, last seen {r.get('last_seen')})")
+        rep.rel(ip, "Tor relay", r.get("nickname", "?"), "Onionoo")
 
 
 _CF: list | None = None
@@ -291,7 +291,7 @@ def src_cloudflare(rep: Report, ips: list[str]) -> None:
                for x in get_text(u).split() if x.strip()]
     hits = [ip for ip in ips if any(ipaddress.ip_address(ip) in n for n in _CF if n.version == ipaddress.ip_address(ip).version)]
     rep.sections["cloudflare"] = hits
-    rep.f("Zakresy Cloudflare", "za proxy Cloudflare", ("tak: " + ", ".join(hits)) if hits else "nie")
+    rep.f("Cloudflare ranges", "behind Cloudflare proxy", ("yes: " + ", ".join(hits)) if hits else "no")
 
 
 def src_crtsh(rep: Report, domain: str) -> None:
@@ -303,32 +303,32 @@ def src_crtsh(rep: Report, domain: str) -> None:
     issuers = sorted({m.group(1).strip('" ') for x in rows
                       if (m := re.search(r"O=(\"[^\"]+\"|[^,]+)", str(x.get("issuer_name", ""))))})
     rep.sections["crtsh"] = {"certificates": len(rows), "names": names, "issuers": issuers}
-    rep.f("crt.sh", "certyfikaty", len(rows))
-    rep.f("crt.sh", "subdomeny", f"{len(names)}: " + ", ".join(names[:40]) + (" …" if len(names) > 40 else ""))
-    rep.f("crt.sh", "wystawcy", issuers[:10])
+    rep.f("crt.sh", "certificates", len(rows))
+    rep.f("crt.sh", "subdomains", f"{len(names)}: " + ", ".join(names[:40]) + (" …" if len(names) > 40 else ""))
+    rep.f("crt.sh", "issuers", issuers[:10])
     for n in names[:200]:
         if n != domain:
-            rep.rel(domain, "subdomena", n, "crt.sh")
+            rep.rel(domain, "subdomain", n, "crt.sh")
 
 
 def src_greynoise(rep: Report, ip: str, key: str | None) -> None:
     d = get_json(f"https://api.greynoise.io/v3/community/{ip}", {"key": key} if key else None)
     if not d:
-        rep.f("GreyNoise", "wynik", "adres nieobserwowany")
+        rep.f("GreyNoise", "result", "address not observed")
         return
     rep.sections["greynoise"] = d
-    rep.f("GreyNoise", "skanuje Internet (noise)", d.get("noise"))
-    rep.f("GreyNoise", "znana usługa (RIOT)", d.get("riot"))
-    rep.f("GreyNoise", "klasyfikacja", d.get("classification"))
-    rep.f("GreyNoise", "nazwa", d.get("name"))
+    rep.f("GreyNoise", "scans the Internet (noise)", d.get("noise"))
+    rep.f("GreyNoise", "known service (RIOT)", d.get("riot"))
+    rep.f("GreyNoise", "classification", d.get("classification"))
+    rep.f("GreyNoise", "name", d.get("name"))
 
 
 def src_abuseipdb(rep: Report, ip: str, key: str) -> None:
     d = (get_json(f"https://api.abuseipdb.com/api/v2/check?ipAddress={ip}&maxAgeInDays=365", {"Key": key}) or {}).get("data", {})
     rep.sections["abuseipdb"] = d
-    rep.f("AbuseIPDB", "ocena nadużyć", f"{d.get('abuseConfidenceScore')}% ({d.get('totalReports')} zgłoszeń)")
-    rep.f("AbuseIPDB", "typ użycia", d.get("usageType"))
-    rep.f("AbuseIPDB", "ostatnie zgłoszenie", d.get("lastReportedAt"))
+    rep.f("AbuseIPDB", "abuse confidence", f"{d.get('abuseConfidenceScore')}% ({d.get('totalReports')} reports)")
+    rep.f("AbuseIPDB", "usage type", d.get("usageType"))
+    rep.f("AbuseIPDB", "last reported", d.get("lastReportedAt"))
 
 
 def src_virustotal(rep: Report, kind: str, value: str, key: str) -> None:
@@ -336,11 +336,11 @@ def src_virustotal(rep: Report, kind: str, value: str, key: str) -> None:
     d = (get_json(f"https://www.virustotal.com/api/v3/{path}/{value}", {"x-apikey": key}) or {}).get("data", {}).get("attributes", {})
     st = d.get("last_analysis_stats", {})
     rep.sections["virustotal"] = {"stats": st, "reputation": d.get("reputation")}
-    rep.f("VirusTotal", "silniki: złośliwe / podejrzane", f"{st.get('malicious', 0)} / {st.get('suspicious', 0)} (z {sum(st.values()) if st else 0})")
-    rep.f("VirusTotal", "reputacja", d.get("reputation"))
+    rep.f("VirusTotal", "engines: malicious / suspicious", f"{st.get('malicious', 0)} / {st.get('suspicious', 0)} (of {sum(st.values()) if st else 0})")
+    rep.f("VirusTotal", "reputation", d.get("reputation"))
 
 
-# ------------------------------------------------------------------ orkiestracja
+# ------------------------------------------------------------------ orchestration
 def run(raw: str) -> dict:
     kind, value = classify(raw)
     rep = Report(value, kind)
@@ -378,13 +378,13 @@ def run(raw: str) -> dict:
             fn(*a)
         except Exception as e:
             rep.errors[name] = f"{type(e).__name__}: {e}"
-            rep.f(name, "błąd źródła", f"{type(e).__name__}: {e}")
+            rep.f(name, "source error", f"{type(e).__name__}: {e}")
         rep.timing[name] = round(time.monotonic() - t0, 2)
 
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         list(ex.map(lambda j: timed(*j), jobs))
 
-    # druga fala: dla domeny — analiza adresów IP, na które wskazuje (Cloudflare, sieć)
+    # second wave: for a domain — analyse the IP addresses it points to (Cloudflare, network)
     if kind in ("domain", "email"):
         ips = [x for t in ("A", "AAAA") for x in (rep.sections.get("dns", {}).get(t) or []) if isinstance(x, str)]
         if ips:
@@ -397,12 +397,12 @@ def run(raw: str) -> dict:
                 seen.add(net)
                 timed(f"ripestat:{ip}", src_ripe, (rep, ip, "ipv6" if ":" in ip else "ipv4", f" ({ip})"))
 
-    order = ["DNS (DoH)", "RDAP", "RIPEstat", "RIPEstat (GeoLite)", "ipwho.is", "Shodan InternetDB", "Zakresy Cloudflare",
+    order = ["DNS (DoH)", "RDAP", "RIPEstat", "RIPEstat (GeoLite)", "ipwho.is", "Shodan InternetDB", "Cloudflare ranges",
              "Tor Onionoo", "crt.sh", "GreyNoise", "AbuseIPDB", "VirusTotal"]
-    rep.findings.sort(key=lambda x: order.index(x["źródło"]) if x["źródło"] in order else len(order))
-    return {"trop": rep.trop, "typ": kind, "źródła": len(rep.timing), "błędy": len(rep.errors),
-            "findings": rep.findings, "relations": rep.relations, "sekcje": rep.sections,
-            "czasy": rep.timing, "błędy_źródeł": rep.errors}
+    rep.findings.sort(key=lambda x: order.index(x["source"]) if x["source"] in order else len(order))
+    return {"target": rep.trop, "type": kind, "sources": len(rep.timing), "errors": len(rep.errors),
+            "findings": rep.findings, "relations": rep.relations, "sections": rep.sections,
+            "timing": rep.timing, "source_errors": rep.errors}
 
 
 if __name__ == "__main__":

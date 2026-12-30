@@ -1,709 +1,709 @@
 {
- "source": "C.A.T. 8.73 MultiSearch catalog.js",
- "groups": [
-  "Wyszukiwarki ogólne",
-  "Regionalne i narodowe",
-  "AI i nowe wyszukiwarki",
-  "Google – usługi wyspecjalizowane",
-  "Kod i technologie",
-  "Infrastruktura, IoT, chmury",
-  "Wycieki danych",
-  "Dorki i operatory",
-  "Fora i pastebiny",
-  "Zdecentralizowane",
-  "Wertykalne",
-  "Katalogi, listy, archiwa"
- ],
- "engines": [
-  {
-   "id": "google",
-   "name": "Google",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.google.com/search?q={q}",
-   "st": "ok",
-   "desc": "Największy indeks WWW (oficjalnie „setki miliardów” stron); ok. 89–90% światowego rynku wyszukiwań.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "bing",
-   "name": "Bing",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.bing.com/search?q={q}",
-   "st": "ok",
-   "desc": "Wyszukiwarka Microsoftu; jej indeks zasila Yahoo! i w dużej części DuckDuckGo.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "yahoo",
-   "name": "Yahoo! Search",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://search.yahoo.com/search?p={q}",
-   "st": "ok",
-   "desc": "Od 2010 r. wyniki dostarcza głównie Bing; Yahoo nie publikuje danych o własnym indeksie.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "etools",
-   "name": "eTools.ch",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.etools.ch/search.do?query={q}",
-   "st": "unc",
-   "desc": "Szwajcarska metawyszukiwarka; łączy wyniki kilkunastu silników i pozwala przeglądać każdy osobno.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "dogpile",
-   "name": "Dogpile",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.dogpile.com/serp?q={q}",
-   "st": "ok",
-   "desc": "Metawyszukiwarka z 1995 r. (System1) łącząca wyniki m.in. Google, Bing i Yahoo!.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "fourget",
-   "name": "4get",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://4get.ca/web?s={q}",
-   "st": "empty",
-   "desc": "Otwartoźródłowe proxy wyszukiwania: wyniki z wybranego silnika (Brave, Mojeek, Marginalia, Baidu i in.) bez śledzenia.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "metacrawler",
-   "name": "MetaCrawler",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.metacrawler.com/serp?q={q}",
-   "st": "captcha",
-   "desc": "Jedna z najstarszych metawyszukiwarek (1995), obecnie na infrastrukturze System1.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "izito",
-   "name": "iZito",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.izito.com/search?q={q}",
-   "st": "captcha",
-   "desc": "Holenderska metawyszukiwarka (Visymo) agregująca wyniki Google, Bing, Yahoo! i Yandex.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "zapmeta",
-   "name": "ZapMeta",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.zapmeta.com/search?q={q}",
-   "st": "captcha",
-   "desc": "Metawyszukiwarka Visymo porządkująca wyniki m.in. Google, Bing, YouTube i Wikipedii.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "metaeureka",
-   "name": "MetaEureka",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.metaeureka.com/search?q={q}",
-   "st": "unt",
-   "desc": "Metawyszukiwarka odpytująca kilka baz jednocześnie; interfejs z 2008 r.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "udm14",
-   "name": "udm=14",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.google.com/search?q={q}&udm=14",
-   "st": "ok",
-   "desc": "Skrót do widoku „Sieć” Google: parametr &udm=14 usuwa AI Overviews i panele, zostawia listę linków.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "millionshort",
-   "name": "Million Short",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://millionshort.com/search?keywords={q}",
-   "st": "login",
-   "desc": "Usuwa z wyników najpopularniejsze witryny (do miliona), odsłaniając strony mniej znane.",
-   "acct": true,
-   "paid": false
-  },
-  {
-   "id": "marginalia",
-   "name": "Marginalia Search",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://marginalia-search.com/search?query={q}",
-   "st": "ok",
-   "desc": "Niezależny indeks małych, niekomercyjnych stron pomijanych przez Google.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "baidu",
-   "name": "Baidu",
-   "group": "Regionalne i narodowe",
-   "q": "https://www.baidu.com/s?wd={q}",
-   "st": "ok",
-   "desc": "Największa wyszukiwarka w Chinach (2000); wyniki filtrowane zgodnie z wytycznymi władz ChRL.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "so360",
-   "name": "360 Search",
-   "group": "Regionalne i narodowe",
-   "q": "https://www.so.com/s?q={q}",
-   "st": "ok",
-   "desc": "Druga wyszukiwarka chińska (Qihoo 360, 2012), dawniej Haosou.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "sogou",
-   "name": "Sogou",
-   "group": "Regionalne i narodowe",
-   "q": "https://www.sogou.com/web?query={q}",
-   "st": "captcha",
-   "desc": "Wyszukiwarka Tencentu indeksująca artykuły i konta oficjalne z Weixin/WeChat.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "yandex_ru",
-   "name": "Yandex (ya.ru)",
-   "group": "Regionalne i narodowe",
-   "q": "https://ya.ru/search/?text={q}",
-   "st": "captcha",
-   "desc": "Rosyjski punkt wejścia do Yandex; linki z rejestru Roskomnadzoru usuwane automatycznie.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "yandex_com",
-   "name": "Yandex (yandex.com)",
-   "group": "Regionalne i narodowe",
-   "q": "https://yandex.com/search/?text={q}",
-   "st": "captcha",
-   "desc": "Międzynarodowa wersja Yandex; nie omija rosyjskich mechanizmów zgodności.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "rambler",
-   "name": "Rambler",
-   "group": "Regionalne i narodowe",
-   "q": "https://nova.rambler.ru/search?query={q}",
-   "st": "unc",
-   "desc": "Rosyjski portal z wyszukiwarką, działający od 1996 r.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "seznam",
-   "name": "Seznam",
-   "group": "Regionalne i narodowe",
-   "q": "https://search.seznam.cz/?q={q}",
-   "st": "ok",
-   "desc": "Czeski portal i wyszukiwarka (1996) z mocnym indeksem źródeł czeskojęzycznych.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "eniro",
-   "name": "Eniro",
-   "group": "Regionalne i narodowe",
-   "q": "https://www.eniro.se/query?q={q}",
-   "st": "unc",
-   "desc": "Szwedzka wyszukiwarka lokalna firm, osób i map.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "naver",
-   "name": "Naver",
-   "group": "Regionalne i narodowe",
-   "q": "https://search.naver.com/search.naver?query={q}",
-   "st": "unt",
-   "desc": "Dominująca wyszukiwarka i portal Korei Południowej (1999).",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "daum",
-   "name": "Daum",
-   "group": "Regionalne i narodowe",
-   "q": "https://search.daum.net/search?q={q}",
-   "st": "ok",
-   "desc": "Drugi koreański portal z wyszukiwarką (1995).",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "goo",
-   "name": "goo",
-   "group": "Regionalne i narodowe",
-   "q": "https://search.goo.ne.jp/web.jsp?MT={q}",
-   "st": "unt",
-   "desc": "Japoński portal z wyszukiwarką obsługującą różne systemy pisma japońskiego.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "andi",
-   "name": "Andi Search",
-   "group": "AI i nowe wyszukiwarki",
-   "q": "https://andisearch.com/?query={q}",
-   "st": "ok",
-   "desc": "Czatowa wyszukiwarka bez reklam i śledzenia; odpowiedź ze źródłem, bez konta.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "genspark",
-   "name": "Genspark",
-   "group": "AI i nowe wyszukiwarki",
-   "q": "https://www.genspark.ai/search?query={q}",
-   "st": "login",
-   "desc": "Początkowo strona-odpowiedź z wielu modeli, obecnie przestrzeń robocza agentów AI.",
-   "acct": true,
-   "paid": false
-  },
-  {
-   "id": "morphic",
-   "name": "Morphic",
-   "group": "AI i nowe wyszukiwarki",
-   "q": "https://chat.morphic.sh/search?q={q}",
-   "st": "ok",
-   "desc": "Otwartoźródłowa alternatywa Perplexity z „generatywnym UI”; publiczna instancja bez logowania.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "exa",
-   "name": "Exa",
-   "group": "AI i nowe wyszukiwarki",
-   "q": "https://exa.ai/search?q={q}",
-   "st": "login",
-   "desc": "Semantyczna wyszukiwarka i API dla modeli i agentów; Websets zwracają tabele encji.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "yep",
-   "name": "Yep",
-   "group": "AI i nowe wyszukiwarki",
-   "q": "https://yep.com/?q={q}",
-   "st": "ok",
-   "desc": "Wyszukiwarka Ahrefs z własnym indeksem (ok. 100 mld stron); site: działa, cudzysłów nie.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "duckduckgo",
-   "name": "DuckDuckGo",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://duckduckgo.com/?q={q}",
-   "st": "ok",
-   "desc": "Wyniki z ponad 400 źródeł (głównie Bing) bez profilowania; ponad 13 tys. skrótów !bang.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "brave",
-   "name": "Brave Search",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://search.brave.com/search?q={q}",
-   "st": "ok",
-   "desc": "Własny niezależny indeks; Goggles zmieniają ranking, !bangs przekierowują do innych serwisów.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "kagi",
-   "name": "Kagi",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://kagi.com/search?q={q}",
-   "st": "captcha",
-   "desc": "Płatna wyszukiwarka bez reklam; operatory, tryb Verbatim, własne indeksy Teclis i TinyGem.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "startpage",
-   "name": "Startpage",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.startpage.com/sp/search?query={q}",
-   "st": "ok",
-   "desc": "Pośrednik do wyników Google bez przekazywania danych użytkownika; podgląd „Anonymous View”.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "qwant",
-   "name": "Qwant",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.qwant.com/?q={q}",
-   "st": "ok",
-   "desc": "Francuska wyszukiwarka (2013) bez profilowania, w dużej mierze na indeksie Binga.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "metager",
-   "name": "MetaGer",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://metager.org/meta/meta.ger3?eingabe={q}",
-   "st": "unc",
-   "desc": "Niemiecka metawyszukiwarka non-profit (SUMA-EV); wyniki otwierane przez proxy, wymaga klucza.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "mojeek",
-   "name": "Mojeek",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.mojeek.com/search?q={q}",
-   "st": "captcha",
-   "desc": "Brytyjska wyszukiwarka z własnym crawlerem i indeksem, bez personalizacji.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gibiru",
-   "name": "Gibiru",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://gibiru.com/results.html?q={q}",
-   "st": "ok",
-   "desc": "Amerykański prywatnościowy frontend reklamowany jako „uncensored”.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "shodan",
-   "name": "Shodan",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://www.shodan.io/search?query={q}",
-   "st": "ok",
-   "desc": "Skanuje adresy IP, porty i bannery; największa baza urządzeń podłączonych do internetu.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "censys",
-   "name": "Censys",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://platform.censys.io/search?q={q}",
-   "st": "ok",
-   "desc": "Skany hostów IPv4/IPv6 i certyfikatów TLS; dokładne mapowanie infrastruktury.",
-   "acct": true,
-   "paid": false
-  },
-  {
-   "id": "fofa",
-   "name": "FOFA",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://en.fofa.info/result?qbase64={b64}",
-   "st": "unt",
-   "desc": "Duża baza reguł fingerprintów do mapowania powierzchni ataku.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "greynoise",
-   "name": "GreyNoise",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://viz.greynoise.io/query?gnql={q}",
-   "st": "ok",
-   "desc": "Pasywne sensory klasyfikują ruch skanujący i odsiewają szum z alertów.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "cirt",
-   "name": "CIRT.net Passwords",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://cirt.net/passwords?criteria={q}",
-   "st": "ok",
-   "desc": "Baza haseł domyślnych: 531 producentów, ponad 2100 haseł.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "dehashed",
-   "name": "DeHashed",
-   "group": "Wycieki danych",
-   "q": "https://dehashed.com/search?query={q}",
-   "st": "login",
-   "desc": "Wyszukiwanie po e-mailu, nazwisku, IP i telefonie; pełny dostęp płatny.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "grepapp",
-   "name": "grep.app",
-   "group": "Kod i technologie",
-   "q": "https://grep.app/search?q={q}",
-   "st": "ok",
-   "desc": "Szybkie wyszukiwanie regex w milionach repozytoriów GitHub.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "githubcode",
-   "name": "GitHub Code Search",
-   "group": "Kod i technologie",
-   "q": "https://github.com/search?type=code&q={q}",
-   "st": "login",
-   "desc": "Kod w repozytoriach GitHub: regex, symbole, ścieżki.",
-   "acct": true,
-   "paid": false
-  },
-  {
-   "id": "sourcegraph",
-   "name": "Sourcegraph",
-   "group": "Kod i technologie",
-   "q": "https://sourcegraph.com/search?q=context:global+{q}",
-   "st": "ok",
-   "desc": "Wyszukiwanie i analiza kodu w ponad 2 mln publicznych repozytoriów.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "nerdydata",
-   "name": "NerdyData",
-   "group": "Kod i technologie",
-   "q": "https://www.nerdydata.com/search?query={q}",
-   "st": "ok",
-   "desc": "Kod źródłowy stron WWW (HTML, JS, CSS): np. identyfikatory Analytics i piksele.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "publicwww",
-   "name": "PublicWWW",
-   "group": "Kod i technologie",
-   "q": "https://publicwww.com/websites/{q}/",
-   "st": "ok",
-   "desc": "Fragmenty kodu w ok. 970 mln stron; wiąże witryny wspólnym kodem.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "livegrep",
-   "name": "Livegrep",
-   "group": "Kod i technologie",
-   "q": "https://livegrep.com/search/linux?q={q}",
-   "st": "unc",
-   "desc": "Błyskawiczne wyszukiwanie regex w wybranych repozytoriach.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "searchfox",
-   "name": "Searchfox",
-   "group": "Kod i technologie",
-   "q": "https://searchfox.org/mozilla-central/search?q={q}",
-   "st": "ok",
-   "desc": "Następca Mozilla DXR: indeks kodu Firefoksa z odwołaniami do symboli.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "grayhat",
-   "name": "GrayhatWarfare",
-   "group": "Infrastruktura, IoT, chmury",
-   "q": "https://buckets.grayhatwarfare.com/results/{q}",
-   "st": "ok",
-   "desc": "Pliki w otwartych zasobnikach AWS S3, Azure, GCP i DigitalOcean.",
-   "acct": false,
-   "paid": true
-  },
-  {
-   "id": "findsounds",
-   "name": "FindSounds",
-   "group": "Wertykalne",
-   "q": "https://www.findsounds.com/ISAPI/search.dll?keywords={q}",
-   "st": "ok",
-   "desc": "Efekty dźwiękowe i próbki instrumentów w formatach WAV, AIFF, AU.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "joeant",
-   "name": "JoeAnt",
-   "group": "Katalogi, listy, archiwa",
-   "q": "https://www.joeant.com/search?q={q}",
-   "st": "empty",
-   "desc": "Ręcznie moderowany katalog z naciskiem na zasoby biznesowe.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "ecosia",
-   "name": "Ecosia",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://www.ecosia.org/search?q={q}",
-   "st": "ok",
-   "desc": "Niemiecka wyszukiwarka finansująca nasadzenia drzew; wyniki głównie z zewnętrznych indeksów.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "carrot2",
-   "name": "Carrot2",
-   "group": "Wyszukiwarki ogólne",
-   "q": "https://search.carrot2.org/#/search/web/{q}/treemap",
-   "st": "ok",
-   "desc": "Grupuje wyniki w klastry tematyczne algorytmami Lingo, STC i k-means.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "boardreader",
-   "name": "Boardreader",
-   "group": "Fora i pastebiny",
-   "q": "https://boardreader.com/s/{q}.html",
-   "st": "empty",
-   "desc": "Wyszukiwarka treści forów dyskusyjnych (SocialGist).",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "ghdb",
-   "name": "Google Hacking Database",
-   "group": "Dorki i operatory",
-   "q": "https://www.exploit-db.com/google-hacking-database?q={q}",
-   "st": "unc",
-   "desc": "Baza gotowych dorków Exploit-DB (OffSec) według kategorii.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gimages",
-   "name": "Grafika Google",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://www.google.com/search?tbm=isch&q={q}",
-   "st": "ok",
-   "desc": "Obrazy z filtrami rozmiaru, koloru, typu, czasu i licencji.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gnews",
-   "name": "Google News",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://news.google.com/search?q={q}",
-   "st": "consent",
-   "desc": "Agregator wiadomości grupujący relacje o tym samym wydarzeniu.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gbooks",
-   "name": "Google Books",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://www.google.com/search?tbm=bks&q={q}",
-   "st": "ok",
-   "desc": "Treść ponad 40 mln książek w ponad 400 językach.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "ngram",
-   "name": "Ngram Viewer",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://books.google.com/ngrams/graph?content={q}",
-   "st": "unt",
-   "desc": "Częstość słów i fraz w korpusie książek w czasie.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gscholar",
-   "name": "Google Scholar",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://scholar.google.com/scholar?q={q}",
-   "st": "limit",
-   "desc": "Literatura naukowa, prace dyplomowe, orzeczenia; „Cytowane przez”.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gpatents",
-   "name": "Google Patents",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://patents.google.com/?q={q}",
-   "st": "ok",
-   "desc": "Ponad 120 mln publikacji patentowych z ponad 100 urzędów.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gdataset",
-   "name": "Dataset Search",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://datasetsearch.research.google.com/search?query={q}",
-   "st": "ok",
-   "desc": "Ponad 45 mln zbiorów danych z ponad 13 tys. witryn.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "garts",
-   "name": "Google Arts & Culture",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://artsandculture.google.com/search?q={q}",
-   "st": "ok",
-   "desc": "Zbiory muzeów i archiwów; identyfikacja obiektów i kontekst historyczny.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gmaps",
-   "name": "Google Maps",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://www.google.com/maps/search/{q}",
-   "st": "consent",
-   "desc": "Miejsca, firmy i adresy z profilami, opiniami i Street View.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gshopping",
-   "name": "Google Shopping",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://www.google.com/search?tbm=shop&q={q}",
-   "st": "ok",
-   "desc": "Oferty produktów od sprzedawców w ekosystemie Google.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "gtrends",
-   "name": "Google Trends",
-   "group": "Google – usługi wyspecjalizowane",
-   "q": "https://trends.google.com/trends/explore?q={q}",
-   "st": "ok",
-   "desc": "Względna popularność zapytań (skala 0–100) od 2004 r. według regionu i kategorii.",
-   "acct": false,
-   "paid": false
-  },
-  {
-   "id": "wikipedia",
-   "name": "Wikipedia",
-   "group": "Wertykalne",
-   "q": "https://en.wikipedia.org/w/index.php?search={q}",
-   "st": "ok",
-   "desc": "Wyszukiwarka encyklopedii; API dostępne bez klucza.",
-   "acct": false,
-   "paid": false
-  }
- ]
+  "source": "C.A.T. 8.73 MultiSearch catalog.js",
+  "groups": [
+    "General search engines",
+    "Regional and national",
+    "AI and new search engines",
+    "Google – specialised services",
+    "Code and technology",
+    "Infrastructure, IoT, clouds",
+    "Data leaks",
+    "Dorks and operators",
+    "Forums and pastebins",
+    "Decentralised",
+    "Vertical",
+    "Directories, lists, archives"
+  ],
+  "engines": [
+    {
+      "id": "google",
+      "name": "Google",
+      "group": "General search engines",
+      "q": "https://www.google.com/search?q={q}",
+      "st": "ok",
+      "desc": "The largest web index (officially \"hundreds of billions\" of pages); about 89–90% of the global search market.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "bing",
+      "name": "Bing",
+      "group": "General search engines",
+      "q": "https://www.bing.com/search?q={q}",
+      "st": "ok",
+      "desc": "Microsoft's search engine; its index powers Yahoo! and much of DuckDuckGo.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo! Search",
+      "group": "General search engines",
+      "q": "https://search.yahoo.com/search?p={q}",
+      "st": "ok",
+      "desc": "Since 2010 results come mainly from Bing; Yahoo publishes no data on its own index.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "etools",
+      "name": "eTools.ch",
+      "group": "General search engines",
+      "q": "https://www.etools.ch/search.do?query={q}",
+      "st": "unc",
+      "desc": "Swiss metasearch engine; combines results of a dozen engines and lets you browse each one separately.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "dogpile",
+      "name": "Dogpile",
+      "group": "General search engines",
+      "q": "https://www.dogpile.com/serp?q={q}",
+      "st": "ok",
+      "desc": "Metasearch engine from 1995 (System1) combining results of Google, Bing, Yahoo! and others.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "fourget",
+      "name": "4get",
+      "group": "General search engines",
+      "q": "https://4get.ca/web?s={q}",
+      "st": "empty",
+      "desc": "Open-source search proxy: results from a chosen engine (Brave, Mojeek, Marginalia, Baidu etc.) without tracking.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "metacrawler",
+      "name": "MetaCrawler",
+      "group": "General search engines",
+      "q": "https://www.metacrawler.com/serp?q={q}",
+      "st": "captcha",
+      "desc": "One of the oldest metasearch engines (1995), now running on System1 infrastructure.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "izito",
+      "name": "iZito",
+      "group": "General search engines",
+      "q": "https://www.izito.com/search?q={q}",
+      "st": "captcha",
+      "desc": "Dutch metasearch engine (Visymo) aggregating Google, Bing, Yahoo! and Yandex results.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "zapmeta",
+      "name": "ZapMeta",
+      "group": "General search engines",
+      "q": "https://www.zapmeta.com/search?q={q}",
+      "st": "captcha",
+      "desc": "Visymo metasearch engine organising results from Google, Bing, YouTube, Wikipedia and others.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "metaeureka",
+      "name": "MetaEureka",
+      "group": "General search engines",
+      "q": "https://www.metaeureka.com/search?q={q}",
+      "st": "unt",
+      "desc": "Metasearch engine querying several databases at once; interface from 2008.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "udm14",
+      "name": "udm=14",
+      "group": "General search engines",
+      "q": "https://www.google.com/search?q={q}&udm=14",
+      "st": "ok",
+      "desc": "Shortcut to Google's \"Web\" view: the &udm=14 parameter removes AI Overviews and panels, leaving a list of links.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "millionshort",
+      "name": "Million Short",
+      "group": "General search engines",
+      "q": "https://millionshort.com/search?keywords={q}",
+      "st": "login",
+      "desc": "Removes the most popular sites (up to a million) from results, revealing lesser-known pages.",
+      "acct": true,
+      "paid": false
+    },
+    {
+      "id": "marginalia",
+      "name": "Marginalia Search",
+      "group": "General search engines",
+      "q": "https://marginalia-search.com/search?query={q}",
+      "st": "ok",
+      "desc": "Independent index of small, non-commercial pages ignored by Google.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu",
+      "group": "Regional and national",
+      "q": "https://www.baidu.com/s?wd={q}",
+      "st": "ok",
+      "desc": "The largest search engine in China (2000); results filtered according to PRC government guidelines.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "so360",
+      "name": "360 Search",
+      "group": "Regional and national",
+      "q": "https://www.so.com/s?q={q}",
+      "st": "ok",
+      "desc": "China's second search engine (Qihoo 360, 2012), formerly Haosou.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "sogou",
+      "name": "Sogou",
+      "group": "Regional and national",
+      "q": "https://www.sogou.com/web?query={q}",
+      "st": "captcha",
+      "desc": "Tencent search engine indexing articles and official accounts from Weixin/WeChat.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "yandex_ru",
+      "name": "Yandex (ya.ru)",
+      "group": "Regional and national",
+      "q": "https://ya.ru/search/?text={q}",
+      "st": "captcha",
+      "desc": "Russian entry point to Yandex; links on the Roskomnadzor register are removed automatically.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "yandex_com",
+      "name": "Yandex (yandex.com)",
+      "group": "Regional and national",
+      "q": "https://yandex.com/search/?text={q}",
+      "st": "captcha",
+      "desc": "International version of Yandex; does not bypass Russian compliance mechanisms.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "rambler",
+      "name": "Rambler",
+      "group": "Regional and national",
+      "q": "https://nova.rambler.ru/search?query={q}",
+      "st": "unc",
+      "desc": "Russian portal with a search engine, running since 1996.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "seznam",
+      "name": "Seznam",
+      "group": "Regional and national",
+      "q": "https://search.seznam.cz/?q={q}",
+      "st": "ok",
+      "desc": "Czech portal and search engine (1996) with a strong index of Czech-language sources.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "eniro",
+      "name": "Eniro",
+      "group": "Regional and national",
+      "q": "https://www.eniro.se/query?q={q}",
+      "st": "unc",
+      "desc": "Swedish local search for businesses, people and maps.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "naver",
+      "name": "Naver",
+      "group": "Regional and national",
+      "q": "https://search.naver.com/search.naver?query={q}",
+      "st": "unt",
+      "desc": "The dominant search engine and portal of South Korea (1999).",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "daum",
+      "name": "Daum",
+      "group": "Regional and national",
+      "q": "https://search.daum.net/search?q={q}",
+      "st": "ok",
+      "desc": "Second Korean portal with a search engine (1995).",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "goo",
+      "name": "goo",
+      "group": "Regional and national",
+      "q": "https://search.goo.ne.jp/web.jsp?MT={q}",
+      "st": "unt",
+      "desc": "Japanese portal with a search engine supporting the different Japanese writing systems.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "andi",
+      "name": "Andi Search",
+      "group": "AI and new search engines",
+      "q": "https://andisearch.com/?query={q}",
+      "st": "ok",
+      "desc": "Chat-style search engine without ads or tracking; answers with sources, no account needed.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "genspark",
+      "name": "Genspark",
+      "group": "AI and new search engines",
+      "q": "https://www.genspark.ai/search?query={q}",
+      "st": "login",
+      "desc": "Originally an answer page from multiple models, now a workspace for AI agents.",
+      "acct": true,
+      "paid": false
+    },
+    {
+      "id": "morphic",
+      "name": "Morphic",
+      "group": "AI and new search engines",
+      "q": "https://chat.morphic.sh/search?q={q}",
+      "st": "ok",
+      "desc": "Open-source AI answer engine with a \"generative UI\"; public instance without login.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "exa",
+      "name": "Exa",
+      "group": "AI and new search engines",
+      "q": "https://exa.ai/search?q={q}",
+      "st": "login",
+      "desc": "Semantic search engine and API for models and agents; Websets return entity tables.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "yep",
+      "name": "Yep",
+      "group": "AI and new search engines",
+      "q": "https://yep.com/?q={q}",
+      "st": "ok",
+      "desc": "Ahrefs search engine with its own index (about 100 billion pages); site: works, quotes do not.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "group": "General search engines",
+      "q": "https://duckduckgo.com/?q={q}",
+      "st": "ok",
+      "desc": "Results from over 400 sources (mainly Bing) without profiling; over 13,000 !bang shortcuts.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "brave",
+      "name": "Brave Search",
+      "group": "General search engines",
+      "q": "https://search.brave.com/search?q={q}",
+      "st": "ok",
+      "desc": "Own independent index; Goggles change the ranking, !bangs redirect to other services.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "kagi",
+      "name": "Kagi",
+      "group": "General search engines",
+      "q": "https://kagi.com/search?q={q}",
+      "st": "captcha",
+      "desc": "Paid search engine without ads; operators, Verbatim mode, own Teclis and TinyGem indexes.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "startpage",
+      "name": "Startpage",
+      "group": "General search engines",
+      "q": "https://www.startpage.com/sp/search?query={q}",
+      "st": "ok",
+      "desc": "Proxy to Google results without passing on user data; \"Anonymous View\" preview.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "qwant",
+      "name": "Qwant",
+      "group": "General search engines",
+      "q": "https://www.qwant.com/?q={q}",
+      "st": "ok",
+      "desc": "French search engine (2013) without profiling, largely based on the Bing index.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "metager",
+      "name": "MetaGer",
+      "group": "General search engines",
+      "q": "https://metager.org/meta/meta.ger3?eingabe={q}",
+      "st": "unc",
+      "desc": "German non-profit metasearch engine (SUMA-EV); results opened via proxy, requires a key.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "mojeek",
+      "name": "Mojeek",
+      "group": "General search engines",
+      "q": "https://www.mojeek.com/search?q={q}",
+      "st": "captcha",
+      "desc": "British search engine with its own crawler and index, without personalisation.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gibiru",
+      "name": "Gibiru",
+      "group": "General search engines",
+      "q": "https://gibiru.com/results.html?q={q}",
+      "st": "ok",
+      "desc": "American privacy front end advertised as \"uncensored\".",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "shodan",
+      "name": "Shodan",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://www.shodan.io/search?query={q}",
+      "st": "ok",
+      "desc": "Scans IP addresses, ports and banners; the largest database of internet-connected devices.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "censys",
+      "name": "Censys",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://platform.censys.io/search?q={q}",
+      "st": "ok",
+      "desc": "Scans of IPv4/IPv6 hosts and TLS certificates; precise infrastructure mapping.",
+      "acct": true,
+      "paid": false
+    },
+    {
+      "id": "fofa",
+      "name": "FOFA",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://en.fofa.info/result?qbase64={b64}",
+      "st": "unt",
+      "desc": "Large fingerprint rule base for attack-surface mapping.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "greynoise",
+      "name": "GreyNoise",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://viz.greynoise.io/query?gnql={q}",
+      "st": "ok",
+      "desc": "Passive sensors classify scanning traffic and filter noise out of alerts.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "cirt",
+      "name": "CIRT.net Passwords",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://cirt.net/passwords?criteria={q}",
+      "st": "ok",
+      "desc": "Default password database: 531 vendors, over 2,100 passwords.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "dehashed",
+      "name": "DeHashed",
+      "group": "Data leaks",
+      "q": "https://dehashed.com/search?query={q}",
+      "st": "login",
+      "desc": "Search by e-mail, name, IP and phone; full access is paid.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "grepapp",
+      "name": "grep.app",
+      "group": "Code and technology",
+      "q": "https://grep.app/search?q={q}",
+      "st": "ok",
+      "desc": "Fast regex search across millions of GitHub repositories.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "githubcode",
+      "name": "GitHub Code Search",
+      "group": "Code and technology",
+      "q": "https://github.com/search?type=code&q={q}",
+      "st": "login",
+      "desc": "Code in GitHub repositories: regex, symbols, paths.",
+      "acct": true,
+      "paid": false
+    },
+    {
+      "id": "sourcegraph",
+      "name": "Sourcegraph",
+      "group": "Code and technology",
+      "q": "https://sourcegraph.com/search?q=context:global+{q}",
+      "st": "ok",
+      "desc": "Code search and analysis across over 2 million public repositories.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "nerdydata",
+      "name": "NerdyData",
+      "group": "Code and technology",
+      "q": "https://www.nerdydata.com/search?query={q}",
+      "st": "ok",
+      "desc": "Website source code (HTML, JS, CSS): e.g. Analytics IDs and pixels.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "publicwww",
+      "name": "PublicWWW",
+      "group": "Code and technology",
+      "q": "https://publicwww.com/websites/{q}/",
+      "st": "ok",
+      "desc": "Code snippets in about 970 million pages; links sites through shared code.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "livegrep",
+      "name": "Livegrep",
+      "group": "Code and technology",
+      "q": "https://livegrep.com/search/linux?q={q}",
+      "st": "unc",
+      "desc": "Instant regex search in selected repositories.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "searchfox",
+      "name": "Searchfox",
+      "group": "Code and technology",
+      "q": "https://searchfox.org/mozilla-central/search?q={q}",
+      "st": "ok",
+      "desc": "Successor of Mozilla DXR: Firefox code index with symbol references.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "grayhat",
+      "name": "GrayhatWarfare",
+      "group": "Infrastructure, IoT, clouds",
+      "q": "https://buckets.grayhatwarfare.com/results/{q}",
+      "st": "ok",
+      "desc": "Files in open AWS S3, Azure, GCP and DigitalOcean buckets.",
+      "acct": false,
+      "paid": true
+    },
+    {
+      "id": "findsounds",
+      "name": "FindSounds",
+      "group": "Vertical",
+      "q": "https://www.findsounds.com/ISAPI/search.dll?keywords={q}",
+      "st": "ok",
+      "desc": "Sound effects and instrument samples in WAV, AIFF and AU formats.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "joeant",
+      "name": "JoeAnt",
+      "group": "Directories, lists, archives",
+      "q": "https://www.joeant.com/search?q={q}",
+      "st": "empty",
+      "desc": "Hand-moderated directory focused on business resources.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "ecosia",
+      "name": "Ecosia",
+      "group": "General search engines",
+      "q": "https://www.ecosia.org/search?q={q}",
+      "st": "ok",
+      "desc": "German search engine funding tree planting; results mainly from external indexes.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "carrot2",
+      "name": "Carrot2",
+      "group": "General search engines",
+      "q": "https://search.carrot2.org/#/search/web/{q}/treemap",
+      "st": "ok",
+      "desc": "Groups results into topical clusters with the Lingo, STC and k-means algorithms.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "boardreader",
+      "name": "Boardreader",
+      "group": "Forums and pastebins",
+      "q": "https://boardreader.com/s/{q}.html",
+      "st": "empty",
+      "desc": "Search engine for discussion forum content (SocialGist).",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "ghdb",
+      "name": "Google Hacking Database",
+      "group": "Dorks and operators",
+      "q": "https://www.exploit-db.com/google-hacking-database?q={q}",
+      "st": "unc",
+      "desc": "Exploit-DB (OffSec) database of ready-made dorks by category.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gimages",
+      "name": "Grafika Google",
+      "group": "Google – specialised services",
+      "q": "https://www.google.com/search?tbm=isch&q={q}",
+      "st": "ok",
+      "desc": "Images with filters for size, colour, type, time and licence.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gnews",
+      "name": "Google News",
+      "group": "Google – specialised services",
+      "q": "https://news.google.com/search?q={q}",
+      "st": "consent",
+      "desc": "News aggregator grouping coverage of the same event.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gbooks",
+      "name": "Google Books",
+      "group": "Google – specialised services",
+      "q": "https://www.google.com/search?tbm=bks&q={q}",
+      "st": "ok",
+      "desc": "Full text of over 40 million books in over 400 languages.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "ngram",
+      "name": "Ngram Viewer",
+      "group": "Google – specialised services",
+      "q": "https://books.google.com/ngrams/graph?content={q}",
+      "st": "unt",
+      "desc": "Frequency of words and phrases in a book corpus over time.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gscholar",
+      "name": "Google Scholar",
+      "group": "Google – specialised services",
+      "q": "https://scholar.google.com/scholar?q={q}",
+      "st": "limit",
+      "desc": "Scholarly literature, theses, court rulings; \"Cited by\".",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gpatents",
+      "name": "Google Patents",
+      "group": "Google – specialised services",
+      "q": "https://patents.google.com/?q={q}",
+      "st": "ok",
+      "desc": "Over 120 million patent publications from over 100 offices.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gdataset",
+      "name": "Dataset Search",
+      "group": "Google – specialised services",
+      "q": "https://datasetsearch.research.google.com/search?query={q}",
+      "st": "ok",
+      "desc": "Over 45 million datasets from over 13,000 sites.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "garts",
+      "name": "Google Arts & Culture",
+      "group": "Google – specialised services",
+      "q": "https://artsandculture.google.com/search?q={q}",
+      "st": "ok",
+      "desc": "Museum and archive collections; object identification and historical context.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gmaps",
+      "name": "Google Maps",
+      "group": "Google – specialised services",
+      "q": "https://www.google.com/maps/search/{q}",
+      "st": "consent",
+      "desc": "Places, businesses and addresses with profiles, reviews and Street View.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gshopping",
+      "name": "Google Shopping",
+      "group": "Google – specialised services",
+      "q": "https://www.google.com/search?tbm=shop&q={q}",
+      "st": "ok",
+      "desc": "Product offers from sellers in the Google ecosystem.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "gtrends",
+      "name": "Google Trends",
+      "group": "Google – specialised services",
+      "q": "https://trends.google.com/trends/explore?q={q}",
+      "st": "ok",
+      "desc": "Relative popularity of queries (0–100 scale) since 2004 by region and category.",
+      "acct": false,
+      "paid": false
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia",
+      "group": "Vertical",
+      "q": "https://en.wikipedia.org/w/index.php?search={q}",
+      "st": "ok",
+      "desc": "Encyclopedia search; API available without a key.",
+      "acct": false,
+      "paid": false
+    }
+  ]
 }

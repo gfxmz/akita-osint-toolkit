@@ -1,4 +1,4 @@
-// Edytor notatek: CodeMirror 6 z Markdown, motyw w odcieniach szarości, [[wikilinki]] wyróżnione.
+// Note editor: CodeMirror 6 with Markdown, greyscale theme, [[wikilinks]] highlighted.
 import { markdown } from "@codemirror/lang-markdown";
 import { yamlFrontmatter } from "@codemirror/lang-yaml";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";

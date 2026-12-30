@@ -1,6 +1,6 @@
-"""Sekrety narzędzi (klucze API, sesje). Windows: Menedżer poświadczeń (CredWriteW/CredReadW),
-cel `AKITA/<grupa>/<NAZWA>`. Inne systemy: plik JSON z prawami 0600 w AKITA_HOME (do czasu
-integracji z Secret Service / Keychain w KM3). Wartości nigdy nie trafiają do LogVault ani do HUB."""
+"""Tool secrets (API keys, sessions). Windows: Credential Manager (CredWriteW/CredReadW),
+target `AKITA/<group>/<NAME>`. Other systems: a JSON file with 0600 permissions in AKITA_HOME (until
+Secret Service / Keychain integration lands). Values never reach LogVault or the HUB."""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 
 def _target(group: str, name: str) -> str:
     if not NAME_RE.fullmatch(group) or not NAME_RE.fullmatch(name):
-        raise AkitaError("Nazwa grupy/sekretu: litery, cyfry, _ . - (do 64 znaków)")
+        raise AkitaError("Group/secret name: letters, digits, _ . - (up to 64 characters)")
     return f"{PREFIX}{group}/{name}"
 
 
@@ -48,7 +48,7 @@ if os.name == "nt":
         c = _CRED(Type=1, TargetName=target, CredentialBlobSize=len(blob),
                   CredentialBlob=ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)), Persist=2, UserName="akita")
         if not _adv.CredWriteW(ctypes.byref(c), 0):
-            raise AkitaError(f"CredWriteW: błąd {ctypes.get_last_error()}")
+            raise AkitaError(f"CredWriteW: error {ctypes.get_last_error()}")
 
     def _get(target: str) -> str | None:
         p = _PC()
@@ -73,7 +73,7 @@ if os.name == "nt":
             _adv.CredFree(arr)
 else:
     def _file():
-        return Paths.resolve().home / "sekrety.json"
+        return Paths.resolve().home / "secrets.json"
 
     def _load() -> dict:
         try:
@@ -102,7 +102,7 @@ else:
 
 def set_secret(group: str, name: str, value: str) -> dict:
     if not value:
-        raise AkitaError("Pusta wartość sekretu")
+        raise AkitaError("Empty secret value")
     _set(_target(group, name), value)
     return {"group": group, "name": name, "stored": True}
 

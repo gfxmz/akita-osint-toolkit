@@ -1,18 +1,18 @@
-"""Tablica sprawy i proces dochodzenia (Protokół z Berkeley + cykl wywiadowczy).
+"""Case board and investigation process (Berkeley Protocol + intelligence cycle).
 
-Wspólny model dla HUB i CLI. Stan sprawy: <AKITA_HOME>/tablica/<sprawa>.json.
-Każda zmiana trafia do LogVault z etapem procesu (pole "etap"), więc dziennik
-dokumentuje przebieg dochodzenia faza po fazie (Berkeley Protocol, §140).
+Shared model for the HUB, the CLI and the TUI. Case state: <AKITA_HOME>/board/<case>.json.
+Every change is written to LogVault with the process stage (field "stage"), so the log
+documents the investigation phase by phase (Berkeley Protocol, §140).
 
-Etapy:
-  0 plan          – pytania badawcze, zakres, hipotezy, ograniczenia
-  1 rozpoznanie   – wyszukiwanie i monitorowanie
-  2 ocena         – ocena wstępna: zbierać czy nie (minimalizacja danych)
-  3 zbieranie     – zrzuty, HTML, wyniki narzędzi
-  4 zabezpieczenie– SHA-256, LogVault, znaczniki czasu RFC 3161
-  5 weryfikacja   – źródło, plik, treść (kod Admiralicji A–F / 1–6)
-  6 analiza       – graf, mapa, oś czasu, hipotezy, luki
-  7 raport        – wnioski z odniesieniami do dowodów
+Stages:
+  0 plan          – research questions, scope, hypotheses, limits
+  1 recon         – searching and monitoring
+  2 triage        – preliminary assessment: collect or not (data minimisation)
+  3 collection    – screenshots, HTML, tool results
+  4 preservation  – SHA-256, LogVault, RFC 3161 timestamps
+  5 verification  – source, file, content (Admiralty code A–F / 1–6)
+  6 analysis      – graph, map, timeline, hypotheses, gaps
+  7 report        – conclusions referencing evidence
 """
 from __future__ import annotations
 
@@ -24,21 +24,57 @@ from pathlib import Path
 from .core import AkitaError, Engine, now, slugify
 
 STAGES = [
-    ("plan", "Plan"), ("rozpoznanie", "Rozpoznanie"), ("ocena", "Ocena wstępna"), ("zbieranie", "Zbieranie"),
-    ("zabezpieczenie", "Zabezpieczenie"), ("weryfikacja", "Weryfikacja"), ("analiza", "Analiza"), ("raport", "Raport"),
+    ("plan", "Plan"), ("recon", "Reconnaissance"), ("triage", "Triage"), ("collection", "Collection"),
+    ("preservation", "Preservation"), ("verification", "Verification"), ("analysis", "Analysis"), ("report", "Report"),
 ]
 STAGE_IDS = [s for s, _ in STAGES]
-COLUMNS = {"todo": "Do zrobienia", "doing": "W toku", "done": "Ustalone"}
+COLUMNS = {"todo": "To do", "doing": "In progress", "done": "Established"}
 SOURCE_GRADES = {
-    "A": "całkowicie wiarygodne", "B": "zazwyczaj wiarygodne", "C": "dość wiarygodne",
-    "D": "zazwyczaj niewiarygodne", "E": "niewiarygodne", "F": "nie da się ocenić",
+    "A": "completely reliable", "B": "usually reliable", "C": "fairly reliable",
+    "D": "not usually reliable", "E": "unreliable", "F": "reliability cannot be judged",
 }
 INFO_GRADES = {
-    "1": "potwierdzona innymi źródłami", "2": "prawdopodobnie prawdziwa", "3": "możliwie prawdziwa",
-    "4": "wątpliwa", "5": "nieprawdopodobna", "6": "nie da się ocenić",
+    "1": "confirmed by other sources", "2": "probably true", "3": "possibly true",
+    "4": "doubtful", "5": "improbable", "6": "truth cannot be judged",
 }
-VERDICTS = ("w toku", "zweryfikowany", "odrzucony")
-PIN_KINDS = ("notatka", "dowod", "url", "osoba", "konto", "domena", "ip", "miejsce", "wynik", "tekst")
+VERDICTS = ("in progress", "verified", "rejected")
+HYPOTHESIS_STATUS = ("open", "confirmed", "refuted")
+PIN_KINDS = ("note", "evidence", "url", "person", "account", "domain", "ip", "place", "result", "text")
+
+# Values stored by versions before 0.1-alpha.1 (Polish) → current identifiers.
+LEGACY = {
+    "rozpoznanie": "recon", "ocena": "triage", "zbieranie": "collection", "zabezpieczenie": "preservation",
+    "weryfikacja": "verification", "analiza": "analysis", "raport": "report",
+    "w toku": "in progress", "zweryfikowany": "verified", "odrzucony": "rejected",
+    "otwarta": "open", "potwierdzona": "confirmed", "obalona": "refuted",
+    "do oceny": "pending", "zbierz": "collect", "odrzucone": "rejected",
+    "notatka": "note", "dowod": "evidence", "osoba": "person", "konto": "account", "domena": "domain",
+    "miejsce": "place", "wynik": "result", "tekst": "text",
+}
+
+
+def migrate_board(d: dict) -> dict:
+    """Upgrade a board saved by an older (Polish) version in place."""
+    pl = d.get("plan") or {}
+    for old, new in (("pytania", "questions"), ("zakres", "scope"), ("hipotezy", "hypotheses"), ("ograniczenia", "limits")):
+        if old in pl:
+            pl.setdefault(new, pl.pop(old))
+    for h in pl.get("hypotheses") or []:
+        if "tekst" in h:
+            h.setdefault("text", h.pop("tekst"))
+        h["status"] = LEGACY.get(h.get("status"), h.get("status"))
+    d["plan"] = pl
+    for t in d.get("tasks") or []:
+        t["stage"] = LEGACY.get(t.get("stage"), t.get("stage"))
+    for p in d.get("pins") or []:
+        p["kind"] = LEGACY.get(p.get("kind"), p.get("kind"))
+    for x in d.get("triage") or []:
+        x["status"] = LEGACY.get(x.get("status"), x.get("status"))
+    for c in (d.get("verify") or {}).values():
+        c["verdict"] = LEGACY.get(c.get("verdict"), c.get("verdict"))
+    if d.get("format") == "akita-tablica/1":
+        d["format"] = "akita-board/1"
+    return d
 
 
 def _id(prefix: str) -> str:
@@ -46,18 +82,19 @@ def _id(prefix: str) -> str:
 
 
 def stage_id(v) -> str:
-    """Przyjmuje numer (0–7), identyfikator albo nazwę etapu."""
+    """Accepts a number (0–7), an identifier or a stage name (current or legacy)."""
     s = str(v).strip().lower()
+    s = LEGACY.get(s, s)
     if s.isdigit() and int(s) < len(STAGES):
         return STAGE_IDS[int(s)]
     for sid, name in STAGES:
         if s in (sid, name.lower()):
             return sid
-    raise AkitaError(f"Nieznany etap: {v!r} (dozwolone 0–7 albo {', '.join(STAGE_IDS)})")
+    raise AkitaError(f"Unknown stage: {v!r} (allowed 0–7 or {', '.join(STAGE_IDS)})")
 
 
 def empty_board() -> dict:
-    return {"format": "akita-tablica/1", "plan": {"pytania": [], "zakres": "", "hipotezy": [], "ograniczenia": ""},
+    return {"format": "akita-board/1", "plan": {"questions": [], "scope": "", "hypotheses": [], "limits": ""},
             "tasks": [], "pins": [], "triage": [], "verify": {}}
 
 
@@ -66,16 +103,18 @@ class Board:
         self.eng = eng
         self.case = case or eng.current_case()
         if not eng.get_case(self.case):
-            raise AkitaError(f"Nie ma sprawy: {self.case}")
-        self.path = eng.paths.home / "tablica" / f"{self.case}.json"
+            raise AkitaError(f"No such case: {self.case}")
+        self.path = eng.paths.home / "board" / f"{self.case}.json"
 
-    # ------------------------------------------------------------ zapis
+    # ------------------------------------------------------------ storage
     def load(self) -> dict:
         if not self.path.exists():
             return empty_board()
-        d = json.loads(self.path.read_text(encoding="utf-8"))
+        d = migrate_board(json.loads(self.path.read_text(encoding="utf-8")))
         base = empty_board()
         base.update(d)
+        for k, v in empty_board()["plan"].items():
+            base["plan"].setdefault(k, v)
         return base
 
     def _save(self, d: dict, action: str, params: dict, stage: str) -> None:
@@ -83,44 +122,45 @@ class Board:
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, self.path)
-        self.eng.log(action, {**params, "etap": stage}, case=self.case)
+        self.eng.log(action, {**params, "stage": stage}, case=self.case)
 
-    # ------------------------------------------------------------ plan (etap 0)
-    def plan_set(self, pytania: list[str] | None = None, zakres: str | None = None,
-                 ograniczenia: str | None = None, hipoteza: str | None = None) -> dict:
+    # ------------------------------------------------------------ plan (stage 0)
+    def plan_set(self, questions: list[str] | None = None, scope: str | None = None,
+                 limits: str | None = None, hypothesis: str | None = None) -> dict:
         d = self.load()
         pl = d["plan"]
-        if pytania is not None:
-            pl["pytania"] = [q.strip() for q in pytania if q.strip()]
-        if zakres is not None:
-            pl["zakres"] = zakres.strip()
-        if ograniczenia is not None:
-            pl["ograniczenia"] = ograniczenia.strip()
-        if hipoteza:
-            pl["hipotezy"].append({"id": _id("h"), "tekst": hipoteza.strip(), "status": "otwarta", "created": now()})
-        self._save(d, "plan.set", {"pytania": len(pl["pytania"]), "hipotezy": len(pl["hipotezy"])}, "plan")
+        if questions is not None:
+            pl["questions"] = [q.strip() for q in questions if q.strip()]
+        if scope is not None:
+            pl["scope"] = scope.strip()
+        if limits is not None:
+            pl["limits"] = limits.strip()
+        if hypothesis:
+            pl["hypotheses"].append({"id": _id("h"), "text": hypothesis.strip(), "status": "open", "created": now()})
+        self._save(d, "plan.set", {"questions": len(pl["questions"]), "hypotheses": len(pl["hypotheses"])}, "plan")
         return pl
 
     def hypothesis_set(self, hid: str, status: str) -> dict:
-        if status not in ("otwarta", "potwierdzona", "obalona"):
-            raise AkitaError("Status hipotezy: otwarta | potwierdzona | obalona")
+        status = LEGACY.get(status, status)
+        if status not in HYPOTHESIS_STATUS:
+            raise AkitaError("Hypothesis status: " + " | ".join(HYPOTHESIS_STATUS))
         d = self.load()
-        h = next((x for x in d["plan"]["hipotezy"] if x["id"] == hid), None)
+        h = next((x for x in d["plan"]["hypotheses"] if x["id"] == hid or x["id"].endswith(hid)), None)
         if not h:
-            raise AkitaError(f"Nie ma hipotezy {hid}")
+            raise AkitaError(f"No hypothesis {hid}")
         h["status"], h["updated"] = status, now()
-        self._save(d, "plan.hypothesis", {"id": hid, "status": status}, "analiza")
+        self._save(d, "plan.hypothesis", {"id": h["id"], "status": status}, "analysis")
         return h
 
-    # ------------------------------------------------------------ zadania
-    def task_add(self, title: str, stage="rozpoznanie", tool: str | None = None, input: dict | None = None,
+    # ------------------------------------------------------------ tasks
+    def task_add(self, title: str, stage="recon", tool: str | None = None, input: dict | None = None,
                  column: str = "todo", note: str = "") -> dict:
         if not title.strip():
-            raise AkitaError("Zadanie musi mieć tytuł")
+            raise AkitaError("A task needs a title")
         if column not in COLUMNS:
-            raise AkitaError(f"Kolumna: {', '.join(COLUMNS)}")
+            raise AkitaError(f"Column: {', '.join(COLUMNS)}")
         d = self.load()
-        t = {"id": _id("z"), "title": title.strip(), "stage": stage_id(stage), "column": column,
+        t = {"id": _id("t"), "title": title.strip(), "stage": stage_id(stage), "column": column,
              "tool": tool or None, "input": input or {}, "job": None, "note": note, "result": "",
              "created": now(), "updated": now()}
         d["tasks"].append(t)
@@ -130,14 +170,14 @@ class Board:
     def _task(self, d: dict, tid: str) -> dict:
         t = next((x for x in d["tasks"] if x["id"] == tid or x["id"].endswith(tid)), None)
         if not t:
-            raise AkitaError(f"Nie ma zadania {tid}")
+            raise AkitaError(f"No task {tid}")
         return t
 
     def task_update(self, tid: str, **ch) -> dict:
         d = self.load()
         t = self._task(d, tid)
         if "column" in ch and ch["column"] is not None and ch["column"] not in COLUMNS:
-            raise AkitaError(f"Kolumna: {', '.join(COLUMNS)}")
+            raise AkitaError(f"Column: {', '.join(COLUMNS)}")
         if ch.get("stage") is not None:
             ch["stage"] = stage_id(ch["stage"])
         for k in ("title", "column", "stage", "note", "result", "job", "tool", "input"):
@@ -156,17 +196,17 @@ class Board:
         return {"deleted": t["id"]}
 
     def task_run(self, tid: str, route: str | None = None) -> dict:
-        """Uruchamia narzędzie zadania w tle; zadanie przechodzi do „W toku”."""
+        """Runs the task's tool in the background; the task moves to "In progress"."""
         from . import runner
         d = self.load()
         t = self._task(d, tid)
         if not t.get("tool"):
-            raise AkitaError("Zadanie nie ma przypisanego narzędzia")
+            raise AkitaError("The task has no tool assigned")
         job = runner.start_job(self.eng, t["tool"], t.get("input") or {}, case=self.case, route=route)
         return self.task_update(t["id"], column="doing", job=job["id"])
 
     def sync_jobs(self) -> int:
-        """Zadania „W toku” z zakończonym przebiegiem przechodzą do „Ustalone” (lub wracają przy błędzie)."""
+        """Tasks "In progress" whose run finished move to "Established" (or back to "To do" on failure)."""
         from . import runner
         d = self.load()
         changed = 0
@@ -180,72 +220,75 @@ class Board:
             if st.get("status") in ("done", "failed", "timeout", "cancelled"):
                 ok = st["status"] == "done"
                 t["column"] = "done" if ok else "todo"
-                t["result"] = f"{st['status']}, plików: {st.get('files', 0)}"
+                t["result"] = f"{st['status']}, files: {st.get('files', 0)}"
                 t["updated"] = now()
                 changed += 1
         if changed:
-            self._save(d, "task.sync", {"changed": changed}, "zbieranie")
+            self._save(d, "task.sync", {"changed": changed}, "collection")
         return changed
 
-    # ------------------------------------------------------------ przypięte
+    # ------------------------------------------------------------ pins
     def pin_add(self, kind: str, label: str, ref: str = "") -> dict:
+        kind = LEGACY.get(kind, kind)
         if kind not in PIN_KINDS:
-            raise AkitaError(f"Rodzaj: {', '.join(PIN_KINDS)}")
+            raise AkitaError(f"Kind: {', '.join(PIN_KINDS)}")
         d = self.load()
         p = {"id": _id("p"), "kind": kind, "label": label.strip()[:300], "ref": ref.strip()[:2000], "created": now()}
         d["pins"].append(p)
-        self._save(d, "pin.add", {"id": p["id"], "kind": kind, "label": p["label"]}, "analiza")
+        self._save(d, "pin.add", {"id": p["id"], "kind": kind, "label": p["label"]}, "analysis")
         return p
 
     def pin_delete(self, pid: str) -> dict:
         d = self.load()
         p = next((x for x in d["pins"] if x["id"] == pid or x["id"].endswith(pid)), None)
         if not p:
-            raise AkitaError(f"Nie ma przypiętego elementu {pid}")
+            raise AkitaError(f"No pinned item {pid}")
         d["pins"].remove(p)
-        self._save(d, "pin.delete", {"id": p["id"]}, "analiza")
+        self._save(d, "pin.delete", {"id": p["id"]}, "analysis")
         return {"deleted": p["id"]}
 
-    # ------------------------------------------------------------ ocena wstępna (etap 2)
+    # ------------------------------------------------------------ triage (stage 2)
     def triage_add(self, ref: str, label: str = "", source: str = "") -> dict:
         d = self.load()
-        it = {"id": _id("o"), "ref": ref.strip()[:2000], "label": (label or ref).strip()[:300], "source": source,
-              "status": "do oceny", "reason": "", "created": now(), "decided": None}
+        it = {"id": _id("r"), "ref": ref.strip()[:2000], "label": (label or ref).strip()[:300], "source": source,
+              "status": "pending", "reason": "", "created": now(), "decided": None}
         d["triage"].append(it)
-        self._save(d, "triage.add", {"id": it["id"], "ref": it["ref"]}, "rozpoznanie")
+        self._save(d, "triage.add", {"id": it["id"], "ref": it["ref"]}, "recon")
         return it
 
     def triage_decide(self, iid: str, decision: str, reason: str) -> dict:
-        if decision not in ("zbierz", "odrzuć", "odrzuc"):
-            raise AkitaError("Decyzja: zbierz | odrzuć")
+        decision = {"zbierz": "collect", "odrzuć": "reject", "odrzuc": "reject"}.get(decision, decision)
+        if decision not in ("collect", "reject"):
+            raise AkitaError("Decision: collect | reject")
         if not reason.strip():
-            raise AkitaError("Ocena wstępna wymaga uzasadnienia (istotność, proporcjonalność, prywatność)")
+            raise AkitaError("Triage requires a justification (relevance, proportionality, privacy)")
         d = self.load()
         it = next((x for x in d["triage"] if x["id"] == iid or x["id"].endswith(iid)), None)
         if not it:
-            raise AkitaError(f"Nie ma pozycji {iid}")
-        it["status"] = "zbierz" if decision == "zbierz" else "odrzucone"
+            raise AkitaError(f"No item {iid}")
+        it["status"] = "collect" if decision == "collect" else "rejected"
         it["reason"], it["decided"] = reason.strip(), now()
-        self._save(d, "triage.decide", {"id": it["id"], "decyzja": it["status"], "uzasadnienie": it["reason"]}, "ocena")
-        if it["status"] == "zbierz":
-            self.task_add(f"Zabezpiecz: {it['label']}", "zbieranie", note=it["ref"])
+        self._save(d, "triage.decide", {"id": it["id"], "decision": it["status"], "reason": it["reason"]}, "triage")
+        if it["status"] == "collect":
+            self.task_add(f"Preserve: {it['label']}", "collection", note=it["ref"])
         return it
 
-    # ------------------------------------------------------------ weryfikacja (etap 5)
+    # ------------------------------------------------------------ verification (stage 5)
     def verify_set(self, sha: str, source: str | None = None, info: str | None = None, file: str | None = None,
                    content: str | None = None, verdict: str | None = None, note: str | None = None) -> dict:
         ev = {e["sha256"]: e for e in self.eng.list_evidence(self.case)}
         full = next((s for s in ev if s == sha or s.startswith(sha)), None) if len(sha) >= 6 else None
         if not full:
-            raise AkitaError(f"Nie ma dowodu {sha} w sprawie {self.case}")
+            raise AkitaError(f"No evidence {sha} in case {self.case}")
         if source and source.upper() not in SOURCE_GRADES:
-            raise AkitaError("Ocena źródła: A–F")
+            raise AkitaError("Source grade: A–F")
         if info and str(info) not in INFO_GRADES:
-            raise AkitaError("Ocena informacji: 1–6")
+            raise AkitaError("Information grade: 1–6")
+        verdict = LEGACY.get(verdict, verdict) if verdict else verdict
         if verdict and verdict not in VERDICTS:
-            raise AkitaError(f"Werdykt: {' | '.join(VERDICTS)}")
+            raise AkitaError(f"Verdict: {' | '.join(VERDICTS)}")
         d = self.load()
-        card = d["verify"].get(full) or {"source": "", "info": "", "file": "", "content": "", "verdict": "w toku", "note": ""}
+        card = d["verify"].get(full) or {"source": "", "info": "", "file": "", "content": "", "verdict": "in progress", "note": ""}
         for k, v in (("source", source and source.upper()), ("info", info and str(info)), ("file", file),
                      ("content", content), ("verdict", verdict), ("note", note)):
             if v is not None:
@@ -253,42 +296,42 @@ class Board:
         card["updated"] = now()
         card["name"] = ev[full].get("original_name", "")
         d["verify"][full] = card
-        self._save(d, "verify.set", {"sha256": full, "ocena": f"{card['source']}{card['info']}", "werdykt": card["verdict"]},
-                   "weryfikacja")
+        self._save(d, "verify.set", {"sha256": full, "grade": f"{card['source']}{card['info']}", "verdict": card["verdict"]},
+                   "verification")
         return {"sha256": full, **card}
 
-    # ------------------------------------------------------------ stan
+    # ------------------------------------------------------------ status
     def status(self) -> dict:
         from . import runner
         self.sync_jobs()
         d = self.load()
         ev = self.eng.list_evidence(self.case)
         ver = d["verify"]
-        unverified = [e for e in ev if (ver.get(e["sha256"]) or {}).get("verdict") != "zweryfikowany"]
+        unverified = [e for e in ev if (ver.get(e["sha256"]) or {}).get("verdict") != "verified"]
         jobs = [j for j in runner.list_jobs(self.case, 50) if j.get("status") in ("running", "prepared")]
         cols = {c: sum(1 for t in d["tasks"] if t["column"] == c) for c in COLUMNS}
         per_stage = {s: sum(1 for t in d["tasks"] if t["stage"] == s and t["column"] != "done") for s in STAGE_IDS}
         counters = {
-            "plan": len(d["plan"]["pytania"]),
-            "rozpoznanie": per_stage["rozpoznanie"],
-            "ocena": sum(1 for x in d["triage"] if x["status"] == "do oceny"),
-            "zbieranie": len(jobs) + per_stage["zbieranie"],
-            "zabezpieczenie": len(ev),
-            "weryfikacja": len(unverified),
-            "analiza": sum(1 for h in d["plan"]["hipotezy"] if h["status"] == "otwarta"),
-            "raport": len(self.eng.list_notes(self.case)),
+            "plan": len(d["plan"]["questions"]),
+            "recon": per_stage["recon"],
+            "triage": sum(1 for x in d["triage"] if x["status"] == "pending"),
+            "collection": len(jobs) + per_stage["collection"],
+            "preservation": len(ev),
+            "verification": len(unverified),
+            "analysis": sum(1 for h in d["plan"]["hypotheses"] if h["status"] == "open"),
+            "report": len(self.eng.list_notes(self.case)),
         }
         warn = []
-        if not d["plan"]["pytania"]:
-            warn.append("Brak pytań badawczych (etap 0 – Plan).")
-        if counters["ocena"]:
-            warn.append(f"Czeka na ocenę wstępną: {counters['ocena']}.")
+        if not d["plan"]["questions"]:
+            warn.append("No research questions yet (stage 0 – Plan).")
+        if counters["triage"]:
+            warn.append(f"Awaiting triage: {counters['triage']}.")
         if unverified:
-            warn.append(f"Dowody bez pozytywnej weryfikacji: {len(unverified)} – nie powinny trafić do wniosków.")
-        # etap bieżący: pierwszy z zaległościami, w kolejności procesu
-        order = ["plan", "ocena", "zbieranie", "weryfikacja", "analiza"]
+            warn.append(f"Evidence without positive verification: {len(unverified)} – keep it out of conclusions.")
+        # current stage: the first one with a backlog, in process order
+        order = ["plan", "triage", "collection", "verification", "analysis"]
         current = next((s for s in order if (s == "plan" and not counters["plan"]) or (s != "plan" and counters[s])),
-                       "raport" if ev else "rozpoznanie")
+                       "report" if ev else "recon")
         return {"case": self.case, "title": self.eng.get_case(self.case)["title"], "stage": current,
                 "stages": [{"id": s, "name": n, "n": counters[s]} for s, n in STAGES],
                 "columns": cols, "jobs": jobs, "warnings": warn, "pins": len(d["pins"]),
@@ -301,39 +344,39 @@ class Board:
                 "grades": {"source": SOURCE_GRADES, "info": INFO_GRADES}}
 
 
-# ---------------------------------------------------------------- podpowiedzi
+# ---------------------------------------------------------------- suggestions
 TYPE_PATTERNS = [
     ("email", r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"),
-    ("telefon", r"^\+?[0-9][0-9 ()-]{6,18}$"),
+    ("phone", r"^\+?[0-9][0-9 ()-]{6,18}$"),
     ("ip", r"^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]{3,39}:[0-9a-fA-F]{0,4}$"),
-    ("wspolrzedne", r"^-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+$"),
+    ("coords", r"^-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+$"),
     ("url", r"^https?://\S+$"),
     ("hash", r"^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{40}$|^[0-9a-fA-F]{64}$"),
-    ("domena", r"^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}$"),
+    ("domain", r"^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}$"),
     ("nip", r"^\d{3}-?\d{3}-?\d{2}-?\d{2}$|^\d{10}$"),
     ("login", r"^@?[A-Za-z0-9._-]{2,64}$"),
 ]
 TYPE_TOOLS = {
     "email": ["holehe", "socialscan", "mailscope", "permutator"],
-    "telefon": ["phonescope", "ignorant", "tg-phone"],
+    "phone": ["phonescope", "ignorant", "tg-phone"],
     "ip": ["ipscope", "rdap", "traceroute"],
-    "wspolrzedne": ["geoconvert", "geoquery", "gnomon", "eter"],
+    "coords": ["geoconvert", "geoquery", "gnomon", "eter"],
     "url": ["linkscope", "safecheck", "timelab", "trafilatura", "socid", "gallery-dl"],
     "hash": ["filelab"],
-    "domena": ["dns", "rdap", "crtsh", "headers", "dnstwist", "puncia", "waymore", "ipscope"],
+    "domain": ["dns", "rdap", "crtsh", "headers", "dnstwist", "puncia", "waymore", "ipscope"],
     "nip": ["registrypl", "corpscope"],
     "login": ["maigret", "sherlock", "user-scanner", "linkook", "socialscan"],
 }
-TYPE_PARAM = {"email": ("email", "zapytanie", "trop"), "telefon": ("numer", "telefon", "trop"),
-              "ip": ("trop", "ip", "cel"), "url": ("url", "adres", "trop"), "domena": ("domena", "trop", "cel"),
-              "login": ("username", "login", "zapytanie"), "nip": ("nip", "trop"), "wspolrzedne": ("wspolrzedne", "trop"),
-              "hash": ("trop",)}
+TYPE_PARAM = {"email": ("email", "query", "target"), "phone": ("number", "phone", "target"),
+              "ip": ("target", "ip", "host"), "url": ("url", "address", "target"), "domain": ("domain", "target", "host"),
+              "login": ("username", "login", "query"), "nip": ("nip", "target"), "coords": ("coords", "target"),
+              "hash": ("target",)}
 
 
 def classify(value: str) -> list[str]:
     v = value.strip()
     types = [t for t, rx in TYPE_PATTERNS if re.fullmatch(rx, v)]
-    if {"domena", "email", "ip", "hash", "nip"} & set(types):
+    if {"domain", "email", "ip", "hash", "nip"} & set(types):
         types = [t for t in types if t != "login"]
     return types
 
@@ -352,9 +395,9 @@ def suggest(value: str) -> dict:
                 names = [p["name"] for p in t.get("params", [])]
                 pname = next((n for n in TYPE_PARAM.get(ty, ()) if n in names), names[0] if names else None)
                 val = v.lstrip("@") if ty == "login" else v
-                if ty == "telefon" and tid == "ignorant":
+                if ty == "phone" and tid == "ignorant":
                     digits = re.sub(r"\D", "", v)
-                    inp = {"kierunkowy": digits[:2] if v.startswith("+") else "48", "numer": digits[2:] if v.startswith("+") else digits}
+                    inp = {"country_code": digits[:2] if v.startswith("+") else "48", "number": digits[2:] if v.startswith("+") else digits}
                 else:
                     inp = {pname: val} if pname else {}
                 out.append({"tool": tid, "title": t["title"], "type": ty, "input": inp,

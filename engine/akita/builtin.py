@@ -1,5 +1,5 @@
-"""Wbudowane narzędzia AKITA (tylko biblioteka standardowa). Uruchamiane przez Runner jako
-`python -m akita.builtin <narzędzie> <wartość>`; wynik: JSON na stdout."""
+"""AKITA built-in network tools (standard library only). Run by the Runner as
+`python -m akita.builtin <tool> <value>`; output: JSON on stdout."""
 from __future__ import annotations
 
 import json
@@ -17,9 +17,9 @@ def _opener():
     import os
     ctx = ssl.create_default_context()
     if os.environ.get("AKITA_PROXY", "").startswith("socks5"):
-        # SOCKS obsługuje akita.net (patch socket.create_connection); urllib nie może sam dodawać proxy z env
+        # SOCKS is handled by akita.net (patched socket.create_connection); urllib must not add env proxies itself
         return urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx))
-    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))  # HTTP proxy z env (jeśli jest)
+    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))  # HTTP proxy from env (if any)
 
 
 def _get(url: str, method: str = "GET") -> tuple[int, dict, bytes]:
@@ -34,7 +34,7 @@ def _get(url: str, method: str = "GET") -> tuple[int, dict, bytes]:
 def dns(host: str) -> dict:
     import os
     if os.environ.get("AKITA_PROXY"):
-        raise SystemExit("dns: zapytania DNS idą z tego komputera z pominięciem proxy/Tor; użyj trasy direct")
+        raise SystemExit("dns: DNS queries leave this computer bypassing proxy/Tor; use the direct route")
     res = {}
     for fam, name in ((socket.AF_INET, "A"), (socket.AF_INET6, "AAAA")):
         try:

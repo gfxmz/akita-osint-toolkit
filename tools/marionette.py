@@ -1,4 +1,4 @@
-"""Minimalny klient Marionette (protokół zdalnego sterowania Firefox/LibreWolf) do testów HUB w osobnym profilu."""
+"""Minimal Marionette client (Firefox/LibreWolf remote control protocol) for hub tests in a separate profile."""
 from __future__ import annotations
 
 import base64

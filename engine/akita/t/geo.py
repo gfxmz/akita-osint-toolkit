@@ -1,4 +1,4 @@
-"""Grupa „Geolokalizacja i otoczenie”: GeoConvert, GeoQuery, Gnomon, Eter, Radar, Spectrum, Guardian, RayLab."""
+"""Group "Geolocation and surroundings": GeoConvert, GeoQuery, Gnomon, Eter, Radar, AIS, Spectrum, Guardian, RayLab."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ OVERPASS = "https://overpass-api.de/api/interpreter"
 BOT_UA = "AKITA/0.1 (OSINT toolkit; +https://github.com/gfxmz)"
 
 
-# ------------------------------------------------------------------ współrzędne
+# ------------------------------------------------------------------ coordinates
 def parse_coords(s: str) -> tuple[float, float]:
     s = s.strip().replace("′", "'").replace("″", '"').replace(",", " ") if not re.fullmatch(r"\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*", s) else s.replace(",", " ")
     nums = re.findall(r"-?\d+(?:\.\d+)?", s)
@@ -28,12 +28,12 @@ def parse_coords(s: str) -> tuple[float, float]:
         g = s.strip().lower()
         if re.fullmatch(r"[0-9bcdefghjkmnpqrstuvwxyz]{4,12}", g):
             return geohash_decode(g)
-        raise ValueError("Nie rozpoznano współrzędnych (DD, DMS, DM lub geohash)")
+        raise ValueError("Coordinates not recognised (DD, DMS, DM or geohash)")
     if len(hemis) >= 2:
         if hemis[0].upper() == "S": lat = -abs(lat)
         if hemis[1].upper() == "W": lon = -abs(lon)
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise ValueError("Współrzędne poza zakresem")
+        raise ValueError("Coordinates out of range")
     return lat, lon
 
 
@@ -97,20 +97,20 @@ def map_links(lat, lon):
             ("SunCalc", f"https://www.suncalc.org/#/{lat},{lon},17/"), ("Wikimapia", f"https://wikimapia.org/#lat={lat}&lon={lon}&z=17")]
 
 
-def geoconvert(wspolrzedne: str) -> dict:
-    lat, lon = parse_coords(wspolrzedne)
-    rows = [{"format": "DD", "wartość": f"{lat:.6f}, {lon:.6f}", "współrzędne": f"{lat:.6f}, {lon:.6f}"}, {"format": "DMS", "wartość": f"{dms(lat, 'N', 'S')} {dms(lon, 'E', 'W')}"},
-            {"format": "DM", "wartość": f"{int(abs(lat))}°{(abs(lat) % 1) * 60:.4f}'{'N' if lat >= 0 else 'S'} {int(abs(lon))}°{(abs(lon) % 1) * 60:.4f}'{'E' if lon >= 0 else 'W'}"},
-            {"format": "UTM (WGS84)", "wartość": utm(lat, lon)}, {"format": "geohash", "wartość": geohash(lat, lon)},
-            {"format": "Plus Code (przybliżony link)", "wartość": f"https://plus.codes/{lat:.6f},{lon:.6f}"}]
+def geoconvert(coords: str) -> dict:
+    lat, lon = parse_coords(coords)
+    rows = [{"format": "DD", "value": f"{lat:.6f}, {lon:.6f}", "coordinates": f"{lat:.6f}, {lon:.6f}"}, {"format": "DMS", "value": f"{dms(lat, 'N', 'S')} {dms(lon, 'E', 'W')}"},
+            {"format": "DM", "value": f"{int(abs(lat))}°{(abs(lat) % 1) * 60:.4f}'{'N' if lat >= 0 else 'S'} {int(abs(lon))}°{(abs(lon) % 1) * 60:.4f}'{'E' if lon >= 0 else 'W'}"},
+            {"format": "UTM (WGS84)", "value": utm(lat, lon)}, {"format": "geohash", "value": geohash(lat, lon)},
+            {"format": "Plus Code (approximate link)", "value": f"https://plus.codes/{lat:.6f},{lon:.6f}"}]
     try:
-        d = get_json(f"https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={lat}&lon={lon}&zoom=18", headers={"Accept-Language": "pl", "User-Agent": BOT_UA}, timeout=20)
+        d = get_json(f"https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={lat}&lon={lon}&zoom=18", headers={"Accept-Language": "en", "User-Agent": BOT_UA}, timeout=20)
         if d and d.get("display_name"):
-            rows.append({"format": "adres (Nominatim)", "wartość": d["display_name"]})
+            rows.append({"format": "address (Nominatim)", "value": d["display_name"]})
     except Exception:
         pass
-    rows += [{"format": n, "wartość": u} for n, u in map_links(lat, lon)]
-    return {"szerokość": round(lat, 6), "długość": round(lon, 6), "wyniki": rows}
+    rows += [{"format": n, "value": u} for n, u in map_links(lat, lon)]
+    return {"latitude": round(lat, 6), "longitude": round(lon, 6), "results": rows}
 
 
 # ------------------------------------------------------------------ Overpass
@@ -135,48 +135,48 @@ def _elements(els, lat, lon):
         la = e.get("lat") or (e.get("center") or {}).get("lat"); lo = e.get("lon") or (e.get("center") or {}).get("lon")
         if la is None: continue
         t = e.get("tags") or {}
-        rows.append({"nazwa": t.get("name", ""), "rodzaj": ", ".join(f"{k}={v}" for k, v in t.items() if k in ("amenity", "shop", "tourism", "building", "emergency", "man_made", "office", "leisure", "highway", "railway"))[:120],
-                     "odległość [m]": round(_dist(lat, lon, la, lo)), "adres": " ".join(filter(None, [t.get("addr:street"), t.get("addr:housenumber"), t.get("addr:city")])),
-                     "współrzędne": f"{la:.6f}, {lo:.6f}", "osm": f"https://www.openstreetmap.org/{e['type']}/{e['id']}"})
-    return sorted(rows, key=lambda r: r["odległość [m]"])
+        rows.append({"name": t.get("name", ""), "kind": ", ".join(f"{k}={v}" for k, v in t.items() if k in ("amenity", "shop", "tourism", "building", "emergency", "man_made", "office", "leisure", "highway", "railway"))[:120],
+                     "distance [m]": round(_dist(lat, lon, la, lo)), "address": " ".join(filter(None, [t.get("addr:street"), t.get("addr:housenumber"), t.get("addr:city")])),
+                     "coordinates": f"{la:.6f}, {lo:.6f}", "osm": f"https://www.openstreetmap.org/{e['type']}/{e['id']}"})
+    return sorted(rows, key=lambda r: r["distance [m]"])
 
 
-def geoquery(wspolrzedne: str, tagi: str = "amenity", promien: str = "300") -> dict:
-    lat, lon = parse_coords(wspolrzedne)
-    r = min(int(promien), 5000)
-    filt = "".join(f'["{k}"="{v}"]' if v else f'["{k}"]' for k, _, v in (t.strip().partition("=") for t in tagi.split(";") if t.strip()))
+def geoquery(coords: str, tags: str = "amenity", radius: str = "300") -> dict:
+    lat, lon = parse_coords(coords)
+    r = min(int(radius), 5000)
+    filt = "".join(f'["{k}"="{v}"]' if v else f'["{k}"]' for k, _, v in (t.strip().partition("=") for t in tags.split(";") if t.strip()))
     if not re.fullmatch(r'(\["[\w:]+"(="[^"\]]*")?\])+', filt):
-        raise ValueError("Niepoprawne tagi (np. amenity=cafe;cuisine=pizza)")
+        raise ValueError("Invalid tags (e.g. amenity=cafe;cuisine=pizza)")
     els = _overpass(f"[out:json][timeout:60];nwr{filt}(around:{r},{lat},{lon});out center 300;")
     rows = _elements(els, lat, lon)
-    return {"środek": f"{lat:.6f}, {lon:.6f}", "promień [m]": r, "filtr": filt, "obiektów": len(rows), "wyniki": rows}
+    return {"centre": f"{lat:.6f}, {lon:.6f}", "radius [m]": r, "filter": filt, "objects": len(rows), "results": rows}
 
 
-GUARD = {"policja": 'amenity=police', "szpital": 'amenity=hospital', "SOR / pogotowie": 'emergency=ambulance_station', "straż pożarna": 'amenity=fire_station',
-         "AED (defibrylator)": 'emergency=defibrillator', "schron / ukrycie": 'amenity=shelter', "apteka": 'amenity=pharmacy', "ambasada": 'office=diplomatic'}
+GUARD = {"police": 'amenity=police', "hospital": 'amenity=hospital', "ambulance station": 'emergency=ambulance_station', "fire station": 'amenity=fire_station',
+         "AED (defibrillator)": 'emergency=defibrillator', "shelter": 'amenity=shelter', "pharmacy": 'amenity=pharmacy', "embassy": 'office=diplomatic'}
 
 
-def guardian(wspolrzedne: str, promien: str = "2000") -> dict:
-    lat, lon = parse_coords(wspolrzedne)
-    r = min(int(promien), 10000)
+def guardian(coords: str, radius: str = "2000") -> dict:
+    lat, lon = parse_coords(coords)
+    r = min(int(radius), 10000)
     parts = "".join(f'nwr["{k}"="{v}"](around:{r},{lat},{lon});' for k, _, v in (x.partition("=") for x in GUARD.values()))
     els = _overpass(f"[out:json][timeout:60];({parts});out center 400;")
     rows = _elements(els, lat, lon)
     for r_ in rows:
         for lab, tag in GUARD.items():
-            if tag in r_["rodzaj"]:
-                r_["kategoria"] = lab
+            if tag in r_["kind"]:
+                r_["category"] = lab
     counts = {}
     for r_ in rows:
-        counts[r_.get("kategoria", "inne")] = counts.get(r_.get("kategoria", "inne"), 0) + 1
+        counts[r_.get("category", "other")] = counts.get(r_.get("category", "other"), 0) + 1
     nearest = {}
     for r_ in rows:
-        nearest.setdefault(r_.get("kategoria", "inne"), r_)
-    summ = {f"najbliższe: {k}": f"{v['nazwa'] or '(bez nazwy)'} — {v['odległość [m]']} m" for k, v in nearest.items()}
-    return {"środek": f"{lat:.6f}, {lon:.6f}", "promień [m]": r, **summ, "wyniki": rows}
+        nearest.setdefault(r_.get("category", "other"), r_)
+    summ = {f"nearest: {k}": f"{v['name'] or '(unnamed)'} — {v['distance [m]']} m" for k, v in nearest.items()}
+    return {"centre": f"{lat:.6f}, {lon:.6f}", "radius [m]": r, **summ, "results": rows}
 
 
-# ------------------------------------------------------------------ Gnomon: słońce i księżyc
+# ------------------------------------------------------------------ Gnomon: Sun and Moon
 def sun_position(lat, lon, dt: datetime):
     d = (dt - datetime(2000, 1, 1, 12, tzinfo=timezone.utc)).total_seconds() / 86400
     g = math.radians((357.529 + 0.98560028 * d) % 360)
@@ -195,47 +195,47 @@ def sun_position(lat, lon, dt: datetime):
 def moon_phase(dt: datetime):
     days = (dt - datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)).total_seconds() / 86400
     age = days % 29.530588853
-    names = ["nów", "przybywający sierp", "pierwsza kwadra", "przybywający garb", "pełnia", "ubywający garb", "ostatnia kwadra", "ubywający sierp"]
+    names = ["new moon", "waxing crescent", "first quarter", "waxing gibbous", "full moon", "waning gibbous", "last quarter", "waning crescent"]
     return age, names[int((age / 29.530588853) * 8 + 0.5) % 8], (1 - math.cos(2 * math.pi * age / 29.530588853)) / 2
 
 
-def gnomon(wspolrzedne: str, czas: str = "", wysokosc_obiektu: str = "") -> dict:
-    lat, lon = parse_coords(wspolrzedne)
-    dt = datetime.fromisoformat(czas.replace("Z", "+00:00")) if czas else datetime.now(timezone.utc)
+def gnomon(coords: str, time: str = "", object_height: str = "") -> dict:
+    lat, lon = parse_coords(coords)
+    dt = datetime.fromisoformat(time.replace("Z", "+00:00")) if time else datetime.now(timezone.utc)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     alt, az = sun_position(lat, lon, dt.astimezone(timezone.utc))
     age, phase, illum = moon_phase(dt.astimezone(timezone.utc))
-    summ = {"czas (UTC)": dt.astimezone(timezone.utc).isoformat(), "wysokość Słońca [°]": round(alt, 2), "azymut Słońca [°]": round(az, 2),
-            "kierunek cienia [°]": round((az + 180) % 360, 2), "faza Księżyca": f"{phase} ({age:.1f} d, oświetlenie {illum * 100:.0f}%)"}
+    summ = {"time (UTC)": dt.astimezone(timezone.utc).isoformat(), "Sun altitude [°]": round(alt, 2), "Sun azimuth [°]": round(az, 2),
+            "shadow direction [°]": round((az + 180) % 360, 2), "Moon phase": f"{phase} ({age:.1f} d, illumination {illum * 100:.0f}%)"}
     if alt > 0:
-        summ["długość cienia / wysokość obiektu"] = round(1 / math.tan(math.radians(alt)), 3)
-        if wysokosc_obiektu:
-            summ["długość cienia [m]"] = round(float(wysokosc_obiektu) / math.tan(math.radians(alt)), 2)
+        summ["shadow length / object height"] = round(1 / math.tan(math.radians(alt)), 3)
+        if object_height:
+            summ["shadow length [m]"] = round(float(object_height) / math.tan(math.radians(alt)), 2)
     rows = []
     day = dt.astimezone(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     for m in range(0, 24 * 60, 30):
         t = day.timestamp() + m * 60
         a, z = sun_position(lat, lon, datetime.fromtimestamp(t, timezone.utc))
         if a > -6:
-            rows.append({"czas UTC": datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M"), "wysokość [°]": round(a, 1), "azymut [°]": round(z, 1),
-                         "cień [°]": round((z + 180) % 360, 1), "cień / wysokość": round(1 / math.tan(math.radians(a)), 2) if a > 1 else ""})
+            rows.append({"time UTC": datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M"), "altitude [°]": round(a, 1), "azimuth [°]": round(z, 1),
+                         "shadow [°]": round((z + 180) % 360, 1), "shadow / height": round(1 / math.tan(math.radians(a)), 2) if a > 1 else ""})
     try:
         d = get_json(f"https://api.sunrise-sunset.org/json?lat={lat}&lng={lon}&date={dt.date()}&formatted=0", timeout=15)
         r = (d or {}).get("results") or {}
-        summ.update({"wschód (UTC)": r.get("sunrise"), "zachód (UTC)": r.get("sunset"), "złota godzina od (UTC)": r.get("civil_twilight_end")})
+        summ.update({"sunrise (UTC)": r.get("sunrise"), "sunset (UTC)": r.get("sunset"), "civil twilight end (UTC)": r.get("civil_twilight_end")})
     except Exception:
         pass
-    return {**{k: v for k, v in summ.items() if v is not None}, "wyniki": rows}
+    return {**{k: v for k, v in summ.items() if v is not None}, "results": rows}
 
 
 # ------------------------------------------------------------------ Eter: Wi‑Fi / GSM
 def oui_vendor(mac: str) -> str:
     try:
         st, _, body = request("https://api.macvendors.com/" + q(mac[:8]), timeout=10, limit=4096)
-        return body.decode("utf-8", "replace").strip() if st == 200 else "nieznany (MAC losowy lub brak w bazie)"
+        return body.decode("utf-8", "replace").strip() if st == 200 else "unknown (randomised MAC or not in database)"
     except Exception:
-        return "nieznany (MAC losowy lub brak w bazie)"
+        return "unknown (randomised MAC or not in database)"
 
 
 def eter(bssid: str = "", mcc: str = "", mnc: str = "", lac: str = "", cid: str = "") -> dict:
@@ -248,7 +248,7 @@ def eter(bssid: str = "", mcc: str = "", mnc: str = "", lac: str = "", cid: str 
         body["cellTowers"] = [{"radioType": "lte" if int(cid) > 65535 else "gsm", "mobileCountryCode": int(mcc or 260), "mobileNetworkCode": int(mnc or 1),
                                "locationAreaCode": int(lac or 0), "cellId": int(cid)}]
     if not body:
-        raise ValueError("Podaj BSSID (MAC) albo parametry komórki (mcc, mnc, lac, cid)")
+        raise ValueError("Provide a BSSID (MAC) or cell parameters (mcc, mnc, lac, cid)")
     body["considerIp"] = False
     rows = []
     for name, url in (("BeaconDB", "https://api.beacondb.net/v1/geolocate"),):
@@ -256,83 +256,83 @@ def eter(bssid: str = "", mcc: str = "", mnc: str = "", lac: str = "", cid: str 
             d = get_json(url, data=body, timeout=30)
             loc = (d or {}).get("location")
             if loc:
-                rows.append({"źródło": name, "wynik": f"{loc['lat']:.6f}, {loc['lng']:.6f}", "dokładność [m]": d.get("accuracy"),
-                             "mapa": f"https://www.openstreetmap.org/?mlat={loc['lat']}&mlon={loc['lng']}#map=16/{loc['lat']}/{loc['lng']}", "współrzędne": f"{loc['lat']:.6f}, {loc['lng']:.6f}"})
+                rows.append({"source": name, "result": f"{loc['lat']:.6f}, {loc['lng']:.6f}", "accuracy [m]": d.get("accuracy"),
+                             "map": f"https://www.openstreetmap.org/?mlat={loc['lat']}&mlon={loc['lng']}#map=16/{loc['lat']}/{loc['lng']}", "coordinates": f"{loc['lat']:.6f}, {loc['lng']:.6f}"})
             else:
-                rows.append({"źródło": name, "wynik": "brak w bazie", "dokładność [m]": "", "mapa": ""})
+                rows.append({"source": name, "result": "not in database", "accuracy [m]": "", "map": ""})
         except Exception as e:
-            rows.append({"źródło": name, "wynik": "brak w bazie" if "404" in str(e) else f"błąd: {str(e)[:150]}", "dokładność [m]": "", "mapa": ""})
-    for n, u in (("WiGLE (wymaga konta)", f"https://wigle.net/search?netid={q(bssid)}"), ("BTSearch (stacje bazowe PL)", "https://beta.btsearch.pl/"),
-                 ("CellMapper", "https://www.cellmapper.net/map"), ("UKE — pozwolenia radiowe", "https://si2pem.gov.pl/")):
-        rows.append({"źródło": n, "wynik": "odnośnik", "dokładność [m]": "", "mapa": u})
+            rows.append({"source": name, "result": "not in database" if "404" in str(e) else f"error: {str(e)[:150]}", "accuracy [m]": "", "map": ""})
+    for n, u in (("WiGLE (account required)", f"https://wigle.net/search?netid={q(bssid)}"), ("BTSearch (PL base stations)", "https://beta.btsearch.pl/"),
+                 ("CellMapper", "https://www.cellmapper.net/map"), ("UKE — radio permits", "https://si2pem.gov.pl/")):
+        rows.append({"source": n, "result": "link", "accuracy [m]": "", "map": u})
     if bssid:
         for b in body["wifiAccessPoints"]:
             if b["macAddress"] != "00:00:00:00:00:00":
-                rows.append({"źródło": "OUI (producent)", "wynik": f"{b['macAddress']}: {oui_vendor(b['macAddress'])}", "dokładność [m]": "", "mapa": ""})
-    return {"wyniki": rows}
+                rows.append({"source": "OUI (vendor)", "result": f"{b['macAddress']}: {oui_vendor(b['macAddress'])}", "accuracy [m]": "", "map": ""})
+    return {"results": rows}
 
 
-# ------------------------------------------------------------------ Radar: lotnictwo i zdarzenia
-def radar(wspolrzedne: str, promien_km: str = "50") -> dict:
-    lat, lon = parse_coords(wspolrzedne)
-    r = float(promien_km); dlat = r / 111.0; dlon = r / (111.0 * max(math.cos(math.radians(lat)), 0.01))
+# ------------------------------------------------------------------ Radar: aircraft and events
+def radar(coords: str, radius_km: str = "50") -> dict:
+    lat, lon = parse_coords(coords)
+    r = float(radius_km); dlat = r / 111.0; dlon = r / (111.0 * max(math.cos(math.radians(lat)), 0.01))
     rows = []
     try:
         d = get_json(f"https://opensky-network.org/api/states/all?lamin={lat-dlat}&lomin={lon-dlon}&lamax={lat+dlat}&lomax={lon+dlon}", timeout=30)
         for s in (d or {}).get("states") or []:
             if s[6] is None: continue
-            rows.append({"typ": "statek powietrzny", "identyfikator": (s[1] or "").strip() or s[0], "szczegóły": f"ICAO {s[0]}, kraj {s[2]}, wys. {s[7] or s[13] or '?'} m, prędkość {round((s[9] or 0) * 3.6)} km/h, kurs {s[10]}",
-                         "odległość [km]": round(_dist(lat, lon, s[6], s[5]) / 1000, 1), "czas": datetime.fromtimestamp(s[4] or 0, timezone.utc).isoformat(),
-                         "link": f"https://globe.adsbexchange.com/?icao={s[0]}", "współrzędne": f"{s[6]:.4f}, {s[5]:.4f}"})
+            rows.append({"type": "aircraft", "identifier": (s[1] or "").strip() or s[0], "details": f"ICAO {s[0]}, country {s[2]}, alt. {s[7] or s[13] or '?'} m, speed {round((s[9] or 0) * 3.6)} km/h, track {s[10]}",
+                         "distance [km]": round(_dist(lat, lon, s[6], s[5]) / 1000, 1), "time": datetime.fromtimestamp(s[4] or 0, timezone.utc).isoformat(),
+                         "link": f"https://globe.adsbexchange.com/?icao={s[0]}", "coordinates": f"{s[6]:.4f}, {s[5]:.4f}"})
     except Exception as e:
-        rows.append({"typ": "OpenSky", "identyfikator": "błąd", "szczegóły": str(e)[:200], "odległość [km]": "", "czas": "", "link": ""})
+        rows.append({"type": "OpenSky", "identifier": "error", "details": str(e)[:200], "distance [km]": "", "time": "", "link": ""})
     try:
         d = get_json(f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude={lat}&longitude={lon}&maxradiuskm={max(r, 300)}&limit=20&orderby=time", timeout=30)
         for f in (d or {}).get("features") or []:
             p = f["properties"]; c = f["geometry"]["coordinates"]
-            rows.append({"typ": "trzęsienie ziemi", "identyfikator": f"M{p.get('mag')}", "szczegóły": p.get("place"), "odległość [km]": round(_dist(lat, lon, c[1], c[0]) / 1000, 1),
-                         "czas": datetime.fromtimestamp(p["time"] / 1000, timezone.utc).isoformat(), "link": p.get("url"), "współrzędne": f"{c[1]:.4f}, {c[0]:.4f}"})
+            rows.append({"type": "earthquake", "identifier": f"M{p.get('mag')}", "details": p.get("place"), "distance [km]": round(_dist(lat, lon, c[1], c[0]) / 1000, 1),
+                         "time": datetime.fromtimestamp(p["time"] / 1000, timezone.utc).isoformat(), "link": p.get("url"), "coordinates": f"{c[1]:.4f}, {c[0]:.4f}"})
     except Exception:
         pass
     for n, u in (("ADS-B Exchange", f"https://globe.adsbexchange.com/?lat={lat}&lon={lon}&zoom=9"), ("MarineTraffic", f"https://www.marinetraffic.com/en/ais/home/centerx:{lon}/centery:{lat}/zoom:10"),
-                 ("NASA FIRMS (pożary)", f"https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@{lon},{lat},9z"), ("Liveuamap", "https://liveuamap.com/"),
-                 ("Blitzortung (wyładowania)", f"https://map.blitzortung.org/#8/{lat}/{lon}")):
-        rows.append({"typ": "odnośnik", "identyfikator": n, "szczegóły": "", "odległość [km]": "", "czas": "", "link": u})
-    return {"środek": f"{lat:.6f}, {lon:.6f}", "promień [km]": r, "statków powietrznych": sum(1 for x in rows if x["typ"] == "statek powietrzny"), "wyniki": rows}
+                 ("NASA FIRMS (fires)", f"https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@{lon},{lat},9z"), ("Liveuamap", "https://liveuamap.com/"),
+                 ("Blitzortung (lightning)", f"https://map.blitzortung.org/#8/{lat}/{lon}")):
+        rows.append({"type": "link", "identifier": n, "details": "", "distance [km]": "", "time": "", "link": u})
+    return {"centre": f"{lat:.6f}, {lon:.6f}", "radius [km]": r, "aircraft count": sum(1 for x in rows if x["type"] == "aircraft"), "results": rows}
 
 
 # ------------------------------------------------------------------ Spectrum (offline)
-BANDS = [(0.1485, 0.2835, "LW — radiofonia AM długofalowa (np. Polskie Radio 225 kHz)"), (0.5265, 1.6065, "MW — radiofonia AM średniofalowa"),
-         (1.81, 2.0, "160 m — krótkofalowcy"), (3.5, 3.8, "80 m — krótkofalowcy"), (4.75, 5.06, "60 m — radiofonia tropikalna / nadajniki numeryczne"),
-         (7.0, 7.2, "40 m — krótkofalowcy"), (8.815, 9.04, "lotnicze HF (VOLMET, OCEANIC)"), (11.175, 11.175, "HFGCS — wojsko USA"),
-         (14.0, 14.35, "20 m — krótkofalowcy"), (26.96, 27.41, "CB radio (PL: kanały 1–40)"), (50, 52, "6 m — krótkofalowcy"),
-         (87.5, 108, "UKF FM — radiofonia"), (108, 117.975, "lotnicze radionawigacja (VOR/ILS)"), (118, 137, "lotnictwo — łączność AM"),
-         (137, 138, "satelity meteo NOAA/Meteor (APT/LRPT)"), (144, 146, "2 m — krótkofalowcy"), (146, 174, "służby (PMR zawodowe), kolej PKP 150 MHz"),
-         (156, 162.025, "VHF morskie (kanał 16: 156.8)"), (161.975, 162.025, "AIS — statki"), (174, 230, "DAB+ (radio cyfrowe)"),
-         (380, 400, "TETRA / służby bezpieczeństwa"), (406, 406.1, "COSPAS-SARSAT — radiopławy ratunkowe"), (430, 440, "70 cm — krótkofalowcy"),
-         (433.05, 434.79, "ISM 433 MHz — piloty, czujniki, LoRa"), (446.0, 446.2, "PMR446 — krótkofalówki bez licencji"),
-         (470, 694, "DVB-T2 — telewizja naziemna"), (703, 788, "LTE/5G pasmo 28 (700 MHz)"), (863, 870, "ISM 868 MHz — LoRaWAN, alarmy"),
-         (880, 960, "GSM/LTE 900"), (1030, 1030, "radar wtórny — zapytanie"), (1090, 1090, "ADS-B / Mode S — samoloty"),
-         (1164, 1300, "GNSS L5/L2/E5 (GPS, Galileo)"), (1525, 1559, "Inmarsat / łączność satelitarna"), (1559, 1610, "GNSS L1 (GPS, Galileo, GLONASS) — zakłócanie!"),
-         (1710, 1880, "GSM/LTE 1800"), (1920, 2170, "UMTS/LTE 2100"), (2400, 2483.5, "Wi‑Fi 2.4 GHz, Bluetooth, drony"),
-         (2500, 2690, "LTE 2600"), (3400, 3800, "5G NR (n78)"), (5150, 5875, "Wi‑Fi 5 GHz, drony (5.8 GHz FPV)"), (5925, 7125, "Wi‑Fi 6E")]
+BANDS = [(0.1485, 0.2835, "LW — AM long-wave broadcasting (e.g. Polskie Radio 225 kHz)"), (0.5265, 1.6065, "MW — AM medium-wave broadcasting"),
+         (1.81, 2.0, "160 m — amateur radio"), (3.5, 3.8, "80 m — amateur radio"), (4.75, 5.06, "60 m — tropical broadcasting / numbers stations"),
+         (7.0, 7.2, "40 m — amateur radio"), (8.815, 9.04, "aviation HF (VOLMET, OCEANIC)"), (11.175, 11.175, "HFGCS — US military"),
+         (14.0, 14.35, "20 m — amateur radio"), (26.96, 27.41, "CB radio (channels 1–40)"), (50, 52, "6 m — amateur radio"),
+         (87.5, 108, "FM broadcasting"), (108, 117.975, "aviation radio navigation (VOR/ILS)"), (118, 137, "aviation — AM voice"),
+         (137, 138, "NOAA/Meteor weather satellites (APT/LRPT)"), (144, 146, "2 m — amateur radio"), (146, 174, "professional PMR services, PKP railway 150 MHz"),
+         (156, 162.025, "marine VHF (channel 16: 156.8)"), (161.975, 162.025, "AIS — ships"), (174, 230, "DAB+ (digital radio)"),
+         (380, 400, "TETRA / public safety"), (406, 406.1, "COSPAS-SARSAT — emergency beacons"), (430, 440, "70 cm — amateur radio"),
+         (433.05, 434.79, "ISM 433 MHz — remotes, sensors, LoRa"), (446.0, 446.2, "PMR446 — licence-free walkie-talkies"),
+         (470, 694, "DVB-T2 — terrestrial TV"), (703, 788, "LTE/5G band 28 (700 MHz)"), (863, 870, "ISM 868 MHz — LoRaWAN, alarms"),
+         (880, 960, "GSM/LTE 900"), (1030, 1030, "secondary radar — interrogation"), (1090, 1090, "ADS-B / Mode S — aircraft"),
+         (1164, 1300, "GNSS L5/L2/E5 (GPS, Galileo)"), (1525, 1559, "Inmarsat / satellite communications"), (1559, 1610, "GNSS L1 (GPS, Galileo, GLONASS) — jamming!"),
+         (1710, 1880, "GSM/LTE 1800"), (1920, 2170, "UMTS/LTE 2100"), (2400, 2483.5, "Wi‑Fi 2.4 GHz, Bluetooth, drones"),
+         (2500, 2690, "LTE 2600"), (3400, 3800, "5G NR (n78)"), (5150, 5875, "Wi‑Fi 5 GHz, drones (5.8 GHz FPV)"), (5925, 7125, "Wi‑Fi 6E")]
 
 
-def spectrum(czestotliwosc: str) -> dict:
-    m = re.fullmatch(r"\s*([\d.,]+)\s*(hz|khz|mhz|ghz)?\s*", czestotliwosc.lower())
+def spectrum(frequency: str) -> dict:
+    m = re.fullmatch(r"\s*([\d.,]+)\s*(hz|khz|mhz|ghz)?\s*", frequency.lower())
     if not m:
-        raise ValueError("Podaj częstotliwość, np. 1090 MHz, 433.92, 7.1 MHz")
+        raise ValueError("Provide a frequency, e.g. 1090 MHz, 433.92, 7.1 MHz")
     v = float(m.group(1).replace(",", ".")); unit = m.group(2) or "mhz"
     mhz = v * {"hz": 1e-6, "khz": 1e-3, "mhz": 1, "ghz": 1e3}[unit]
-    rows = [{"pasmo [MHz]": f"{a}–{b}", "przeznaczenie": d} for a, b, d in BANDS if a - 0.0005 <= mhz <= b + 0.0005]
+    rows = [{"band [MHz]": f"{a}–{b}", "allocation": d} for a, b, d in BANDS if a - 0.0005 <= mhz <= b + 0.0005]
     near = sorted(BANDS, key=lambda x: min(abs(mhz - x[0]), abs(mhz - x[1])))[:3]
-    rows += [{"pasmo [MHz]": f"{a}–{b}", "przeznaczenie": "w pobliżu: " + d} for a, b, d in near if not (a <= mhz <= b)]
-    rows += [{"pasmo [MHz]": "odnośnik", "przeznaczenie": u} for u in ("https://www.uke.gov.pl/akty-prawne/kpuc (Krajowa Tablica Przeznaczeń Częstotliwości)",
-                                                                     "https://www.sigidwiki.com/ (rozpoznawanie sygnałów)", "http://websdr.org/ (odbiorniki WebSDR)")]
-    return {"częstotliwość [MHz]": round(mhz, 6), "długość fali [m]": round(299.792458 / mhz, 4) if mhz else "", "wyniki": rows}
+    rows += [{"band [MHz]": f"{a}–{b}", "allocation": "nearby: " + d} for a, b, d in near if not (a <= mhz <= b)]
+    rows += [{"band [MHz]": "link", "allocation": u} for u in ("https://www.uke.gov.pl/akty-prawne/kpuc (Polish National Frequency Allocation Table)",
+                                                                     "https://www.sigidwiki.com/ (signal identification)", "http://websdr.org/ (WebSDR receivers)")]
+    return {"frequency [MHz]": round(mhz, 6), "wavelength [m]": round(299.792458 / mhz, 4) if mhz else "", "results": rows}
 
 
-# ------------------------------------------------------------------ RayLab: namiary i triangulacja
+# ------------------------------------------------------------------ RayLab: bearings and triangulation
 def _dest(lat, lon, brg, km):
     R = 6371.0; d = km / R; b = math.radians(brg); p = math.radians(lat); l = math.radians(lon)
     p2 = math.asin(math.sin(p) * math.cos(d) + math.cos(p) * math.sin(d) * math.cos(b))
@@ -346,7 +346,7 @@ def _bearing(a, b, c, d):
 
 
 def _intersect(p1, b1, p2, b2):
-    """Przecięcie dwóch namiarów (sferycznie, Chris Veness)."""
+    """Intersection of two bearings (spherical, after Chris Veness)."""
     f1, l1, f2, l2 = map(math.radians, (p1[0], p1[1], p2[0], p2[1]))
     t13, t23 = math.radians(b1), math.radians(b2)
     d12 = 2 * math.asin(math.sqrt(math.sin((f2 - f1) / 2) ** 2 + math.cos(f1) * math.cos(f2) * math.sin((l2 - l1) / 2) ** 2))
@@ -364,10 +364,10 @@ def _intersect(p1, b1, p2, b2):
     return math.degrees(f3), (math.degrees(l3) + 540) % 360 - 180
 
 
-def raylab(punkty: str) -> dict:
-    """Wiersze: `lat, lon` (punkt) albo `lat, lon @ namiar` (obserwacja z azymutem). Separator: `;` lub nowa linia."""
+def raylab(points: str) -> dict:
+    """Lines: `lat, lon` (point) or `lat, lon @ bearing` (observation with azimuth). Separator: `;` or newline."""
     obs, pts = [], []
-    for line in re.split(r"[;\n]+", punkty):
+    for line in re.split(r"[;\n]+", points):
         if not line.strip(): continue
         c, _, b = line.partition("@")
         p = parse_coords(c)
@@ -376,48 +376,48 @@ def raylab(punkty: str) -> dict:
     allp = pts + [o[0] for o in obs]
     for i in range(len(allp) - 1):
         a, b = allp[i], allp[i + 1]
-        rows.append({"element": f"odcinek {i + 1}→{i + 2}", "wynik": f"{_dist(*a, *b) / 1000:.3f} km, azymut {_bearing(*a, *b):.1f}°", "mapa": ""})
+        rows.append({"element": f"segment {i + 1}→{i + 2}", "result": f"{_dist(*a, *b) / 1000:.3f} km, azimuth {_bearing(*a, *b):.1f}°", "map": ""})
     xs = []
     for i in range(len(obs)):
         for j in range(i + 1, len(obs)):
             x = _intersect(obs[i][0], obs[i][1], obs[j][0], obs[j][1])
             if x:
                 xs.append(x)
-                rows.append({"element": f"przecięcie namiarów {i + 1}×{j + 1}", "wynik": f"{x[0]:.6f}, {x[1]:.6f}",
-                             "mapa": f"https://www.openstreetmap.org/?mlat={x[0]}&mlon={x[1]}#map=15/{x[0]}/{x[1]}"})
+                rows.append({"element": f"bearing intersection {i + 1}×{j + 1}", "result": f"{x[0]:.6f}, {x[1]:.6f}",
+                             "map": f"https://www.openstreetmap.org/?mlat={x[0]}&mlon={x[1]}#map=15/{x[0]}/{x[1]}"})
             else:
-                rows.append({"element": f"przecięcie namiarów {i + 1}×{j + 1}", "wynik": "namiary się nie przecinają", "mapa": ""})
+                rows.append({"element": f"bearing intersection {i + 1}×{j + 1}", "result": "bearings do not intersect", "map": ""})
     for i, (p, b) in enumerate(obs):
         e = _dest(*p, b, 10)
-        rows.append({"element": f"namiar {i + 1}: punkt 10 km", "wynik": f"{e[0]:.6f}, {e[1]:.6f}", "mapa": ""})
-    summ = {"punktów": len(pts), "namiarów": len(obs)}
+        rows.append({"element": f"bearing {i + 1}: point at 10 km", "result": f"{e[0]:.6f}, {e[1]:.6f}", "map": ""})
+    summ = {"points": len(pts), "bearings": len(obs)}
     if xs:
         cl, cn = sum(x[0] for x in xs) / len(xs), sum(x[1] for x in xs) / len(xs)
-        summ["szacowane położenie"] = f"{cl:.6f}, {cn:.6f}"
+        summ["estimated position"] = f"{cl:.6f}, {cn:.6f}"
         if len(xs) > 1:
-            summ["rozrzut przecięć [m]"] = round(max(_dist(cl, cn, *x) for x in xs))
+            summ["intersection spread [m]"] = round(max(_dist(cl, cn, *x) for x in xs))
     if not rows:
-        raise ValueError("Podaj co najmniej dwa punkty lub dwa namiary")
-    return {**summ, "wyniki": rows}
+        raise ValueError("Provide at least two points or two bearings")
+    return {**summ, "results": rows}
 
 
-# ------------------------------------------------------------------ AIS: statki (Digitraffic bez klucza, aisstream.io z kluczem)
-MID = {"201": "Albania", "205": "Belgia", "209": "Cypr", "210": "Cypr", "211": "Niemcy", "212": "Cypr", "218": "Niemcy", "219": "Dania", "220": "Dania",
-       "224": "Hiszpania", "225": "Hiszpania", "226": "Francja", "227": "Francja", "228": "Francja", "229": "Malta", "230": "Finlandia", "231": "Wyspy Owcze",
-       "232": "Wielka Brytania", "233": "Wielka Brytania", "234": "Wielka Brytania", "235": "Wielka Brytania", "236": "Gibraltar", "237": "Grecja", "238": "Chorwacja",
-       "239": "Grecja", "240": "Grecja", "241": "Grecja", "244": "Holandia", "245": "Holandia", "246": "Holandia", "247": "Włochy", "248": "Malta", "249": "Malta",
-       "250": "Irlandia", "251": "Islandia", "255": "Madera (Portugalia)", "256": "Malta", "257": "Norwegia", "258": "Norwegia", "259": "Norwegia", "261": "Polska",
-       "263": "Portugalia", "265": "Szwecja", "266": "Szwecja", "271": "Turcja", "272": "Ukraina", "273": "Rosja", "275": "Łotwa", "276": "Estonia", "277": "Litwa",
-       "305": "Antigua i Barbuda", "312": "Belize", "314": "Barbados", "341": "Saint Kitts i Nevis", "351": "Panama", "352": "Panama", "353": "Panama", "354": "Panama",
+# ------------------------------------------------------------------ AIS: ships (Digitraffic without a key, aisstream.io with a key)
+MID = {"201": "Albania", "205": "Belgium", "209": "Cyprus", "210": "Cyprus", "211": "Germany", "212": "Cyprus", "218": "Germany", "219": "Denmark", "220": "Denmark",
+       "224": "Spain", "225": "Spain", "226": "France", "227": "France", "228": "France", "229": "Malta", "230": "Finland", "231": "Faroe Islands",
+       "232": "United Kingdom", "233": "United Kingdom", "234": "United Kingdom", "235": "United Kingdom", "236": "Gibraltar", "237": "Greece", "238": "Croatia",
+       "239": "Greece", "240": "Greece", "241": "Greece", "244": "Netherlands", "245": "Netherlands", "246": "Netherlands", "247": "Italy", "248": "Malta", "249": "Malta",
+       "250": "Ireland", "251": "Iceland", "255": "Madeira (Portugal)", "256": "Malta", "257": "Norway", "258": "Norway", "259": "Norway", "261": "Poland",
+       "263": "Portugal", "265": "Sweden", "266": "Sweden", "271": "Turkey", "272": "Ukraine", "273": "Russia", "275": "Latvia", "276": "Estonia", "277": "Lithuania",
+       "305": "Antigua and Barbuda", "312": "Belize", "314": "Barbados", "341": "Saint Kitts and Nevis", "351": "Panama", "352": "Panama", "353": "Panama", "354": "Panama",
        "355": "Panama", "356": "Panama", "357": "Panama", "366": "USA", "367": "USA", "368": "USA", "370": "Panama", "371": "Panama", "372": "Panama", "373": "Panama",
-       "375": "Saint Vincent", "376": "Saint Vincent", "377": "Saint Vincent", "412": "Chiny", "413": "Chiny", "414": "Chiny", "422": "Iran", "457": "Mongolia",
-       "477": "Hongkong", "511": "Palau", "518": "Wyspy Cooka", "538": "Wyspy Marshalla", "563": "Singapur", "564": "Singapur", "565": "Singapur", "566": "Singapur",
-       "572": "Tuvalu", "577": "Vanuatu", "613": "Kamerun", "620": "Komory", "626": "Gabon", "636": "Liberia", "637": "Liberia", "667": "Sierra Leone", "671": "Togo",
+       "375": "Saint Vincent", "376": "Saint Vincent", "377": "Saint Vincent", "412": "China", "413": "China", "414": "China", "422": "Iran", "457": "Mongolia",
+       "477": "Hong Kong", "511": "Palau", "518": "Cook Islands", "538": "Marshall Islands", "563": "Singapore", "564": "Singapore", "565": "Singapore", "566": "Singapore",
+       "572": "Tuvalu", "577": "Vanuatu", "613": "Cameroon", "620": "Comoros", "626": "Gabon", "636": "Liberia", "637": "Liberia", "667": "Sierra Leone", "671": "Togo",
        "674": "Tanzania", "677": "Tanzania"}
-CONVENIENCE = {"Panama", "Liberia", "Wyspy Marshalla", "Malta", "Belize", "Komory", "Gabon", "Kamerun", "Togo", "Sierra Leone", "Palau", "Tuvalu", "Wyspy Cooka",
-               "Saint Kitts i Nevis", "Saint Vincent", "Mongolia", "Tanzania", "Vanuatu", "Antigua i Barbuda", "Madera (Portugalia)", "Cypr", "Barbados"}
-SHIP = {3: "holownik/specjalny", 30: "rybacki", 31: "holownik", 32: "holownik", 35: "wojskowy", 36: "żaglowy", 37: "jacht", 40: "szybki", 50: "pilotówka",
-        51: "SAR", 52: "holownik", 53: "jednostka portowa", 55: "organy ścigania", 58: "medyczny", 60: "pasażerski", 70: "towarowy", 80: "tankowiec", 90: "inny"}
+CONVENIENCE = {"Panama", "Liberia", "Marshall Islands", "Malta", "Belize", "Comoros", "Gabon", "Cameroon", "Togo", "Sierra Leone", "Palau", "Tuvalu", "Cook Islands",
+               "Saint Kitts and Nevis", "Saint Vincent", "Mongolia", "Tanzania", "Vanuatu", "Antigua and Barbuda", "Madeira (Portugal)", "Cyprus", "Barbados"}
+SHIP = {3: "tug/special", 30: "fishing", 31: "towing", 32: "towing", 35: "military", 36: "sailing", 37: "pleasure craft", 40: "high-speed craft", 50: "pilot vessel",
+        51: "SAR", 52: "tug", 53: "port tender", 55: "law enforcement", 58: "medical", 60: "passenger", 70: "cargo", 80: "tanker", 90: "other"}
 
 
 def _ship_type(t):
@@ -428,11 +428,11 @@ def _ship_type(t):
 
 def _flag(mmsi) -> str:
     f = MID.get(str(mmsi)[:3], "")
-    return f + (" (tania bandera)" if f in CONVENIENCE else "")
+    return f + (" (flag of convenience)" if f in CONVENIENCE else "")
 
 
 def _ws_collect(key: str, box, seconds: int) -> list[dict]:
-    """Minimalny klient WebSocket (RFC 6455) dla wss://stream.aisstream.io — tylko biblioteka standardowa."""
+    """Minimal WebSocket client (RFC 6455) for wss://stream.aisstream.io — standard library only."""
     import base64, os as _os, socket, ssl, time
     host = "stream.aisstream.io"
     raw = socket.create_connection((host, 443), timeout=15)
@@ -443,7 +443,7 @@ def _ws_collect(key: str, box, seconds: int) -> list[dict]:
     while b"\r\n\r\n" not in hdr:
         hdr += s.recv(1024)
     if b" 101 " not in hdr.split(b"\r\n")[0]:
-        raise RuntimeError("aisstream: brak zgody na WebSocket: " + hdr.split(b"\r\n")[0].decode())
+        raise RuntimeError("aisstream: WebSocket upgrade refused: " + hdr.split(b"\r\n")[0].decode())
     buf = hdr.split(b"\r\n\r\n", 1)[1]
     def send(txt: str):
         p = txt.encode(); mask = _os.urandom(4)
@@ -478,16 +478,16 @@ def _ws_collect(key: str, box, seconds: int) -> list[dict]:
     return out
 
 
-def ais(wspolrzedne: str, promien_km: str = "30", sekundy: str = "25") -> dict:
+def ais(coords: str, radius_km: str = "30", seconds: str = "25") -> dict:
     import os
-    lat, lon = parse_coords(wspolrzedne)
-    r = min(float(promien_km), 300)
+    lat, lon = parse_coords(coords)
+    r = min(float(radius_km), 300)
     ships: dict[int, dict] = {}
     src = []
     key = os.environ.get("AISSTREAM_KEY")
     if key:
         dlat = r / 111.0; dlon = r / (111.0 * max(math.cos(math.radians(lat)), 0.01))
-        msgs = _ws_collect(key, [[lat - dlat, lon - dlon], [lat + dlat, lon + dlon]], min(int(sekundy), 120))
+        msgs = _ws_collect(key, [[lat - dlat, lon - dlon], [lat + dlat, lon + dlon]], min(int(seconds), 120))
         for m in msgs:
             meta = m.get("MetaData") or {}; mm = meta.get("MMSI")
             if not mm:
@@ -501,7 +501,7 @@ def ais(wspolrzedne: str, promien_km: str = "30", sekundy: str = "25") -> dict:
             sd = body.get("ShipStaticData")
             if sd:
                 sh.update({"imo": sd.get("ImoNumber"), "callsign": sd.get("CallSign"), "type": sd.get("Type"), "dest": sd.get("Destination")})
-        src.append(f"aisstream.io ({len(msgs)} komunikatów w {sekundy} s)")
+        src.append(f"aisstream.io ({len(msgs)} messages in {seconds} s)")
     else:
         H = {"Digitraffic-User": "AKITA/0.1", "Accept-Encoding": "gzip"}
         d = get_json(f"https://meri.digitraffic.fi/api/ais/v1/locations?latitude={lat}&longitude={lon}&radius={r}", headers=H, timeout=60) or {}
@@ -519,21 +519,21 @@ def ais(wspolrzedne: str, promien_km: str = "30", sekundy: str = "25") -> dict:
         with cf.ThreadPoolExecutor(max_workers=8) as ex:
             for mm, v in ex.map(meta, list(ships)[:60]):
                 ships[mm].update({"name": v.get("name", ""), "imo": v.get("imo"), "callsign": v.get("callSign"), "type": v.get("shipType"), "dest": v.get("destination")})
-        src.append(f"Digitraffic (Finlandia, bez klucza): {len(feats)} statków" + ("" if feats else " — poza zasięgiem; dla innych akwenów ustaw klucz AISSTREAM_KEY"))
+        src.append(f"Digitraffic (Finland, no key): {len(feats)} ships" + ("" if feats else " — out of coverage; set AISSTREAM_KEY for other waters"))
     rows = []
     for sh in ships.values():
         if sh.get("lat") is None:
             continue
-        rows.append({"nazwa": sh.get("name") or "", "MMSI": sh["mmsi"], "IMO": sh.get("imo") or "", "bandera": _flag(sh["mmsi"]), "typ": _ship_type(sh.get("type")),
-                     "prędkość [kn]": sh.get("sog") if sh.get("sog") is not None else "", "kurs [°]": sh.get("cog") if sh.get("cog") is not None else "",
-                     "cel podróży": (sh.get("dest") or "").strip(), "odległość [km]": round(_dist(lat, lon, sh["lat"], sh["lon"]) / 1000, 1),
-                     "czas": sh.get("time") or "", "współrzędne": f"{sh['lat']:.5f}, {sh['lon']:.5f}",
+        rows.append({"name": sh.get("name") or "", "MMSI": sh["mmsi"], "IMO": sh.get("imo") or "", "flag": _flag(sh["mmsi"]), "type": _ship_type(sh.get("type")),
+                     "speed [kn]": sh.get("sog") if sh.get("sog") is not None else "", "course [°]": sh.get("cog") if sh.get("cog") is not None else "",
+                     "destination": (sh.get("dest") or "").strip(), "distance [km]": round(_dist(lat, lon, sh["lat"], sh["lon"]) / 1000, 1),
+                     "time": sh.get("time") or "", "coordinates": f"{sh['lat']:.5f}, {sh['lon']:.5f}",
                      "link": f"https://www.marinetraffic.com/en/ais/details/ships/mmsi:{sh['mmsi']}"})
-    rows.sort(key=lambda x: x["odległość [km]"])
+    rows.sort(key=lambda x: x["distance [km]"])
     flags = {}
     for x in rows:
-        if x["bandera"]:
-            flags[x["bandera"]] = flags.get(x["bandera"], 0) + 1
-    return {"środek": f"{lat:.5f}, {lon:.5f}", "promień [km]": r, "źródło": "; ".join(src), "statków": len(rows),
-            "tanie bandery": sum(1 for x in rows if "tania" in x["bandera"]),
-            "bandery": ", ".join(f"{k}: {v}" for k, v in sorted(flags.items(), key=lambda kv: -kv[1])[:8]), "wyniki": rows}
+        if x["flag"]:
+            flags[x["flag"]] = flags.get(x["flag"], 0) + 1
+    return {"centre": f"{lat:.5f}, {lon:.5f}", "radius [km]": r, "source": "; ".join(src), "ships": len(rows),
+            "flags of convenience": sum(1 for x in rows if "convenience" in x["flag"]),
+            "flags": ", ".join(f"{k}: {v}" for k, v in sorted(flags.items(), key=lambda kv: -kv[1])[:8]), "results": rows}

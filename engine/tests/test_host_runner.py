@@ -40,18 +40,18 @@ class HostRunnerTest(unittest.TestCase):
         return unframe(p.stdout)
 
     def test_protocol_full_flow(self):
-        data = base64.b64encode(b"<html>dowod</html>").decode()
+        data = base64.b64encode(b"<html>evidence</html>").decode()
         r = self.host(
             {"id": 1, "method": "ping"},
-            {"id": 2, "method": "case.new", "params": {"title": "Sprawa testowa"}},
-            {"id": 3, "method": "evidence.add", "params": {"name": "strona.html", "source": "https://example.org", "data_b64": data}},
-            {"id": 4, "method": "note.new", "params": {"title": "Hipotezy"}},
-            {"id": 5, "method": "note.write", "params": {"rel": "Hipotezy.md", "text": "# H1\n[[Inna]]\n"}},
-            {"id": 6, "method": "note.read", "params": {"rel": "Hipotezy.md"}},
+            {"id": 2, "method": "case.new", "params": {"title": "Test case"}},
+            {"id": 3, "method": "evidence.add", "params": {"name": "page.html", "source": "https://example.org", "data_b64": data}},
+            {"id": 4, "method": "note.new", "params": {"title": "Hypotheses"}},
+            {"id": 5, "method": "note.write", "params": {"rel": "Hypotheses.md", "text": "# H1\n[[Other]]\n"}},
+            {"id": 6, "method": "note.read", "params": {"rel": "Hypotheses.md"}},
             {"id": 7, "method": "note.read", "params": {"rel": "../../akita.db"}},
             {"id": 8, "method": "tool.run", "params": {"tool": "dns", "input": {"value": "localhost"}}},
             {"id": 9, "method": "tool.run", "params": {"tool": "dns", "input": {"value": "a;calc"}}},
-            {"id": 10, "method": "tool.run", "params": {"tool": "nie-ma", "input": {"value": "x"}}},
+            {"id": 10, "method": "tool.run", "params": {"tool": "no-such-tool", "input": {"value": "x"}}},
             {"id": 11, "method": "cli.exec", "params": {"line": "log verify"}},
             {"id": 12, "method": "cli.exec", "params": {"line": "shell"}},
             {"id": 13, "method": "log.verify"},
@@ -59,10 +59,10 @@ class HostRunnerTest(unittest.TestCase):
         )
         by = {m["id"]: m for m in r}
         self.assertTrue(by[1]["ok"])
-        self.assertEqual(by[2]["result"]["slug"], "sprawa-testowa")
-        self.assertEqual(by[3]["result"]["original_name"] if "original_name" in by[3]["result"] else by[3]["result"]["name"], "strona.html")
-        self.assertEqual(by[4]["result"]["rel"], "Hipotezy.md")
-        self.assertEqual(by[6]["result"]["text"], "# H1\n[[Inna]]\n")
+        self.assertEqual(by[2]["result"]["slug"], "test-case")
+        self.assertEqual(by[3]["result"]["original_name"] if "original_name" in by[3]["result"] else by[3]["result"]["name"], "page.html")
+        self.assertEqual(by[4]["result"]["rel"], "Hypotheses.md")
+        self.assertEqual(by[6]["result"]["text"], "# H1\n[[Other]]\n")
         self.assertFalse(by[7]["ok"])
         self.assertTrue(by[8]["ok"])
         self.assertEqual(by[8]["result"]["exit"], 0)

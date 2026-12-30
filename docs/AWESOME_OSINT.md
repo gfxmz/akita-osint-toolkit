@@ -1,39 +1,39 @@
-﻿# Integracja z awesome-osint-repos
+# Integration with awesome-osint-repos
 
-Źródło: [osintshifu/awesome-osint-repos](https://github.com/osintshifu/awesome-osint-repos) (lista na licencji MIT; stan z 28.12.2026, 485 repozytoriów). Dziękujemy autorom listy i wszystkich narzędzi.
+Source: [osintshifu/awesome-osint-repos](https://github.com/osintshifu/awesome-osint-repos) (an MIT-licensed list; snapshot from 2026-12-28, 485 repositories). Thanks to the authors of the list and of all the tools.
 
-## Zasada wyboru
+## Selection rules
 
-1. Tylko licencje open source zgodne z GPL-3.0 projektu AKITA (MIT, BSD, Apache-2.0, MPL-2.0, GPL/AGPL/LGPL, EUPL, Unlicense). Wykluczono 59 repozytoriów bez licencji (domyślnie „wszelkie prawa zastrzeżone”) i 1 na CC-BY-SA-4.0 (licencja dla treści, nie dla kodu).
-2. Integracja w silniku tylko dla narzędzi z wydaniem na PyPI, działających bez GUI, z deterministycznym wynikiem (JSON/CSV/TXT) i bez kluczy płatnych API.
-3. Każde narzędzie jest instalowane w osobnym venv z przypiętą wersją (`akita tool install <id>`), wersja jest weryfikowana po instalacji; uruchomienie trafia do dziennika sprawy z sumami SHA-256 wyników.
+1. Only open-source licences compatible with AKITA's GPL-3.0 (MIT, BSD, Apache-2.0, MPL-2.0, GPL/AGPL/LGPL, EUPL, Unlicense). Excluded: 59 repositories without a licence (by default "all rights reserved") and 1 under CC-BY-SA-4.0 (a licence for content, not code).
+2. Engine integration only for tools released on PyPI, working without a GUI, with deterministic output (JSON/CSV/TXT) and without paid API keys.
+3. Every tool is installed in its own venv with a pinned version (`akita tool install <id>`); the version is checked after installation; each run is written to the case journal with SHA-256 hashes of the results.
 
-## Zintegrowane narzędzia (0.1-alpha.1)
+## Integrated tools (0.1-alpha.1)
 
-| id | narzędzie | licencja | wejście |
+| id | tool | licence | input |
 |---|---|---|---|
 | holehe | megadose/holehe 1.61 | GPL-3.0 | e-mail |
 | socialscan | iojw/socialscan 2.0.1 | MPL-2.0 | e-mail / login |
-| ignorant | megadose/ignorant 1.2 | GPL-3.0 | telefon |
+| ignorant | megadose/ignorant 1.2 | GPL-3.0 | phone |
 | user-scanner | kaifcodec/user-scanner 1.5.2.8 | MIT | login |
 | linkook | JackJuly/linkook 1.1.3 | MIT | login |
-| socid | soxoj/socid-extractor 0.1.2 | GPL-3.0 | URL profilu |
-| dnstwist | elceef/dnstwist 20250130 | Apache-2.0 | domena |
-| puncia | ARPSyndicate/puncia 0.42 | MIT | domena |
-| waymore | xnl-h4ck3r/waymore 9.1 | MIT | domena |
+| socid | soxoj/socid-extractor 0.1.2 | GPL-3.0 | profile URL |
+| dnstwist | elceef/dnstwist 20250130 | Apache-2.0 | domain |
+| puncia | ARPSyndicate/puncia 0.42 | MIT | domain |
+| waymore | xnl-h4ck3r/waymore 9.1 | MIT | domain |
 | trafilatura | adbar/trafilatura 2.4.0 | Apache-2.0 | URL |
-| markitdown | microsoft/markitdown 0.1.10 | MIT | plik |
+| markitdown | microsoft/markitdown 0.1.10 | MIT | file |
 | gallery-dl | mikf/gallery-dl 1.32.23 | GPL-2.0 | URL |
-| shadowfinder | bellingcat/ShadowFinder 0.7.1 | MIT | cień, czas |
-| onionsearch | megadose/OnionSearch 1.3 | GPL-3.0 | fraza (tylko Tor) |
-| tg-phone | bellingcat/telegram-phone-number-checker 1.2.2 | MIT | telefon (sekrety telegram) |
+| shadowfinder | bellingcat/ShadowFinder 0.7.1 | MIT | shadow, time |
+| onionsearch | megadose/OnionSearch 1.3 | GPL-3.0 | query (Tor only) |
+| tg-phone | bellingcat/telegram-phone-number-checker 1.2.2 | MIT | phone (telegram secrets) |
 
-Dodatkowo Maigret 0.6.7 i Sherlock 0.16.2 przeniesiono z globalnego `pip` do przypiętych venv.
+In addition, Maigret 0.6.7 and Sherlock 0.16.2 were moved from the global `pip` to pinned venvs.
 
-## Katalog w HUB
+## Catalog in the HUB
 
-Zakładka „Repozytoria” pokazuje 425 repozytoriów open source pogrupowanych według kategorii, z licencją, liczbą gwiazdek, typem wejścia i oznaczeniem narzędzi już dostępnych w AKITA. Katalog odświeża `python tools/gen_repos.py <ścieżka do osint-repositories.csv>`.
+The "Repositories" tab shows 425 open-source repositories grouped by category, with licence, star count, input type and a marker for tools already available in AKITA. Refresh the catalog with `python tools/gen_repos.py <path to osint-repositories.csv>`.
 
-## Odrzucone mimo licencji
+## Rejected despite the licence
 
-Narzędzia wymagające płatnych kluczy, przeglądarki z GUI lub uprawnień administratora, a także frameworki dublujące funkcje AKITA (SpiderFoot, Recon-ng): są w katalogu, ale bez integracji w silniku.
+Tools requiring paid keys, a GUI browser or administrator rights, and frameworks duplicating AKITA features (SpiderFoot, Recon-ng): they are in the catalog but not integrated in the engine.

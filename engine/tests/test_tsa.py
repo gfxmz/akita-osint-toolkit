@@ -8,7 +8,7 @@ from akita.core import AkitaError
 
 
 def fake_tsr(digest: bytes, nonce: int, status: int = 0, gen: bytes = b"20261229221500Z") -> bytes:
-    """Minimalna odpowiedź w kształcie TimeStampResp: status + fragment TSTInfo z imprintem, czasem i nonce."""
+    """Minimal TimeStampResp-shaped response: status + a TSTInfo fragment with imprint, time and nonce."""
     status_info = tsa._tlv(0x30, tsa._int(status))
     tst = (tsa._int(1) + tsa._tlv(0x30, tsa._tlv(0x30, tsa.SHA256_OID + b"\x05\x00") + tsa._tlv(0x04, digest)) +
            tsa._int(7) + tsa._tlv(0x18, gen) + tsa._int(nonce))
@@ -35,11 +35,11 @@ class TsaTest(unittest.TestCase):
     def test_parse_rejects(self):
         other = hashlib.sha256(b"inne").digest()
         with self.assertRaises(AkitaError):
-            tsa.parse_response(fake_tsr(other, self.nonce), self.d, self.nonce)       # cudzy skrót
+            tsa.parse_response(fake_tsr(other, self.nonce), self.d, self.nonce)       # foreign digest
         with self.assertRaises(AkitaError):
-            tsa.parse_response(fake_tsr(self.d, self.nonce + 1), self.d, self.nonce)  # inny nonce (replay)
+            tsa.parse_response(fake_tsr(self.d, self.nonce + 1), self.d, self.nonce)  # different nonce (replay)
         with self.assertRaises(AkitaError):
-            tsa.parse_response(fake_tsr(self.d, self.nonce, status=2), self.d, self.nonce)  # odmowa
+            tsa.parse_response(fake_tsr(self.d, self.nonce, status=2), self.d, self.nonce)  # refusal
 
     def test_bad_input(self):
         with self.assertRaises(AkitaError):

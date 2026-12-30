@@ -1,4 +1,4 @@
-"""Wspólne funkcje narzędzi wbudowanych: HTTP (z obsługą trasy proxy/Tor), DoH, kodowanie URL, pliki."""
+﻿"""Shared helpers for built-in tools: HTTP (with proxy/Tor routes), DoH, URL encoding, files."""
 from __future__ import annotations
 
 import json
@@ -29,7 +29,7 @@ def opener(redirects: bool = True):
 
 def request(url: str, method: str = "GET", data: bytes | None = None, headers: dict | None = None,
             timeout: int = TIMEOUT, redirects: bool = True, limit: int = 10_000_000):
-    """Zwraca (status, nagłówki, treść). Błędy HTTP nie są wyjątkami."""
+    """Returns (status, headers, body). HTTP errors are not exceptions."""
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={"User-Agent": UA, "Accept": "*/*", **(headers or {})})
     try:
@@ -55,7 +55,7 @@ def get_json(url: str, headers: dict | None = None, timeout: int = TIMEOUT, data
     if st == 404:
         return None
     if st >= 400:
-        raise RuntimeError(f"HTTP {st} z {urllib.parse.urlsplit(url).netloc}: {b[:200].decode('utf-8', 'replace')}")
+        raise RuntimeError(f"HTTP {st} from {urllib.parse.urlsplit(url).netloc}: {b[:200].decode('utf-8', 'replace')}")
     return json.loads(b or b"null")
 
 
@@ -79,5 +79,5 @@ def doh(name: str, rtype: str) -> list[str]:
 def input_file(path: str) -> Path:
     p = Path(path)
     if not p.is_file():
-        raise ValueError(f"Nie ma pliku: {path}")
+        raise ValueError(f"No such file: {path}")
     return p

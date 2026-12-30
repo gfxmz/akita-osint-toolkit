@@ -1,47 +1,51 @@
-# Rekordy decyzji architektonicznych (ADR)
+# Architecture decision records (ADR)
 
-Format: kontekst, decyzja, konsekwencje, odrzucone warianty. Status: przyjęta 2026-12-29.
+Format: context, decision, consequences, rejected options. Status: accepted 2026-12-29.
 
-## ADR-001 Nazwa i ciągłość
+## ADR-001 Name and continuity
 
-AKITA — Advanced Kit for Intelligence & Threat Analysis — jest następcą C.A.T. v8.73.0. C.A.T. pozostaje osobnym, zamrożonym projektem referencyjnym (poza repozytorium AKITA); z C.A.T. przeniesiono katalog modułów (`tools/data/`) i katalog serwisów (`extension/hub/static/external.json`). Dokumentacja AKITA zawiera notę o pochodzeniu z C.A.T. i uzasadnienie zmian.
+AKITA — Advanced Kit for Intelligence & Threat Analysis — is the successor of C.A.T. (Cyberuniverse Analysis Tool) v8.73.0. C.A.T. remains a separate, frozen reference project (outside the AKITA repository); the module catalog (`tools/data/`) and the services catalog (`extension/hub/static/external.json`) were carried over from C.A.T. The AKITA documentation contains a note on the C.A.T. origin and the reasons for the changes.
 
-## ADR-002 Jedna przeglądarka: LibreWolf
+## ADR-002 One browser: LibreWolf
 
-Wersja 9.x działa wyłącznie w LibreWolf (Gecko, MV3). Dzięki temu można korzystać z kontenerów, stałych ID (`gecko.id`) i strony tła z DOM bez kompromisów. Konsekwencja: brak `debugger`, `offscreen`, `pageCapture` i `favicon`, więc trzeba przepisać PageCapture, TimeLab i TabLab, a Personas oprzeć na kontenerach. Odrzucono: wspólny build Brave i LibreWolf, bo podwaja koszt testów.
+AKITA runs only in LibreWolf (Gecko, MV3). This makes containers, stable IDs (`gecko.id`) and a background page with DOM available without compromises. Consequence: no `debugger`, `offscreen`, `pageCapture` or `favicon`, so PageCapture, TimeLab and TabLab had to be rewritten and Personas based on containers. Rejected: a shared Brave and LibreWolf build, because it doubles the testing cost.
 
-## ADR-003 Silnik + dwa interfejsy
+## ADR-003 One engine, two interfaces
 
-Lokalny silnik w Pythonie przechowuje sprawy, dowody, LogVault, notatki i Runnera. Interfejsy to rozszerzenia LibreWolf i CLI `akita`. Moduły oparte na API przenoszą logikę do silnika. Uzasadnienie: jedna logika, jeden rejestr dowodów, dostęp do ekosystemu OSINT w Pythonie. Odrzucono: osobny program terminalowy (podwójna logika) oraz Go i Rust (odcięcie od narzędzi Pythona).
+A local Python engine stores cases, evidence, LogVault, notes and the Runner. The interfaces are the LibreWolf extension and the `akita` CLI. API-based modules move their logic into the engine. Reasoning: one logic, one evidence register, access to the Python OSINT ecosystem. Rejected: a separate terminal program (duplicated logic) and Go or Rust (cut off from Python tools).
 
-## ADR-004 Grupowanie rozszerzeń
+## ADR-004 Extension grouping
 
-7 rozszerzeń według dziedziny i zakresu uprawnień: Rdzeń, Sieć, Tożsamość, Media, GEOINT, Podmioty, Strona WWW, z Personas osobno. Rdzeń z rejestrem dowodów nie ma dostępu do stron WWW. Odrzucono: 45 osobnych rozszerzeń (45 granic zaufania, 45 stron tła).
+Originally planned: 7 extensions by domain and permission scope (Core, Network, Identity, Media, GEOINT, Entities, Web page), with Personas separate, so that the Core with the evidence register has no access to web pages. Rejected: 45 separate extensions (45 trust boundaries, 45 background pages). In 0.1-alpha.1 a single HUB extension ships; web page access is requested at runtime (optional permissions) only for PageLab and cookies.
 
-## ADR-005 TypeScript etapami
+## ADR-005 TypeScript in stages
 
-Nowy kod powstaje w TypeScript w trybie `strict`. Stary JS najpierw dostaje `checkJs`, a na `.ts` przechodzi przy pierwszej istotnej zmianie. Wiadomości między komponentami są walidowane w czasie działania według schematu. Odrzucono: przepisanie całości naraz, bo przy braku testów to zbyt duże ryzyko regresji.
+New code is written in TypeScript in `strict` mode. Old JS first gets `checkJs` and moves to `.ts` at the first significant change. Messages between components are validated at run time against a schema. Rejected: rewriting everything at once, because without tests the regression risk is too high.
 
-## ADR-006 Build bez frameworka
+## ADR-006 Build without a framework
 
-Własny skrypt z esbuild, pnpm z blokadą wersji, SBOM (CycloneDX), powtarzalne XPI. Odrzucono: WXT, bo wnosi duży łańcuch zależności.
+A custom esbuild script, locked dependency versions, SBOM (CycloneDX), reproducible XPIs. Rejected: WXT, because it brings a large dependency chain.
 
-## ADR-007 Silnik bez zależności zewnętrznych w rdzeniu
+## ADR-007 No external dependencies in the engine core
 
-Rdzeń silnika używa tylko biblioteki standardowej Pythona (sqlite3, hashlib, json, argparse). Zależności dopuszcza się wyłącznie w wtyczkach i narzędziach Runnera, każde w osobnym venv. Uzasadnienie: łańcuch dostaw i audytowalność.
+The engine core uses only the Python standard library (sqlite3, hashlib, json, argparse). Dependencies are allowed only in plugins and Runner tools, each in its own venv (the optional TUI uses Textual). Reasoning: supply chain and auditability.
 
-## ADR-008 Dowody i rejestr
+## ADR-008 Evidence and register
 
-Dowody leżą w magazynie adresowanym skrótem SHA-256, tylko do dopisywania. LogVault to tabela z łańcuchem skrótów (każdy wpis zawiera skrót poprzedniego), weryfikowana poleceniem `akita log verify`. Znaczniki RFC 3161 przychodzą w późniejszym etapie.
+Evidence lives in an append-only store addressed by SHA-256. LogVault is a table with a hash chain (every entry contains the hash of the previous one), verified with `akita log verify`. RFC 3161 timestamps anchor the chain head in time.
 
-## ADR-009 Notatnik na plikach Markdown
+## ADR-009 Notebook on Markdown files
 
-Notatki to pliki `.md` z frontmatter YAML w folderze zgodnym z Obsidianem. Silnik zapisuje je wyłącznie w folderze notatek, a skrót każdej zapisanej wersji trafia do LogVault.
+Notes are `.md` files with YAML frontmatter in an Obsidian-compatible folder. The engine writes only inside the notes folder, and the hash of every saved version goes to LogVault.
 
-## ADR-010 Kolejność platform
+## ADR-010 Platform order
 
-Najpierw Windows, bo tam właściciel testuje od razu. Potem Linux, a macOS na końcu.
+Windows first, because that is where the owner tests immediately. Linux next, macOS last.
 
-## ADR-011 Bastion i Android
+## ADR-011 Bastion and Android
 
-Blokowanie reklam przejmuje uBlock Origin wbudowany w LibreWolf, a z Bastionu zostaje autoconsent. Aplikacje Android przechodzą do osobnego repozytorium, a z AKITA łączy je wersjonowany schemat wymiany danych.
+Ad blocking is taken over by uBlock Origin built into LibreWolf; autoconsent remains from Bastion. Android apps move to a separate repository, connected to AKITA through a versioned data exchange schema.
+
+## ADR-012 English as the project language
+
+From 0.1-alpha.1 the code, user interface, data catalogs and documentation are in English, so the toolkit can be reviewed and used internationally. Identifiers (stage ids, data folders, result keys) were renamed; legacy Polish keys are still read and migrated automatically, so data from the development builds is not lost.

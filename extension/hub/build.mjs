@@ -20,14 +20,14 @@ const opts = {
   charset: "utf8",
   legalComments: "none",
   sourcemap: false,
-  minify: false,          // czytelny kod ułatwia przegląd rozszerzenia (AMO / audyt)
+  minify: false,          // readable code makes reviewing the extension easier (AMO / audit)
   logLevel: "info",
 };
 
 if (watch) {
   const ctx = await context(opts);
   await ctx.watch();
-  console.log("esbuild: obserwuję zmiany…");
+  console.log("esbuild: watching for changes…");
 } else {
   await build(opts);
 }

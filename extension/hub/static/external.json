@@ -1,1243 +1,1243 @@
 [
   {
-    "t": "Mapy ogólne",
-    "d": "Globalne serwisy bazowe z podkładem mapowym, obrazem satelitarnym, trasami i często widokiem ulic.",
+    "t": "General maps",
+    "d": "Global base services with a base map, satellite imagery, routes and often street view.",
     "i": "globe",
     "items": [
       [
         "Google Maps",
         "https://www.google.com/maps",
-        "Najpopularniejsza mapa świata z widokiem satelitarnym, Street View, modelami 3D i archiwalnymi zdjęciami ulic."
+        "The world's most popular map with satellite view, Street View, 3D models and historical street imagery."
       ],
       [
         "Google Earth (web)",
         "https://earth.google.com/web/",
-        "Trójwymiarowy glob w przeglądarce z obrazem satelitarnym, terenem 3D i własnymi projektami."
+        "3D globe in the browser with satellite imagery, 3D terrain and custom projects."
       ],
       [
         "Google Earth Pro",
         "https://www.google.com/earth/about/versions/",
-        "Program na komputer z suwakiem czasu (archiwalne zdjęcia), pomiarami i importem KML, GPX, CSV."
+        "Desktop program with a time slider (historical imagery), measurements and KML, GPX, CSV import."
       ],
       [
         "Bing Maps",
         "https://www.bing.com/maps",
-        "Mapy Microsoftu z innymi zdjęciami lotniczymi niż Google, inną cenzurą i warstwą natężenia ruchu."
+        "Microsoft maps with different aerial imagery than Google, different censorship and a traffic layer."
       ],
       [
         "Apple Maps",
         "https://maps.apple.com",
-        "Mapy Apple w przeglądarce z obrazem satelitarnym i informacjami o miejscach, w aplikacji także panoramy Look Around."
+        "Apple Maps in the browser with satellite imagery and place information; Look Around panoramas in the app."
       ],
       [
         "OpenStreetMap",
         "https://www.openstreetmap.org",
-        "Otwarta, społecznościowa mapa świata z danymi edytowanymi przez miliony użytkowników, bez śledzenia odwiedzających."
+        "Open, community-built world map edited by millions of users, without tracking visitors."
       ],
       [
         "Yandex Maps",
         "https://yandex.com/maps",
-        "Mapy, obraz satelitarny i panoramy ulic z najlepszym pokryciem Rosji i krajów sąsiednich."
+        "Maps, satellite imagery and street panoramas with the best coverage of Russia and neighbouring countries."
       ],
       [
         "HERE WeGo",
         "https://wego.here.com",
-        "Mapy z nawigacją i numeracją budynków, przydatne w ustaleniach adresowych."
+        "Maps with navigation and building numbers, useful for address research."
       ],
       [
         "Wikimapia",
         "http://wikimapia.org",
-        "Społecznościowa mapa z opisami obiektów dodawanymi przez użytkowników, dziś rozwijana w ograniczonym zakresie."
+        "Community map with object descriptions added by users, now developed only to a limited extent."
       ],
       [
         "OSINT Military Base",
         "https://sites.google.com/view/osintmilitarymap/",
-        "Baza lokalizacji obiektów wojskowych do zaimportowania do Google Earth jako plik KML."
+        "Database of military facility locations to import into Google Earth as a KML file."
       ]
     ]
   },
   {
-    "t": "Mapy krajowe i regionalne",
-    "d": "Serwisy o lepszym pokryciu wybranych państw niż mapy globalne, w Azji i Rosji często jedyne aktualne źródło.",
+    "t": "National and regional maps",
+    "d": "Services with better coverage of selected countries than global maps; in Asia and Russia often the only up-to-date source.",
     "i": "flag",
     "items": [
       [
         "Baidu Maps",
         "http://map.baidu.com/",
-        "Chińskie mapy z obrazem satelitarnym, mapami ulic i panoramami, z najlepszym pokryciem Chin."
+        "Chinese maps with satellite imagery, street maps and panoramas, with the best coverage of China."
       ],
       [
         "Gaode Maps (AMap)",
         "https://gaode.com",
-        "Chiński serwis mapowy Alibaby z dokładnymi danymi dla Chin."
+        "Alibaba's Chinese map service with accurate data for China."
       ],
       [
         "Tencent Maps",
         "http://map.qq.com/",
-        "Chiński serwis z obrazem satelitarnym, ulicami, panoramami i widokami archiwalnymi."
+        "Chinese service with satellite imagery, streets, panoramas and historical views."
       ],
       [
         "Kakao Map",
         "https://map.kakao.com",
-        "Mapy Korei Południowej z trasami i panoramami ulic Roadview."
+        "South Korean maps with routes and Roadview street panoramas."
       ],
       [
         "Naver Map",
         "https://map.naver.com",
-        "Mapy Korei Południowej z trasami dla różnych środków transportu i panoramami ulic."
+        "South Korean maps with routes for various modes of transport and street panoramas."
       ],
       [
         "2GIS",
         "https://2gis.ru",
-        "Szczegółowe mapy miast Rosji i ZEA z adresami, firmami, godzinami otwarcia i komunikacją miejską."
+        "Detailed city maps of Russia and the UAE with addresses, businesses, opening hours and public transport."
       ],
       [
         "Mapy.com",
         "https://mapy.com",
-        "Dawne mapy.cz: mapy świata z bardzo dokładnym pokryciem Czech, szlakami, zdjęciami lotniczymi i widokiem 3D."
+        "Formerly mapy.cz: world maps with very detailed coverage of Czechia, trails, aerial photos and 3D view."
       ],
       [
         "Mapa.sk",
         "http://mapa.sk/",
-        "Mapy Słowacji."
+        "Maps of Slovakia."
       ],
       [
         "Hitta.se",
         "https://www.hitta.se/",
-        "Mapy Szwecji z wyszukiwarką adresów i firm."
+        "Maps of Sweden with an address and business search."
       ],
       [
         "Mappy",
         "http://en.mappy.com/",
-        "Mapy Francji z widokiem ulic w kilku miastach."
+        "Maps of France with street view in several cities."
       ],
       [
         "Gjirafa",
         "https://gjirafa.biz/",
-        "Mapy Albanii, zwłaszcza Kosowa."
+        "Maps of Albania, especially Kosovo."
       ],
       [
         "GovMap",
         "https://www.govmap.gov.il/",
-        "Oficjalna mapa Izraela z działkami, planami i infrastrukturą, bez ograniczeń rozdzielczości znanych z Google."
+        "Official map of Israel with parcels, plans and infrastructure, without the resolution limits known from Google."
       ]
     ]
   },
   {
-    "t": "Mapy lokalne – Polska",
-    "d": "Geoportale państwowe, miejskie i wojewódzkie: działki, plany, ortofotomapy, LIDAR i archiwalne plany miast.",
+    "t": "Local maps – Poland",
+    "d": "National, city and regional geoportals: parcels, plans, orthophoto maps, LIDAR and historical city plans.",
     "i": "pl",
     "items": [
       [
-        "Geoportal Krajowy",
+        "Geoportal Krajowy (Polish national geoportal)",
         "https://mapy.geoportal.gov.pl/imapnext/imap/index.html?moduleId=modulGK",
-        "Państwowa przeglądarka GUGiK z ortofotomapami (także archiwalnymi), działkami, granicami i chmurą punktów LIDAR."
+        "State GUGiK viewer with orthophoto maps (including historical ones), parcels, boundaries and a LIDAR point cloud."
       ],
       [
-        "Serwis Mapowy m.st. Warszawy",
+        "Warsaw city map service",
         "https://mapa.um.warszawa.pl/",
-        "Oficjalny portal mapowy Warszawy z mapami tematycznymi i ortofotomapami od 1945 r."
+        "Official Warsaw map portal with thematic maps and orthophoto maps since 1945."
       ],
       [
-        "Stare mapy Warszawy",
+        "Old maps of Warsaw",
         "https://staremapy.waw.pl/",
-        "Archiwalne plany i mapy Warszawy z okolicami, działające jak suwak czasu dla miasta."
+        "Historical plans and maps of Warsaw and surroundings, working like a time slider for the city."
       ],
       [
         "MSIP Kraków",
         "https://msip.krakow.pl/",
-        "Około 30 kompozycji mapowych Krakowa, m.in. 3D, hałas, ryzyko powodziowe, mapy historyczne i ortofotomapy."
+        "About 30 map compositions of Kraków, incl. 3D, noise, flood risk, historical maps and orthophoto maps."
       ],
       [
         "SIP Wrocław",
         "https://www.geoportal.wroclaw.pl/",
-        "System informacji przestrzennej Wrocławia z planem ogólnym i warstwami tematycznymi."
+        "Wrocław spatial information system with the general plan and thematic layers."
       ],
       [
         "GeoGdańsk",
         "https://geogdansk.pl/",
-        "Portal mapowy Gdańska z mapami miejskimi i danymi przestrzennymi."
+        "Gdańsk map portal with city maps and spatial data."
       ],
       [
         "InterSIT Łódź",
         "https://nowa.mapa.lodz.pl/",
-        "Miejski serwis mapowy Łodzi z mapą ogólną i warstwami tematycznymi."
+        "Łódź city map service with a general map and thematic layers."
       ],
       [
         "ORSIP 2.0",
         "https://geoportal.orsip.pl/",
-        "Regionalny geoportal województwa śląskiego z warstwami wojewódzkimi."
+        "Regional geoportal of the Silesian Voivodeship with regional layers."
       ],
       [
-        "Mapy Małopolski",
+        "Małopolska maps",
         "https://mapymalopolski.pl/",
-        "Regionalny portal mapowy województwa małopolskiego z zasobami powiatów i gmin."
+        "Regional map portal of the Małopolska Voivodeship with county and municipality resources."
       ],
       [
-        "Bank Danych o Lasach",
+        "Forest Data Bank (Poland)",
         "https://www.bdl.lasy.gov.pl",
-        "Portal Lasów Państwowych z mapą lasów, drzewostanów i oddziałów leśnych."
+        "Polish State Forests portal with a map of forests, stands and forest compartments."
       ]
     ]
   },
   {
-    "t": "Geoportale krajowe (Europa)",
-    "d": "Urzędowe geoportale państw Europy i portale ogólnoeuropejskie: kataster, ortofotomapy, mapy topograficzne. Bez Ukrainy, Białorusi i Rosji – dostęp zamknięty lub zablokowany z Polski.",
+    "t": "National geoportals (Europe)",
+    "d": "Official geoportals of European countries and pan-European portals: cadastre, orthophoto maps, topographic maps. Ukraine, Belarus and Russia excluded – access closed or blocked from Poland.",
     "i": "globe",
     "items": [
       [
-        "data.europa.eu – Europejski Portal Danych",
+        "data.europa.eu – European Data Portal",
         "https://data.europa.eu/pl",
-        "Ponad 1,8 mln zbiorów danych UE i państw członkowskich, w tym przestrzennych (dawny Geoportal INSPIRE wyłączony 1.07.2026); wyszukiwarka i API bez klucza."
+        "Over 1.8 million datasets from the EU and member states, including spatial data (the former INSPIRE Geoportal closed on 1 July 2026); search and API without a key."
       ],
       [
         "Copernicus Browser",
         "https://browser.dataspace.copernicus.eu/",
-        "Zobrazowania Sentinel (optyczne, radarowe) z historią; przeglądanie bez konta, pobieranie po bezpłatnej rejestracji."
+        "Sentinel imagery (optical, radar) with history; browsing without an account, downloads after free registration."
       ],
       [
         "Open Maps for Europe (EuroGeographics)",
         "https://www.mapsforeurope.org/",
-        "Oficjalne mapy ponad 40 państw Europy, zharmonizowane; otwarte EuroGlobalMap i EuroDEM."
+        "Official harmonised maps of over 40 European countries; open EuroGlobalMap and EuroDEM."
       ],
       [
-        "Geoportal.gov.pl (Polska)",
+        "Geoportal.gov.pl (Poland)",
         "https://mapy.geoportal.gov.pl/",
-        "Krajowy geoportal GUGiK: ortofotomapa, działki, budynki, osnowy; usługi WMS, WMTS, WFS bez rejestracji."
+        "Polish national GUGiK geoportal: orthophoto map, parcels, buildings, control networks; WMS, WMTS, WFS services without registration."
       ],
       [
-        "Geoportal.de (Niemcy)",
+        "Geoportal.de (Germany)",
         "https://www.geoportal.de/",
-        "Portal infrastruktury GDI-DE; dane BKG 1:250 000 i mniejsze jako dane otwarte."
+        "GDI-DE infrastructure portal; BKG data at 1:250,000 and smaller as open data."
       ],
       [
-        "Geoportál ČÚZK (Czechy)",
+        "Geoportál ČÚZK (Czechia)",
         "https://geoportal.cuzk.gov.cz/",
-        "Kataster z danymi o właścicielach, ZABAGED, ortofotomapa, mapy historyczne; WMS bez rejestracji, CC BY 4.0."
+        "Cadastre with owner data, ZABAGED, orthophoto map, historical maps; WMS without registration, CC BY 4.0."
       ],
       [
-        "Geoportal.sk – ZBGIS (Słowacja)",
+        "Geoportal.sk – ZBGIS (Slovakia)",
         "https://www.geoportal.sk/",
-        "Topografia ZBGIS, ortofotomozaika, lotniczy skaning laserowy; WMS i WFS na CC BY 4.0."
+        "ZBGIS topography, orthophoto mosaic, airborne laser scanning; WMS and WFS under CC BY 4.0."
       ],
       [
-        "Geoportal.lt (Litwa)",
+        "Geoportal.lt (Lithuania)",
         "https://www.geoportal.lt/",
-        "Dane ponad 50 instytucji: ortofoto, granice, budynki, hydrografia; WMS, WFS, OGC API Features."
+        "Data from over 50 institutions: orthophoto, boundaries, buildings, hydrography; WMS, WFS, OGC API Features."
       ],
       [
-        "Geolatvija.lv (Łotwa)",
+        "Geolatvija.lv (Latvia)",
         "https://geolatvija.lv/",
-        "Jednolity punkt dostępu do łotewskiej informacji przestrzennej; przeglądanie bezpłatne."
+        "Single access point to Latvian spatial information; browsing is free."
       ],
       [
-        "Vietvārdu datubāze (Łotwa)",
+        "Vietvārdu datubāze (Latvia)",
         "https://vietvardi.lgia.gov.lv/",
-        "Baza ponad 186 tys. łotewskich nazw geograficznych."
+        "Database of over 186,000 Latvian place names."
       ],
       [
         "Maa- ja Ruumiamet – Geoportaal (Estonia)",
         "https://geoportaal.maaruum.ee/",
-        "Mapa bazowa, ortofoto, NMT, adresy, kataster, mapy morskie i historyczne; WMS i WFS bez rejestracji."
+        "Base map, orthophoto, DTM, addresses, cadastre, nautical and historical maps; WMS and WFS without registration."
       ],
       [
-        "PDOK (Holandia)",
+        "PDOK (Netherlands)",
         "https://www.pdok.nl/",
-        "Kataster, adresy, budynki 3D, ortofoto; OGC API, WMS, WFS na licencjach otwartych."
+        "Cadastre, addresses, 3D buildings, orthophoto; OGC API, WMS, WFS under open licences."
       ],
       [
-        "map.geo.admin.ch (Szwajcaria)",
+        "map.geo.admin.ch (Switzerland)",
         "https://map.geo.admin.ch/",
-        "Mapy swisstopo, SWISSIMAGE, dane federalne; bezpłatnie, także komercyjnie, z podaniem źródła."
+        "swisstopo maps, SWISSIMAGE, federal data; free, including commercial use, with attribution."
       ],
       [
-        "Dataforsyningen (Dania)",
+        "Dataforsyningen (Denmark)",
         "https://dataforsyningen.dk/",
-        "Mapy topograficzne, NMT, ortofoto, adresy, kataster; WMS, WFS, zdjęcia ukośne."
+        "Topographic maps, DTM, orthophoto, addresses, cadastre; WMS, WFS, oblique imagery."
       ],
       [
-        "Kartverket / Norge i bilder (Norwegia)",
+        "Kartverket / Norge i bilder (Norway)",
         "https://norgeibilder.no/",
-        "Ortofoto do przeglądania bezpłatnie; API adresowe i nazw miejscowych bez klucza."
+        "Orthophoto browsing for free; address and place-name APIs without a key."
       ],
       [
-        "MapSite – Maanmittauslaitos (Finlandia)",
+        "MapSite – Maanmittauslaitos (Finland)",
         "https://asiointi.maanmittauslaitos.fi/karttapaikka/",
-        "Mapy topograficzne i ortofoto bez rejestracji."
+        "Topographic maps and orthophoto without registration."
       ],
       [
-        "Lantmäteriet – Min karta (Szwecja)",
+        "Lantmäteriet – Min karta (Sweden)",
         "https://minkarta.lantmateriet.se/",
-        "Mapy i ortofoto Szwecji; dane otwarte CC0."
+        "Maps and orthophoto of Sweden; open data under CC0."
       ],
       [
         "Geoportal.at / basemap.at (Austria)",
         "https://basemap.at/",
-        "Otwarta mapa podkładowa Austrii; usługi BEV."
+        "Open base map of Austria; BEV services."
       ]
     ]
   },
   {
-    "t": "Widok z poziomu ulicy",
-    "d": "Panoramy i geolokalizowane fotografie, które uzupełniają Street View tam, gdzie go brak lub jest nieaktualny.",
+    "t": "Street-level imagery",
+    "d": "Panoramas and geolocated photos that complement Street View where it is missing or outdated.",
     "i": "street",
     "items": [
       [
         "Google Street View",
         "https://www.google.com/streetview/",
-        "Panoramy ulic Google wraz z informacją, gdzie i kiedy jeździ samochód z kamerą."
+        "Google street panoramas plus information on where and when the camera car drives."
       ],
       [
         "Mapillary",
         "https://www.mapillary.com/",
-        "Zdjęcia ulic robione przez użytkowników, cenne w krajach bez Street View, m.in. na Białorusi."
+        "User-contributed street photos, valuable in countries without Street View, e.g. Belarus."
       ],
       [
         "KartaView",
         "https://kartaview.org/map/",
-        "Społecznościowe zdjęcia z poziomu ulicy z datą wykonania każdej fotografii."
+        "Community street-level photos with the capture date of every picture."
       ],
       [
         "Panoramax",
         "https://panoramax.fr",
-        "Otwarta, federacyjna alternatywa Street View z ponad 105 mln zdjęć na licencjach otwartych."
+        "Open, federated Street View alternative with over 105 million photos under open licences."
       ],
       [
         "Photo-Map.RU",
         "http://photo-map.ru/",
-        "Mapa zdjęć z serwisu VKontakte przypisanych do konkretnych miejsc."
+        "Map of VKontakte photos tied to specific places."
       ]
     ]
   },
   {
-    "t": "Nakładki i porównywarki map",
-    "d": "To samo miejsce równocześnie w kilku serwisach lub warstwach, co przyspiesza porównanie materiału z terenem.",
+    "t": "Map overlays and comparison",
+    "d": "The same place in several services or layers at once, which speeds up comparing material with the terrain.",
     "i": "layers",
     "items": [
       [
         "Instant Street View",
         "https://www.instantstreetview.com",
-        "Natychmiastowe otwieranie Street View dla wpisanego adresu."
+        "Instantly opens Street View for an entered address."
       ],
       [
         "ShowMyStreet",
         "https://showmystreet.com/",
-        "Uproszczona przeglądarka Street View z podglądem satelitarnym i podzielonym ekranem."
+        "Simplified Street View viewer with a satellite preview and split screen."
       ],
       [
         "DualMaps",
         "https://www.mapchannels.com/DualMaps.aspx",
-        "Mapa, widok satelitarny i Street View w jednym oknie, także w układzie czterech map."
+        "Map, satellite view and Street View in one window, also in a four-map layout."
       ],
       [
         "Satellites.pro",
         "https://satellites.pro/",
-        "Przełączanie jednego miejsca między Apple, OSM, Google, Mapbox i Yandex."
+        "Switches one place between Apple, OSM, Google, Mapbox and Yandex."
       ],
       [
         "Map Compare",
         "https://mc.bbbike.org/mc/",
-        "Zsynchronizowany widok tego samego obszaru w ponad 300 mapach, także topograficznych i historycznych."
+        "Synchronised view of the same area in over 300 maps, including topographic and historical ones."
       ],
       [
         "Quick geolocation search",
         "https://cybdetective.com/quickgeolocationsearch.html",
-        "Kilka map w jednym oknie do szybkiego wyszukania lokalizacji."
+        "Several maps in one window for quickly finding a location."
       ],
       [
         "MapSwitcher",
         "https://github.com/david-r-edgar/MapSwitcher",
-        "Dodatek do Chrome przełączający bieżące miejsce między serwisami map z zachowaniem przybliżenia."
+        "Chrome add-on switching the current place between map services while keeping the zoom."
       ]
     ]
   },
   {
-    "t": "Geolokalizacja z detali krajobrazu",
-    "d": "Kraj, region i miejsce z mikroinfrastruktury, języka, oznakowania i sąsiedztwa obiektów widocznych na zdjęciu.",
+    "t": "Geolocation from landscape details",
+    "d": "Country, region and place from micro-infrastructure, language, signage and the proximity of objects visible in a photo.",
     "i": "sign",
     "items": [
       [
         "GeoTips",
         "https://geotips.net/",
-        "Przewodnik po cechach krajobrazu i infrastruktury poszczególnych krajów, z pokryciem Trekker."
+        "Guide to landscape and infrastructure features of individual countries, with Trekker coverage."
       ],
       [
         "GeoHints",
         "https://geohints.com/",
-        "Katalog charakterystycznych słupów, znaków, tablic i sygnalizacji według krajów."
+        "Catalogue of characteristic poles, signs, plates and traffic lights by country."
       ],
       [
         "Plonk It",
         "https://www.plonkit.net/",
-        "Aktualizowany przewodnik po wskazówkach geolokalizacyjnych dla każdego kraju."
+        "Up-to-date guide to geolocation clues for every country."
       ],
       [
         "Geomastr",
         "https://geomastr.com/",
-        "Zestawienia słupków drogowych, tablic rejestracyjnych, linii i znaków drogowych."
+        "Overviews of bollards, licence plates, road lines and road signs."
       ],
       [
         "LearnableMeta",
         "https://learnablemeta.com/",
-        "Rozwijany zbiór wskazówek geolokalizacyjnych z mapami do nauki."
+        "Growing collection of geolocation clues with maps for learning."
       ],
       [
         "Geometas",
         "https://geometas.com/",
-        "Wskazówki geolokalizacyjne uporządkowane według kategorii, państw i regionów."
+        "Geolocation clues organised by category, country and region."
       ],
       [
         "Geolocation Methods",
         "https://kit.exposingtheinvisible.org/en/geolocation.html",
-        "Poradnik Exposing the Invisible opisujący metody geolokalizacji krok po kroku."
+        "Exposing the Invisible guide describing geolocation methods step by step."
       ],
       [
         "OpenGuessr Education",
         "https://education.openguessr.com/",
-        "Platforma edukacyjna do ćwiczenia geolokalizacji na panoramach."
+        "Educational platform for practising geolocation on panoramas."
       ],
       [
         "Bellingcat OSM Search",
         "https://osm-search.bellingcat.com/",
-        "Wyszukiwanie miejsc po sąsiedztwie obiektów widocznych na zdjęciu, np. kościoła obok stacji paliw."
+        "Finds places by the proximity of objects visible in a photo, e.g. a church next to a petrol station."
       ],
       [
         "Spot",
         "https://www.findthatspot.io/",
-        "Wyszukiwanie miejsc opisem w języku naturalnym, np. jezioro obok lotniska."
+        "Finds places from a natural-language description, e.g. a lake next to an airport."
       ],
       [
         "Overpass Turbo",
         "https://overpass-turbo.eu/",
-        "Wydobywanie z OpenStreetMap wszystkich obiektów danego typu na obszarze i wyświetlanie ich na mapie."
+        "Extracts all objects of a given type in an area from OpenStreetMap and shows them on a map."
       ],
       [
         "GeoNames",
         "http://www.geonames.org/",
-        "Słownik ponad 11 mln nazw geograficznych ze współrzędnymi."
+        "Gazetteer of over 11 million place names with coordinates."
       ]
     ]
   },
   {
-    "t": "Czas zdjęcia z astronomii",
-    "d": "Data i godzina powstania materiału z długości i kierunku cienia oraz położenia Słońca, Księżyca i gwiazd.",
+    "t": "Photo time from astronomy",
+    "d": "Date and time a material was created from the length and direction of shadows and the position of the Sun, Moon and stars.",
     "i": "sun",
     "items": [
       [
         "ShadeMap",
         "https://shademap.app/",
-        "Symulacja cieni gór, budynków i drzew dla dowolnej daty i godziny."
+        "Simulates shadows of mountains, buildings and trees for any date and time."
       ],
       [
         "ShadowMap",
         "https://app.shadowmap.org/",
-        "Mapa 3D budynków z cieniami o dowolnej porze dnia."
+        "3D map of buildings with shadows at any time of day."
       ],
       [
         "SunCalc",
         "https://www.suncalc.org/",
-        "Położenie Słońca, długość i kierunek cienia dla miejsca i czasu."
+        "Sun position, shadow length and direction for a place and time."
       ],
       [
         "SunCalc.net",
         "http://suncalc.net/",
-        "Prostsza wersja kalkulatora drogi Słońca na mapie."
+        "A simpler version of the sun-path calculator on a map."
       ],
       [
         "MoonCalc",
         "https://www.mooncalc.org/",
-        "Wschód, zachód, azymut i wysokość Księżyca oraz długość rzucanego cienia."
+        "Moonrise, moonset, Moon azimuth and altitude, and the length of the cast shadow."
       ],
       [
         "PlanetsCalc",
         "https://www.planetscalc.org/",
-        "Położenie planet nad wybranym miejscem w danym czasie."
+        "Planet positions above a chosen place at a given time."
       ],
       [
         "Shadow Finder",
         "https://github.com/bellingcat/ShadowFinder",
-        "Program Bellingcat wyznaczający na mapie świata miejsca, gdzie mógł powstać cień o danej długości."
+        "Bellingcat program marking on a world map where a shadow of a given length could have been cast."
       ],
       [
         "Stellarium Web",
         "https://stellarium-web.org",
-        "Planetarium w przeglądarce pokazujące niebo nad miejscem w wybranym czasie."
+        "Browser planetarium showing the sky above a place at a chosen time."
       ],
       [
         "Time and Date Sun & Moon",
         "https://www.timeanddate.com/worldclock/sunearth.html",
-        "Granica dnia i nocy oraz punkty zenitu Słońca i Księżyca na mapie świata."
+        "Day/night terminator and the Sun and Moon zenith points on a world map."
       ]
     ]
   },
   {
-    "t": "Pogoda i atmosfera",
-    "d": "Bieżące i archiwalne dane meteorologiczne do weryfikacji warunków widocznych na zdjęciu lub nagraniu.",
+    "t": "Weather and atmosphere",
+    "d": "Current and archived weather data to verify conditions visible in a photo or recording.",
     "i": "cloud",
     "items": [
       [
         "LightningMaps",
         "https://www.lightningmaps.org/",
-        "Wyładowania atmosferyczne na mapie na żywo."
+        "Live lightning strikes on a map."
       ],
       [
         "Blitzortung",
         "https://map.blitzortung.org/",
-        "Społecznościowa mapa piorunów w czasie rzeczywistym."
+        "Community real-time lightning map."
       ],
       [
         "Zoom Earth",
         "https://zoom.earth/maps",
-        "Mapy opadów, wiatru, temperatury i ciśnienia z kilkudniowym archiwum."
+        "Maps of precipitation, wind, temperature and pressure with a multi-day archive."
       ],
       [
-        "Meteoblue – archiwum",
+        "Meteoblue – archive",
         "https://www.meteoblue.com/en/weather/historyclimate/weatherarchive",
-        "Archiwum pogody dla dowolnego miejsca, bezpłatnie rok wstecz."
+        "Weather archive for any place, one year back for free."
       ],
       [
         "NOAA Global Archive",
         "https://www.nesdis.noaa.gov/imagery/interactive-maps/global-archive",
-        "Obrazy z geostacjonarnych satelitów meteorologicznych z ostatnich 7 dni, do sprawdzenia zachmurzenia."
+        "Images from geostationary weather satellites for the last 7 days, to check cloud cover."
       ],
       [
         "IMGW Meteo",
         "https://meteo.imgw.pl/",
-        "Oficjalny polski serwis z radarem, ostrzeżeniami, opadami i wyładowaniami."
+        "Official Polish service with radar, warnings, precipitation and lightning."
       ],
       [
         "IMGW Hydro",
         "https://hydro.imgw.pl/",
-        "Stany wód, zagrożenia powodziowe i susza w Polsce."
+        "Water levels, flood hazards and drought in Poland."
       ],
       [
         "MeteoAlarm",
         "https://meteoalarm.org/",
-        "Ostrzeżenia meteorologiczne dla krajów Europy."
+        "Weather warnings for European countries."
       ],
       [
         "SAT24",
         "https://www.sat24.com/en-gb",
-        "Zdjęcia satelitarne chmur i frontów atmosferycznych."
+        "Satellite images of clouds and weather fronts."
       ],
       [
         "Windy",
         "https://www.windy.com/",
-        "Wiatr, opad, chmury, CAPE, radar i fale na interaktywnej mapie."
+        "Wind, precipitation, clouds, CAPE, radar and waves on an interactive map."
       ],
       [
         "Ventusky",
         "https://www.ventusky.com/",
-        "Mapowe prognozy opadu, temperatury i wiatru."
+        "Map forecasts of precipitation, temperature and wind."
       ],
       [
         "RAMMB SLIDER",
         "https://rammb-slider.cira.colostate.edu/",
-        "Bieżące zdjęcia z satelitów pogodowych obejmujące cały glob."
+        "Current weather satellite imagery covering the whole globe."
       ],
       [
         "Ogimet",
         "https://www.ogimet.com",
-        "Archiwum depesz SYNOP, METAR i TAF oraz mapy synoptyczne stacji na świecie."
+        "Archive of SYNOP, METAR and TAF reports and synoptic maps of stations worldwide."
       ],
       [
         "earth.nullschool",
         "https://earth.nullschool.net",
-        "Animowany glob z wiatrem, opadami, prądami morskimi i zanieczyszczeniami."
+        "Animated globe with wind, precipitation, ocean currents and pollution."
       ],
       [
         "Light Pollution Map",
         "https://www.lightpollutionmap.info",
-        "Sztuczne światło nocą i jasność nieba z danych NASA Black Marble/VIIRS."
+        "Artificial light at night and sky brightness from NASA Black Marble/VIIRS data."
       ]
     ]
   },
   {
-    "t": "Zdjęcia lotnicze i mapy historyczne",
-    "d": "Stan terenu w przeszłości: archiwalne fotografie lotnicze, kolejne wersje warstw satelitarnych i skany dawnych map.",
+    "t": "Aerial photos and historical maps",
+    "d": "The terrain in the past: archived aerial photos, successive satellite layer versions and scans of old maps.",
     "i": "scroll",
     "items": [
       [
         "Historic Aerials",
         "https://www.historicaerials.com/",
-        "Historyczne zdjęcia lotnicze, mapy topograficzne i atlasy USA z porównywaniem lat."
+        "Historical aerial photos, topographic maps and atlases of the USA with year comparison."
       ],
       [
         "World Imagery Wayback",
         "https://livingatlas.arcgis.com/wayback/",
-        "Kolejne wydania warstwy satelitarnej Esri od 2014 r., także dla Polski."
+        "Successive releases of the Esri satellite layer since 2014, also for Poland."
       ],
       [
         "Sentinel-2 cloudless",
         "https://cloudless.eox.at/preview",
-        "Bezchmurne mozaiki Sentinel-2 rok po roku do szybkich porównań."
+        "Cloud-free Sentinel-2 mosaics year by year for quick comparisons."
       ],
       [
         "PCL Map Collection",
         "https://maps.lib.utexas.edu/maps/",
-        "Kolekcja map Biblioteki Uniwersytetu Teksańskiego."
+        "Map collection of the University of Texas Library."
       ],
       [
         "Old Maps Online",
         "https://www.oldmapsonline.org",
-        "Wyszukiwarka map historycznych z bibliotek świata według miejsca i czasu."
+        "Search engine for historical maps from libraries worldwide by place and time."
       ],
       [
         "David Rumsey Map Collection",
         "https://www.davidrumsey.com",
-        "Ponad 151 tys. map historycznych, część georeferencjonowana."
+        "Over 151,000 historical maps, some of them georeferenced."
       ],
       [
-        "Archiwum Map WIG",
+        "WIG map archive",
         "http://polski.mapywig.org",
-        "Skany przedwojennych map Wojskowego Instytutu Geograficznego."
+        "Scans of pre-war maps of the Polish Military Geographical Institute (WIG)."
       ],
       [
-        "Archiwum Map Zachodniej Polski",
+        "Archive of Maps of Western Poland",
         "http://igrek.amzp.pl",
-        "Około 60 tys. skanów map i planów miast Polski i Europy Środkowo-Wschodniej."
+        "About 60,000 scans of maps and city plans of Poland and Central-Eastern Europe."
       ],
       [
         "Topotijdreis",
         "http://topotijdreis.nl",
-        "Ponad 200 lat map topograficznych Holandii na osi czasu."
+        "Over 200 years of Dutch topographic maps on a timeline."
       ]
     ]
   },
   {
-    "t": "Pożary, klęski, środowisko",
-    "d": "Anomalie termiczne, wylesienia, susza, zanieczyszczenie powietrza, promieniowanie i trzęsienia ziemi.",
+    "t": "Fires, disasters, environment",
+    "d": "Thermal anomalies, deforestation, drought, air pollution, radiation and earthquakes.",
     "i": "flame",
     "items": [
       [
         "NASA FIRMS",
         "https://firms.modaps.eosdis.nasa.gov/map/",
-        "Aktywne pożary i anomalie termiczne z MODIS i VIIRS, globalnie w ok. 3 godziny od przelotu."
+        "Active fires and thermal anomalies from MODIS and VIIRS, globally about 3 hours after the overpass."
       ],
       [
         "EFFIS",
         "https://effis.jrc.ec.europa.eu/",
-        "Europejski system informacji o pożarach i zagrożeniu pożarowym."
+        "European Forest Fire Information System and fire danger."
       ],
       [
         "Drought Observatory (EDO/GDO)",
         "https://drought.emergency.copernicus.eu/",
-        "Europejskie i globalne obserwatorium suszy Copernicus ze wskaźnikami suszy i mapami fal upałów."
+        "Copernicus European and Global Drought Observatory with drought indicators and heatwave maps."
       ],
       [
         "Copernicus EMS",
         "https://mapping.emergency.copernicus.eu/",
-        "Mapy zniszczeń, powodzi i pożarów z obrazów satelitarnych po katastrofach."
+        "Damage, flood and fire maps from satellite imagery after disasters."
       ],
       [
         "Global Forest Watch",
         "https://www.globalforestwatch.org/map/",
-        "Wylesienia, alerty o wycince i pożarach lasów na całym świecie."
+        "Deforestation, logging alerts and forest fires worldwide."
       ],
       [
         "Resource Watch",
         "https://resourcewatch.org/data/explore",
-        "Mapy zasobów naturalnych, pożarów i jakości powietrza, nieaktualizowane i przewidziane do archiwizacji."
+        "Maps of natural resources, fires and air quality; no longer updated and scheduled for archiving."
       ],
       [
         "uRadMonitor",
         "https://www.uradmonitor.com/",
-        "Sieć czujników promieniowania i jakości powietrza na mapie."
+        "Network of radiation and air-quality sensors on a map."
       ],
       [
         "Aqicn",
         "https://aqicn.org/map/world/",
-        "Czujniki zanieczyszczenia powietrza na mapie świata."
+        "Air pollution sensors on a world map."
       ],
       [
         "GDACS",
         "https://www.gdacs.org",
-        "Alerty ONZ i KE o trzęsieniach, cyklonach, powodziach i wulkanach z oceną skutków."
+        "UN and EC alerts on earthquakes, cyclones, floods and volcanoes with impact assessment."
       ],
       [
         "USGS Latest Earthquakes",
         "https://earthquake.usgs.gov/earthquakes/map/",
-        "Trzęsienia ziemi na świecie niemal w czasie rzeczywistym."
+        "Earthquakes worldwide in near real time."
       ],
       [
         "EMSC",
         "https://www.emsc-csem.org",
-        "Trzęsienia ziemi w czasie rzeczywistym ze zgłoszeniami świadków."
+        "Real-time earthquakes with eyewitness reports."
       ],
       [
         "Safecast",
         "https://simplemap.safecast.org",
-        "Mapa promieniowania z pomiarów wolontariuszy."
+        "Radiation map from volunteer measurements."
       ]
     ]
   },
   {
-    "t": "Konflikty i zdarzenia nadzwyczajne",
-    "d": "Zweryfikowane incydenty, protesty i działania zbrojne oraz narzędzia do wykrywania aktywności wojskowej.",
+    "t": "Conflicts and emergencies",
+    "d": "Verified incidents, protests and armed actions, plus tools for detecting military activity.",
     "i": "alert",
     "items": [
       [
         "Liveuamap",
         "https://liveuamap.com/",
-        "Incydenty militarne, terrorystyczne i kryminalne na mapie, m.in. Ukraina, Bliski Wschód, USA."
+        "Military, terrorist and criminal incidents on a map, e.g. Ukraine, the Middle East, the USA."
       ],
       [
         "ACLED Explorer",
         "https://acleddata.com/platform/explorer",
-        "Mapa i dane o konfliktach i przemocy politycznej z ostatniego roku, po bezpłatnej rejestracji."
+        "Map and data on conflict and political violence over the last year, after free registration."
       ],
       [
         "Global Protest Tracker",
         "https://carnegieendowment.org/features/global-protest-tracker",
-        "Mapa i baza protestów antyrządowych prowadzona przez Carnegie."
+        "Map and database of anti-government protests maintained by Carnegie."
       ],
       [
         "Eyes on Russia",
         "https://www.info-res.org/eyes-on-russia/maps/eyes-on-russia-map/",
-        "Mapa zweryfikowanych nagrań i zdjęć z wojny rosyjsko-ukraińskiej prowadzona przez Centre for Information Resilience."
+        "Map of verified footage and photos from the Russia-Ukraine war maintained by the Centre for Information Resilience."
       ],
       [
         "DeepStateMap",
         "https://deepstatemap.live",
-        "Linia frontu w Ukrainie oraz strefy okupowane i sporne, aktualizowane na bieżąco."
+        "Front line in Ukraine plus occupied and contested zones, updated continuously."
       ],
       [
         "GeoConfirmed",
         "https://geoconfirmed.org",
-        "Społecznościowa geolokalizacja nagrań z konfliktów z opisem źródeł."
+        "Community geolocation of conflict footage with source descriptions."
       ],
       [
         "Radar Interference Tracker",
         "https://ollielballinger.users.earthengine.app/view/bellingcat-radar-interference-tracker",
-        "Narzędzie Bellingcat wykrywające wojskowe radary po zakłóceniach na zdjęciach Sentinel-1."
+        "Bellingcat tool detecting military radars from interference in Sentinel-1 imagery."
       ]
     ]
   },
   {
-    "t": "Transport morski",
-    "d": "Śledzenie statków przez AIS, porty, mapy nawigacyjne i rejestry jednostek.",
+    "t": "Maritime transport",
+    "d": "Ship tracking via AIS, ports, nautical charts and vessel registers.",
     "i": "ship",
     "items": [
       [
         "MarineTraffic",
         "https://www.marinetraffic.com/",
-        "Mapa ruchu statków, baza 2,29 mln jednostek, porty i stacje AIS."
+        "Ship traffic map, a database of 2.29 million vessels, ports and AIS stations."
       ],
       [
         "VesselFinder",
         "https://www.vesselfinder.com/",
-        "Bezpłatna mapa statków AIS z wyszukiwarką jednostek."
+        "Free AIS ship map with a vessel search."
       ],
       [
         "MyShipTracking",
         "https://www.myshiptracking.com/",
-        "Mapa statków na żywo z bazą portów i zawinięć."
+        "Live ship map with a database of ports and port calls."
       ],
       [
         "Global Fishing Watch",
         "https://globalfishingwatch.org/map",
-        "Aktywność statków i jednostek rybackich na morzach świata."
+        "Activity of vessels and fishing boats on the world's seas."
       ],
       [
         "OpenSeaMap",
         "https://map.openseamap.org/",
-        "Mapa nautyczna z oznakowaniem, portami, głębokościami i warstwą AIS."
+        "Nautical chart with seamarks, ports, depths and an AIS layer."
       ],
       [
         "AISHub",
         "https://www.aishub.net/",
-        "Wymiana danych AIS: dostęp do API w zamian za udostępnienie własnego odbiornika."
+        "AIS data exchange: API access in return for sharing your own receiver."
       ],
       [
         "Shipmap.org",
         "https://www.shipmap.org/",
-        "Wizualizacja ruchu światowej floty handlowej w 2012 r., materiał edukacyjny."
+        "Visualisation of global merchant fleet movements in 2012, educational material."
       ],
       [
         "Maritime Awareness Project",
         "https://map.nbr.org/interactivemap/",
-        "Morze Południowochińskie: złoża, łowiska, strefy obrony powietrznej, sporne granice."
+        "South China Sea: deposits, fishing grounds, air defence zones, disputed borders."
       ],
       [
         "Equasis",
         "https://www.equasis.org",
-        "Dane o statkach i armatorach: inspekcje, towarzystwa klasyfikacyjne, właściciele."
+        "Data on ships and ship operators: inspections, classification societies, owners."
       ]
     ]
   },
   {
-    "t": "Transport lotniczy",
-    "d": "Śledzenie lotów przez ADS-B i MLAT, rejestry statków powietrznych, zdjęcia i nasłuch wież kontroli.",
+    "t": "Air transport",
+    "d": "Flight tracking via ADS-B and MLAT, aircraft registers, photos and control tower audio.",
     "i": "plane",
     "items": [
       [
         "Flightradar24",
         "https://www.flightradar24.com/",
-        "Śledzenie lotów cywilnych z 7 dniami historii w wersji bezpłatnej."
+        "Civil flight tracking with 7 days of history in the free version."
       ],
       [
         "FlightAware",
         "https://flightaware.com/live/map",
-        "Śledzenie lotów i statystyki z danych radarowych, linii lotniczych i odbiorników."
+        "Flight tracking and statistics from radar data, airlines and receivers."
       ],
       [
         "ADS-B Exchange",
         "https://globe.adsbexchange.com/",
-        "Nieodfiltrowane śledzenie lotów, w tym wielu samolotów wojskowych."
+        "Unfiltered flight tracking, including many military aircraft."
       ],
       [
         "ADSB.lol",
         "https://adsb.lol",
-        "Nieodfiltrowane dane ADS-B i MLAT na żywo i historycznie, z otwartym API."
+        "Unfiltered live and historical ADS-B and MLAT data with an open API."
       ],
       [
         "airplanes.live",
         "https://airplanes.live",
-        "Ruch lotniczy, w tym wojskowy, bez filtrowania danych."
+        "Air traffic, including military, without data filtering."
       ],
       [
         "RadarBox",
         "https://www.radarbox.com/",
-        "Śledzenie lotów z liniami, trasami, typem i rejestracją samolotu."
+        "Flight tracking with airlines, routes, aircraft type and registration."
       ],
       [
         "Plane Finder",
         "https://planefinder.net/",
-        "Śledzenie lotów z podglądem przestrzeni powietrznej w chwili z przeszłości."
+        "Flight tracking with a view of the airspace at a moment in the past."
       ],
       [
         "OpenSky Network",
         "https://opensky-network.org/",
-        "Otwarta sieć śledzenia lotów z bezpłatnymi danymi historycznymi przez API."
+        "Open flight-tracking network with free historical data via API."
       ],
       [
         "TheAirTraffic",
         "https://theairtraffic.com/",
-        "Agregator ADS-B prowadzony przez Ground Control Jacka Sweeneya, z eksportem do KML."
+        "ADS-B aggregator run by Jack Sweeney's Ground Control, with KML export."
       ],
       [
         "GPSJam",
         "https://gpsjam.org",
-        "Dzienne mapy zakłóceń GPS wyliczane z danych ADS-B."
+        "Daily GPS interference maps computed from ADS-B data."
       ],
       [
         "Airframes",
         "https://www.airframes.org/",
-        "Dane techniczne statku powietrznego po numerze rejestracyjnym."
+        "Aircraft technical data by registration number."
       ],
       [
         "Planespotters",
         "https://www.planespotters.net/",
-        "Dane o samolotach z historią właścicieli i malowań."
+        "Aircraft data with ownership and livery history."
       ],
       [
         "JetPhotos",
         "https://www.jetphotos.com/",
-        "Jedna z największych baz zdjęć samolotów."
+        "One of the largest aircraft photo databases."
       ],
       [
         "Airfleets",
         "https://www.airfleets.net/",
-        "Baza flot i rejestrów statków powietrznych."
+        "Database of aircraft fleets and registers."
       ],
       [
         "Aviation Safety Network",
         "https://aviation-safety.net/",
-        "Baza wypadków i incydentów lotniczych."
+        "Database of aviation accidents and incidents."
       ],
       [
         "FAA Registry",
         "https://registry.faa.gov/aircraftinquiry/",
-        "Amerykański rejestr statków powietrznych według numeru N."
+        "US aircraft register by N-number."
       ],
       [
         "LiveATC",
         "https://www.liveatc.net/",
-        "Nasłuch rozmów z wieżami kontroli lotów."
+        "Live air traffic control audio."
       ],
       [
         "Airportwebcams",
         "https://airportwebcams.net/",
-        "Ponad 2700 kamer z lotnisk świata z linkami do nasłuchu wież."
+        "Over 2,700 airport webcams worldwide with links to tower audio."
       ]
     ]
   },
   {
-    "t": "Infrastruktura, budynki, teren",
-    "d": "Sieci kolejowe, energetyczne i telekomunikacyjne, modele 3D budynków i identyfikacja szczytów.",
+    "t": "Infrastructure, buildings, terrain",
+    "d": "Railway, power and telecom networks, 3D building models and peak identification.",
     "i": "pylon",
     "items": [
       [
         "OpenRailwayMap",
         "https://www.openrailwaymap.org/",
-        "Infrastruktura kolejowa świata: prędkości, sygnalizacja, elektryfikacja i rozstaw torów."
+        "World railway infrastructure: speeds, signalling, electrification and track gauge."
       ],
       [
         "OpenInfraMap",
         "https://openinframap.org/",
-        "Linie energetyczne, sieci telekomunikacyjne, elektrownie, rurociągi i wodociągi."
+        "Power lines, telecom networks, power plants, pipelines and water mains."
       ],
       [
         "Submarine Cable Map",
         "https://www.submarinecablemap.com",
-        "Podmorskie kable telekomunikacyjne i ich stacje lądowe."
+        "Submarine telecom cables and their landing stations."
       ],
       [
         "WiGLE",
         "https://wigle.net",
-        "Mapa sieci Wi-Fi, urządzeń Bluetooth i stacji bazowych zebranych przez użytkowników."
+        "Map of Wi-Fi networks, Bluetooth devices and cell towers collected by users."
       ],
       [
         "OpenCelliD",
         "https://opencellid.org",
-        "Otwarta baza lokalizacji ponad 55 mln stacji bazowych sieci komórkowych."
+        "Open database of over 55 million cell tower locations."
       ],
       [
         "F4Map",
         "https://demo.f4map.com/",
-        "Trójwymiarowa mapa miast i budynków."
+        "3D map of cities and buildings."
       ],
       [
         "PeakFinder",
         "https://www.peakfinder.com/",
-        "Panorama szczytów widocznych z dowolnego punktu, z nazwami gór."
+        "Panorama of peaks visible from any point, with mountain names."
       ],
       [
         "PeakVisor",
         "https://peakvisor.com/",
-        "Model 3D terenu z identyfikacją szczytów, dopasowaniem zdjęć i torem Słońca."
+        "3D terrain model with peak identification, photo matching and the sun path."
       ],
       [
         "SkyDatabase",
         "https://www.skydb.net/",
-        "Baza około 317 tys. wysokich budynków w ponad 10 tys. miast, z wysokością, liczbą pięter i zdjęciami."
+        "Database of about 317,000 tall buildings in over 10,000 cities, with height, number of floors and photos."
       ]
     ]
   },
   {
-    "t": "Kamery",
-    "d": "Podgląd miejsc na żywo i mapy rozmieszczenia monitoringu.",
+    "t": "Cameras",
+    "d": "Live views of places and maps of surveillance camera locations.",
     "i": "cam",
     "items": [
       [
         "Roundshot",
         "https://www.roundshot.com/en/livecam-references.html/102",
-        "Katalog panoramicznych kamer 360° z lotnisk, portów, miast i ośrodków narciarskich."
+        "Catalogue of 360° panoramic cameras at airports, ports, cities and ski resorts."
       ],
       [
         "CCTV MassPirates",
         "https://cctv.masspirates.org/",
-        "Mapa kamer monitoringu naniesionych w OpenStreetMap, głównie w Nowej Anglii."
+        "Map of CCTV cameras mapped in OpenStreetMap, mainly in New England."
       ],
       [
         "Windy Webcams",
         "https://www.windy.com/webcams",
-        "Kamery internetowe na mapie pogodowej z zapisami z ostatnich godzin."
+        "Webcams on a weather map with recordings from recent hours."
       ],
       [
         "SkylineWebcams",
         "https://www.skylinewebcams.com",
-        "Kamery HD na żywo z miejsc turystycznych, plaż i wulkanów."
+        "Live HD cameras at tourist sites, beaches and volcanoes."
       ],
       [
         "EarthCam",
         "https://www.earthcam.com",
-        "Sieć kamer na żywo i nagrania poklatkowe."
+        "Live camera network and time-lapse recordings."
       ]
     ]
   },
   {
-    "t": "Ludzie i przestrzeń miejska",
-    "d": "Liczebność tłumu, dostępność obiektów, gęstość zaludnienia, mobilność i aktywność mieszkańców.",
+    "t": "People and urban space",
+    "d": "Crowd size, accessibility, population density, mobility and residents' activity.",
     "i": "people",
     "items": [
       [
         "MapChecking",
         "https://www.mapchecking.com/",
-        "Szacunek, ile osób mieści się na zaznaczonym placu lub ulicy."
+        "Estimates how many people fit in a marked square or street."
       ],
       [
         "WheelMap",
         "https://wheelmap.org/",
-        "Mapa dostępności obiektów dla osób z niepełnosprawnościami."
+        "Map of accessibility of places for people with disabilities."
       ],
       [
         "Pedestrians First",
         "https://pedestriansfirst.itdp.org/",
-        "Ocena przyjazności ulic dla pieszych w miastach świata."
+        "Rates how pedestrian-friendly streets are in cities worldwide."
       ],
       [
         "World Population Density",
         "https://luminocity3d.org/WorldPopDen/",
-        "Bardzo szczegółowa mapa gęstości zaludnienia świata."
+        "Very detailed world population density map."
       ],
       [
         "Meddin Bike-sharing",
         "https://bikesharingworldmap.com/",
-        "Systemy rowerów miejskich świata na jednej mapie."
+        "Bike-sharing systems of the world on one map."
       ],
       [
         "Strava Global Heatmap",
         "https://www.strava.com/maps/global-heatmap",
-        "Mapa cieplna publicznych aktywności, która może ujawniać trasy i miejsca pobytu ludzi."
+        "Heatmap of public activities that can reveal people's routes and whereabouts."
       ]
     ]
   },
   {
-    "t": "Współrzędne i narzędzia GIS",
-    "d": "Zapis i konwersja współrzędnych, siatki odniesienia, pomiary na mapie, własne mapy i oprogramowanie GIS.",
+    "t": "Coordinates and GIS tools",
+    "d": "Coordinate notation and conversion, reference grids, map measurements, custom maps and GIS software.",
     "i": "grid",
     "items": [
       [
         "what3words",
         "https://what3words.com",
-        "Adres z trzech słów dla każdego kwadratu 3 × 3 m na Ziemi."
+        "A three-word address for every 3 × 3 m square on Earth."
       ],
       [
         "Coordinate Converter",
         "http://www.synnatschke.de/geo-tools/coordinate-converter.php",
-        "Konwersja między UTM a szerokością i długością geograficzną w zapisach DMS, DM i DD."
+        "Conversion between UTM and latitude/longitude in DMS, DM and DD notation."
       ],
       [
         "Dominoc925 MGRS",
         "https://dominoc925-pages.appspot.com/mapplets/cs_mgrs.html",
-        "Współrzędne wojskowego systemu MGRS dla punktu na mapie."
+        "MGRS military grid coordinates for a point on the map."
       ],
       [
         "Convert Geographic Units",
         "http://rcn.montana.edu/resources/Converter.aspx",
-        "Przeliczanie współrzędnych między formatami i układami."
+        "Converts coordinates between formats and datums."
       ],
       [
         "UTM grid zones",
         "http://dmap.co.uk/utmworld.htm",
-        "Mapa i objaśnienie stref układu UTM."
+        "Map and explanation of UTM zones."
       ],
       [
         "GeoHack",
         "https://geohack.toolforge.org/geohack.php?params=52.2297_N_21.0122_E",
-        "Jeden punkt otwierany jednocześnie w dziesiątkach serwisów mapowych."
+        "One point opened at once in dozens of map services."
       ],
       [
         "CalcMaps",
         "https://www.calcmaps.com",
-        "Pomiar powierzchni, odległości, promienia i wysokości na mapie."
+        "Measures area, distance, radius and elevation on a map."
       ],
       [
         "geojson.io",
         "https://geojson.io",
-        "Rysowanie, podgląd i konwersja danych GeoJSON."
+        "Draw, preview and convert GeoJSON data."
       ],
       [
         "uMap",
         "https://umap.openstreetmap.fr",
-        "Własne mapy na podkładzie OSM z importem GeoJSON, GPX i KML."
+        "Custom maps on an OSM base with GeoJSON, GPX and KML import."
       ],
       [
         "QGIS",
         "https://www.qgis.org",
-        "Bezpłatny program GIS do zaawansowanej pracy z danymi przestrzennymi."
+        "Free GIS program for advanced work with spatial data."
       ]
     ]
   },
   {
-    "t": "Metodyka i edukacja",
-    "d": "Przykłady śledztw geoprzestrzennych, zestawienia źródeł i poradniki.",
+    "t": "Methodology and education",
+    "d": "Examples of geospatial investigations, source lists and guides.",
     "i": "book",
     "items": [
       [
         "Forensic Architecture",
         "https://forensic-architecture.org/methodology/osint",
-        "Metodyka i śledztwa oparte na informacji geoprzestrzennej."
+        "Methodology and investigations based on geospatial information."
       ],
       [
         "Bellingcat Toolkit",
         "https://bellingcat.gitbook.io/toolkit",
-        "Katalog narzędzi OSINT Bellingcat, w tym map i zdjęć satelitarnych."
+        "Bellingcat's catalogue of OSINT tools, including maps and satellite imagery."
       ],
       [
         "About Maps and Satellites",
         "https://bellingcat.gitbook.io/toolkit/more/all-tools/about-maps-and-satellites",
-        "Poradnik Bellingcat o korzystaniu z narzędzi mapowych i satelitarnych."
+        "Bellingcat guide to using map and satellite tools."
       ],
       [
-        "GIJN – zdjęcia satelitarne",
+        "GIJN – satellite imagery",
         "https://gijn.org/resources-for-finding-and-using-satellite-images/",
-        "Zestawienie źródeł zdjęć satelitarnych dla dziennikarzy śledczych."
+        "Overview of satellite imagery sources for investigative journalists."
       ],
       [
         "GISGeography",
         "https://gisgeography.com/free-satellite-imagery-data-list/",
-        "Lista darmowych źródeł zdjęć satelitarnych z opisem danych."
+        "List of free satellite imagery sources with data descriptions."
       ],
       [
         "Pierre Markuse",
         "https://pierre-markuse.net/2018/12/18/satellite-image-guide-for-journalists-and-media/",
-        "Przewodnik po interpretacji zdjęć satelitarnych dla dziennikarzy."
+        "Guide to interpreting satellite imagery for journalists."
       ],
       [
         "AAAS Handbook",
         "https://www.aaas.org/resources/high-resolution-satellite-imagery-ordering-and-analysis-handbook",
-        "Podręcznik oceny, czy analiza satelitarna ma sens w danym projekcie."
+        "Handbook for judging whether satellite analysis makes sense in a given project."
       ],
       [
         "NASA Earth Observatory",
         "https://earthobservatory.nasa.gov/features/ColorImage",
-        "Jak czytać barwy na zdjęciach satelitarnych."
+        "How to read colours in satellite images."
       ]
     ]
   },
   {
-    "t": "Zdjęcia satelitarne",
-    "d": "Zobrazowania optyczne, radarowe (SAR) i hiperspektralne, od darmowych Sentinel i Landsat po otwarte pule firm komercyjnych.",
+    "t": "Satellite imagery",
+    "d": "Optical, radar (SAR) and hyperspectral imagery, from free Sentinel and Landsat to open pools of commercial companies.",
     "i": "sat",
     "items": [
       [
         "Copernicus Browser",
         "https://browser.dataspace.copernicus.eu/",
-        "Darmowy podgląd zdjęć Sentinel z gotowymi kompozycjami barwnymi i wskaźnikami."
+        "Free viewer of Sentinel imagery with ready-made colour composites and indices."
       ],
       [
         "Copernicus Data Space",
         "https://dataspace.copernicus.eu/",
-        "Pełne archiwum misji Sentinel-1, 2, 3, 5P i 6 do pobrania."
+        "Full archive of the Sentinel-1, 2, 3, 5P and 6 missions for download."
       ],
       [
         "Sentinel Hub EO Browser",
         "https://apps.sentinel-hub.com/eo-browser/",
-        "Przeglądarka danych Sentinel, Landsat i MODIS z własnymi wizualizacjami i timelapse."
+        "Viewer for Sentinel, Landsat and MODIS data with custom visualisations and timelapse."
       ],
       [
         "NASA Worldview",
         "https://worldview.earthdata.nasa.gov/",
-        "Niemal bieżące obrazy MODIS i VIIRS z ponad 1000 warstw, m.in. pożarów i dymu."
+        "Near-real-time MODIS and VIIRS imagery from over 1,000 layers, incl. fires and smoke."
       ],
       [
         "NASA Earthdata Search",
         "https://search.earthdata.nasa.gov/",
-        "Wyszukiwarka danych z misji NASA do pobrania."
+        "Search engine for downloadable NASA mission data."
       ],
       [
         "USGS EarthExplorer",
         "https://earthexplorer.usgs.gov/",
-        "Archiwum Landsat od 1972 r., zdjęcia lotnicze i odtajnione zdjęcia wywiadowcze CORONA."
+        "Landsat archive since 1972, aerial photos and declassified CORONA intelligence imagery."
       ],
       [
         "Planet Explorer",
         "https://www.planet.com/explorer/",
-        "Codzienne zobrazowania lądów Ziemi z floty Planet, z mozaikami i porównaniami w czasie."
+        "Daily imagery of Earth's land from the Planet fleet, with mosaics and time comparisons."
       ],
       [
-        "Obsearth (dawniej Spectator)",
+        "Obsearth (formerly Spectator)",
         "https://obsearth.com/app",
-        "Przeloty satelitów nad wybranym miejscem oraz przeglądanie i porównywanie scen Sentinel-2 i Landsat."
+        "Satellite passes over a chosen place, plus browsing and comparing Sentinel-2 and Landsat scenes."
       ],
       [
         "NOAA Data Access Viewer",
         "https://coast.noaa.gov/dataviewer/",
-        "Zobrazowania satelitarne i lotnicze oraz dane LIDAR."
+        "Satellite and aerial imagery plus LIDAR data."
       ],
       [
         "Vantor Open Data",
         "https://vantor.com/company/open-data-program/",
-        "Zdjęcia wysokiej rozdzielczości (dawniej Maxar) udostępniane po katastrofach."
+        "High-resolution imagery (formerly Maxar) released after disasters."
       ],
       [
         "Umbra Open Data",
         "https://umbra.space/open-data/",
-        "Darmowe archiwum zdjęć radarowych SAR o rozdzielczości do 16 cm."
+        "Free archive of SAR radar imagery with resolution down to 16 cm."
       ],
       [
         "Wyvern Open Data",
         "https://opendata.wyvern.space/",
-        "Zobrazowania hiperspektralne z ponad 110 kanałami spektralnymi."
+        "Hyperspectral imagery with over 110 spectral bands."
       ],
       [
         "Terrascope",
         "https://terrascope.be/en",
-        "Belgijska platforma z danymi Sentinel i produktami tematycznymi."
+        "Belgian platform with Sentinel data and thematic products."
       ],
       [
-        "INPE – katalog",
+        "INPE – catalogue",
         "http://www.dgi.inpe.br/catalogo/explore",
-        "Brazylijski katalog zdjęć CBERS-4, CBERS-4A i Amazonia-1."
+        "Brazilian catalogue of CBERS-4, CBERS-4A and Amazonia-1 imagery."
       ],
       [
         "OpenAerialMap",
         "https://openaerialmap.org/",
-        "Otwarte zdjęcia satelitarne, lotnicze i z dronów."
+        "Open satellite, aerial and drone imagery."
       ],
       [
         "SkyTruth",
         "https://skytruth.org/",
-        "Monitoring wycieków ropy, flar gazowych i górnictwa z danych satelitarnych."
+        "Monitoring of oil spills, gas flares and mining from satellite data."
       ],
       [
         "Earth Online (ESA)",
         "https://earth.esa.int/eogateway/tools",
-        "Portal ESA z dostępem do zdjęć satelitarnych i danych środowiskowych."
+        "ESA portal with access to satellite imagery and environmental data."
       ],
       [
         "EOS LandViewer",
         "https://eos.com/landviewer",
-        "Przeglądarka zdjęć z narzędziami analizy, Landsat i Sentinel bezpłatnie."
+        "Imagery viewer with analysis tools; Landsat and Sentinel for free."
       ],
       [
         "SkyFi",
         "https://skyfi.com/",
-        "Zakup zdjęć i zlecanie zobrazowań, z bezpłatną pulą danych otwartych."
+        "Buy imagery and task acquisitions, with a free pool of open data."
       ],
       [
         "Apollo Image Hunter",
         "https://imagehunter.apollomapping.com",
-        "Wyszukiwarka archiwów komercyjnych z bezpłatnymi podglądami, datą i zachmurzeniem."
+        "Search engine for commercial archives with free previews, date and cloud cover."
       ],
       [
         "Soar Atlas",
         "https://soaratlas.com",
-        "Darmowe zobrazowania satelitarne i mapy historyczne w jednym atlasie."
+        "Free satellite imagery and historical maps in one atlas."
       ],
       [
         "Google Earth Engine",
         "https://code.earthengine.google.com/",
-        "Analiza dużych zbiorów zobrazowań, bezpłatna do celów naukowych i dziennikarskich."
+        "Analysis of large imagery collections, free for research and journalism."
       ],
       [
         "Index Database",
         "https://www.indexdatabase.de/",
-        "Baza wskaźników spektralnych powiązanych z satelitami i sensorami."
+        "Database of spectral indices linked to satellites and sensors."
       ],
       [
         "AWS Open Data",
         "https://registry.opendata.aws/",
-        "Rejestr ponad 150 otwartych zbiorów danych geoprzestrzennych w chmurze Amazon."
+        "Registry of over 150 open geospatial datasets in the Amazon cloud."
       ]
     ]
   },
   {
-    "t": "Satelity na orbicie",
-    "d": "Bieżące położenie i prognozy przelotów satelitów nad wybranym miejscem.",
+    "t": "Satellites in orbit",
+    "d": "Current position and pass predictions of satellites over a chosen place.",
     "i": "orbit",
     "items": [
       [
         "OrbTrack",
         "https://www.orbtrack.org",
-        "Położenie i prognoza ruchu ponad 10 tys. satelitów do 5 dni naprzód."
+        "Position and movement forecast of over 10,000 satellites up to 5 days ahead."
       ],
       [
         "N2YO",
         "https://www.n2yo.com/",
-        "Śledzenie satelitów na żywo, w tym ISS i satelitów nawigacyjnych."
+        "Live satellite tracking, including the ISS and navigation satellites."
       ],
       [
         "SatelliteMap.space",
         "https://satellitemap.space/",
-        "Konstelacje Starlink i inne satelity na mapie w czasie rzeczywistym."
+        "Starlink constellations and other satellites on a map in real time."
       ],
       [
         "Heavens-Above",
         "https://www.heavens-above.com",
-        "Prognozy przelotów ISS, Starlink i innych satelitów nad miejscem obserwatora."
+        "Pass predictions for the ISS, Starlink and other satellites over the observer's location."
       ]
     ]
   }

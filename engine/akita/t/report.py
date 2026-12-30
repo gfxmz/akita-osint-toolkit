@@ -1,4 +1,4 @@
-"""Raport sprawy (Markdown + HTML) i graf powiązań zbudowany z pól `relations` wyników narzędzi."""
+"""Case report (Markdown + HTML) and the relation graph built from the `relations` field of tool results."""
 from __future__ import annotations
 
 import html
@@ -7,10 +7,22 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+RESULT_FILES = ("result.json", "report.json", "wynik.json", "raport.json")  # current names first, then pre-0.1-alpha.1
+
+
+def rel_get(rel: dict, key: str) -> str:
+    """Read a relation field; accepts current English keys and legacy Polish ones."""
+    legacy = {"from": "od", "to": "do", "relation": "relacja", "source": "źródło"}[key]
+    return str(rel.get(key) or rel.get(legacy) or "").strip()
+
+
+def rows_of(res: dict) -> list:
+    return res.get("results") or res.get("wyniki") or res.get("findings") or []
+
 
 def _runs(case: str) -> list[dict]:
     from ..runner import home
-    base = home() / "przebiegi" / case
+    base = home() / "runs" / case
     out = []
     if not base.is_dir():
         return out
@@ -23,38 +35,39 @@ def _runs(case: str) -> list[dict]:
         except Exception:
             continue
         res = {}
-        w = next((d / n for n in ("wynik.json", "raport.json") if (d / n).is_file()), d / "wynik.json")
-        if w.is_file():
+        w = next((d / n for n in RESULT_FILES if (d / n).is_file()), None)
+        if w:
             try:
                 res = json.loads(w.read_text(encoding="utf-8"))
             except Exception:
                 res = {}
-        out.append({"dir": d, "manifest": m, "wynik": res if isinstance(res, dict) else {}})
+        out.append({"dir": d, "manifest": m, "result": res if isinstance(res, dict) else {}})
     return out
 
 
 def case_graph(case: str) -> dict:
     nodes, edges = {}, {}
     for r in _runs(case):
-        for rel in r["wynik"].get("relations") or []:
-            a, b = str(rel.get("od") or "").strip(), str(rel.get("do") or "").strip()
+        for rel in r["result"].get("relations") or []:
+            a, b = rel_get(rel, "from"), rel_get(rel, "to")
             if not a or not b or a == b:
                 continue
             for n in (a, b):
-                nodes.setdefault(n, {"id": n, "stopień": 0})
-            k = (a, rel.get("relacja", ""), b)
+                nodes.setdefault(n, {"id": n, "degree": 0})
+            k = (a, rel_get(rel, "relation"), b)
             if k not in edges:
-                edges[k] = {"od": a, "relacja": rel.get("relacja", ""), "do": b, "źródło": rel.get("źródło") or r["manifest"].get("tool")}
-                nodes[a]["stopień"] += 1; nodes[b]["stopień"] += 1
-    return {"nodes": sorted(nodes.values(), key=lambda n: -n["stopień"])[:400], "edges": list(edges.values())[:1500]}
+                edges[k] = {"from": a, "relation": rel_get(rel, "relation"), "to": b,
+                            "source": rel_get(rel, "source") or r["manifest"].get("tool")}
+                nodes[a]["degree"] += 1; nodes[b]["degree"] += 1
+    return {"nodes": sorted(nodes.values(), key=lambda n: -n["degree"])[:400], "edges": list(edges.values())[:1500]}
 
 
-def report(sprawa: str = "") -> dict:
+def report(case: str = "") -> dict:
     from ..core import Engine
     from ..tsa import list_stamps
     eng = Engine()
     try:
-        case = sprawa or eng.current_case()
+        case = case or eng.current_case()
         info = eng.get_case(case) or {"slug": case}
         ev = eng.list_evidence(case)
         log = eng.log_entries(case)
@@ -69,45 +82,44 @@ def report(sprawa: str = "") -> dict:
     runs = _runs(case)
     graph = case_graph(case)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    md = [f"# Raport sprawy: {info.get('title', case)}", "", f"- Identyfikator: `{case}`", f"- Wygenerowano: {now}",
-          f"- Integralność dziennika: {'OK' if chain.get('ok') else 'NARUSZONA'} ({chain.get('entries', chain.get('count', '?'))} wpisów)",
-          f"- Dowodów: {len(ev)} · przebiegów narzędzi: {len(runs)} · notatek: {len(notes)} · znaczników czasu RFC 3161: {len(stamps)}", ""]
+    md = [f"# Case report: {info.get('title', case)}", "", f"- Identifier: `{case}`", f"- Generated: {now}",
+          f"- Log integrity: {'OK' if chain.get('ok') else 'BROKEN'} ({chain.get('entries', chain.get('count', '?'))} entries)",
+          f"- Evidence: {len(ev)} · tool runs: {len(runs)} · notes: {len(notes)} · RFC 3161 timestamps: {len(stamps)}", ""]
     from .process_report import process_section
     md += process_section(case, log, ev)
-    md += ["## Przebiegi narzędzi", "", "| czas | narzędzie | parametry | wynik | trafień |", "|---|---|---|---|---|"]
+    md += ["## Tool runs", "", "| time | tool | parameters | result | rows |", "|---|---|---|---|---|"]
     for r in runs:
-        m, w = r["manifest"], r["wynik"]
-        rows = w.get("wyniki") or w.get("findings") or []
+        m, w = r["manifest"], r["result"]
         par = ", ".join(f"{k}={v}" for k, v in (m.get("params") or {}).items())[:120]
-        md.append(f"| {r['dir'].name} | {m.get('tool')} | {par.replace('|', '/')} | {'OK' if m.get('exit') == 0 else 'błąd ' + str(m.get('exit'))} | {len(rows)} |")
-    md += ["", "## Najważniejsze ustalenia", ""]
+        md.append(f"| {r['dir'].name} | {m.get('tool')} | {par.replace('|', '/')} | {'OK' if m.get('exit') == 0 else 'error ' + str(m.get('exit'))} | {len(rows_of(w))} |")
+    md += ["", "## Key findings", ""]
     for r in runs:
-        w = r["wynik"]
-        sc = {k: v for k, v in w.items() if isinstance(v, (str, int, float)) and k not in ("wyniki", "findings")}
+        w = r["result"]
+        sc = {k: v for k, v in w.items() if isinstance(v, (str, int, float)) and k not in ("results", "wyniki", "findings")}
         if sc:
             md.append(f"### {r['manifest'].get('tool')} ({r['dir'].name})")
             md += [f"- **{k}**: {str(v)[:300]}" for k, v in list(sc.items())[:12]]
             md.append("")
     if graph["edges"]:
-        md += ["## Powiązania", "", "| od | relacja | do | źródło |", "|---|---|---|---|"]
-        md += [f"| {e['od']} | {e['relacja']} | {e['do']} | {e['źródło']} |" for e in graph["edges"][:300]]
+        md += ["## Relations", "", "| from | relation | to | source |", "|---|---|---|---|"]
+        md += [f"| {e['from']} | {e['relation']} | {e['to']} | {e['source']} |" for e in graph["edges"][:300]]
         md.append("")
-    md += ["## Dowody", "", "| SHA-256 | plik | źródło | dodano |", "|---|---|---|---|"]
+    md += ["## Evidence", "", "| SHA-256 | file | source | added |", "|---|---|---|---|"]
     for e in ev:
-        md.append(f"| `{str(e.get('sha256', ''))[:16]}…` | {e.get('name') or e.get('path', '')} | {e.get('source', '')} | {e.get('added') or e.get('ts', '')} |")
-    md += ["", "## Znaczniki czasu RFC 3161", ""]
-    md += [f"- {s.get('label', '')}: `{str(s.get('digest', s.get('sha256', '')))[:16]}…` — {s.get('gen_time', s.get('ts', ''))} ({s.get('tsa', '')})" for s in stamps] or ["- brak"]
-    md += ["", "## Dziennik czynności (ostatnie 200)", "", "| nr | czas | czynność | narzędzie |", "|---|---|---|---|"]
+        md.append(f"| `{str(e.get('sha256', ''))[:16]}…` | {e.get('original_name') or e.get('name') or e.get('path', '')} | {e.get('source', '') or ''} | {e.get('added') or e.get('ts', '')} |")
+    md += ["", "## RFC 3161 timestamps", ""]
+    md += [f"- {s.get('label', '')}: `{str(s.get('digest', s.get('sha256', '')))[:16]}…` — {s.get('gen_time', s.get('ts', ''))} ({s.get('tsa', '')})" for s in stamps] or ["- none"]
+    md += ["", "## Activity log (last 200)", "", "| no. | time | action | tool |", "|---|---|---|---|"]
     for l in log[-200:]:
         md.append(f"| {l.get('seq')} | {l.get('ts')} | {l.get('action')} | {l.get('tool') or ''} |")
-    md += ["", "---", "Raport wygenerowany przez AKITA — Advanced Kit for Intelligence & Threat Analysis. Sumy SHA-256 pozwalają zweryfikować dowody poleceniem `akita evidence verify`."]
+    md += ["", "---", "Report generated by AKITA — Advanced Kit for Intelligence & Threat Analysis. SHA-256 checksums let you verify the evidence with `akita evidence verify`."]
     text = "\n".join(md)
     out = Path(os.environ.get("AKITA_RUN_DIR") or ".")
-    (out / "raport.md").write_text(text, encoding="utf-8")
-    (out / "raport.html").write_text(_html(text, info.get("title", case)), encoding="utf-8")
-    return {"sprawa": case, "przebiegów": len(runs), "dowodów": len(ev), "powiązań": len(graph["edges"]),
-            "dziennik": "OK" if chain.get("ok") else "NARUSZONY", "pliki": "raport.md, raport.html",
-            "wyniki": [{"sekcja": l} for l in md if l.startswith("## ")], "relations": []}
+    (out / "report.md").write_text(text, encoding="utf-8")
+    (out / "report.html").write_text(_html(text, info.get("title", case)), encoding="utf-8")
+    return {"case": case, "runs": len(runs), "evidence": len(ev), "relations count": len(graph["edges"]),
+            "log": "OK" if chain.get("ok") else "BROKEN", "files": "report.md, report.html",
+            "results": [{"section": l} for l in md if l.startswith("## ")], "relations": []}
 
 
 def _html(md: str, title: str) -> str:
@@ -135,4 +147,4 @@ def _html(md: str, title: str) -> str:
     css = ("body{font:14px/1.5 Arial,sans-serif;color:#1a1a1a;background:#fff;max-width:1100px;margin:2em auto;padding:0 1em}"
            "h1,h2,h3{color:#111}h2{border-bottom:1px solid #999;padding-bottom:.2em}table{border-collapse:collapse;width:100%;font-size:12px}"
            "th,td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top;word-break:break-word}th{background:#e6e6e6}")
-    return f"<!doctype html><html lang=pl><meta charset=utf-8><title>{html.escape(title)}</title><style>{css}</style><body>{''.join(out)}</body></html>"
+    return f"<!doctype html><html lang=en><meta charset=utf-8><title>{html.escape(title)}</title><style>{css}</style><body>{''.join(out)}</body></html>"
